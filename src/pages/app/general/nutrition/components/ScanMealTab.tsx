@@ -89,11 +89,11 @@ export function ScanMealTab() {
         setError(t("scanMeal.errors.failed"))
       }
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data
-          ?.message ||
-        (err as { message?: string })?.message ||
-        t("scanMeal.errors.failed")
+      const e = err as { code?: string; response?: { data?: { message?: string } }; message?: string }
+      const isTimeout = e?.code === "ECONNABORTED" || /timeout/i.test(e?.message ?? "")
+      const msg = isTimeout
+        ? t("scanMeal.errors.timeout")
+        : e?.response?.data?.message || e?.message || t("scanMeal.errors.failed")
       setError(msg)
     } finally {
       setLoading(false)

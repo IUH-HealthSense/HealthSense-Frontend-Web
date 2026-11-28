@@ -267,6 +267,7 @@
       "invalidType": "Unsupported image format. Please choose JPEG, PNG, or WEBP.",
       "tooLarge": "Image exceeds 5 MB. Please select a smaller image.",
       "emptyInput": "Please choose a meal photo or enter a meal description.",
+      "timeout": "AI analysis took longer than expected. Please try again or use a smaller photo.",
       "failed": "Unable to estimate this meal right now. Please try again later."
     }
   },

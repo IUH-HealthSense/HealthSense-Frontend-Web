@@ -267,6 +267,7 @@
       "invalidType": "Định dạng ảnh không hỗ trợ. Vui lòng chọn JPEG, PNG hoặc WEBP.",
       "tooLarge": "Ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhẹ hơn.",
       "emptyInput": "Vui lòng chọn ảnh món ăn hoặc nhập mô tả bữa ăn.",
+      "timeout": "AI phân tích lâu hơn dự kiến. Vui lòng thử lại hoặc chọn ảnh nhẹ hơn.",
       "failed": "Không thể ước tính bữa ăn lúc này. Vui lòng thử lại sau."
     }
   },

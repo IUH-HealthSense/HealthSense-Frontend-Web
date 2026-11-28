@@ -148,12 +148,16 @@ export const nutritionApi = {
       return axiosClient.post<ApiResponse<MealEstimate>, ApiResponse<MealEstimate>>(
         "/api/nutrition/estimate-meal",
         formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 60000,
+        }
       )
     }
     return axiosClient.post<ApiResponse<MealEstimate>, ApiResponse<MealEstimate>>(
       "/api/nutrition/estimate-meal",
-      { description: input.description?.trim() ?? "" }
+      { description: input.description?.trim() ?? "" },
+      { timeout: 60000 }
     )
   },
 }
