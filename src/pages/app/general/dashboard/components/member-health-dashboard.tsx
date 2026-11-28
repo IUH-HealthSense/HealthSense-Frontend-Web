@@ -11,7 +11,7 @@ import {
   HsHrvWaveIcon,
   HsScreeningCheckIcon,
 } from "@/components/icons/health-icons"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { healthRecordApi } from "@/services"
 import { HealthRecordDetailModal } from "@/pages/app/general/afib-history/components/HealthRecordDetailModal"
@@ -67,7 +67,6 @@ export function MemberHealthDashboard() {
   const latestMeta = latestRecord ? getPredictionMeta(latestRecord.predictionLabel, latestRecord.status) : null
   const latestHr = latestRecord?.hrvFeatures?.HR_mean ? Math.round(Number(latestRecord.hrvFeatures.HR_mean)) : null
   const latestRmssd = latestRecord?.hrvFeatures?.RMSSD ? Number(latestRecord.hrvFeatures.RMSSD) : null
-  const latestSdnn = latestRecord?.hrvFeatures?.SDNN ? Number(latestRecord.hrvFeatures.SDNN) : null
 
   // Total summary counts
   const totalNormal = stats?.totalNormal || 0
@@ -76,102 +75,134 @@ export function MemberHealthDashboard() {
   const totalUncertain = stats?.totalUncertain || 0
   const totalScreenings = totalNormal + totalAfib + totalSuspected + totalUncertain
 
-  // Nội dung nằm trong <PageBody> của trang Tổng quan (PageBody lo khoảng cách giữa các khối)
+  // Nội dung nằm trong <PageBody> của trang Tổng quan:
+  // Greeting Banner → Tổng quan sức khỏe (thẻ màu pastel gọn) → Chăm sóc hằng ngày → Lịch sử & Biểu đồ nhiệt
   return (
     <>
       {/* Top Greeting Banner */}
       <MemberGreetingBanner />
 
-      {/* 4 Overview Stat Cards — Precision Cardio Flagship (màu ngữ nghĩa y khoa rõ nét, thanh nhấn trên, số tabular sắc nét) */}
+      {/* 4 Overview Stat Cards — nền pastel màu riêng đồng bộ Mobile, gọn nhẹ ít chữ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Latest Heart Rate */}
-        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-card shadow-card transition-all hover:-translate-y-0.5 hover:border-danger-200">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-danger-500 to-danger-400" aria-hidden="true" />
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("memberDashboard.latestMeasurement")}</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger-50 text-danger-600 ring-1 ring-danger-200/80">
+        {/* Latest Heart Rate — Warm Coral Peach */}
+        <Card className="relative overflow-hidden rounded-3xl border border-danger-200/90 bg-gradient-to-br from-[#ffe7e2] to-[#fff4f1] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-danger-600 shadow-2xs ring-1 ring-danger-200/70">
               <HsHeartPulseIcon className="h-5 w-5" />
             </div>
+            <span className="text-xs font-extrabold uppercase tracking-wide text-danger-800 truncate">
+              {t("memberDashboard.latestMeasurement")}
+            </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="pt-0">
             <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
               {latestHr ? `${latestHr} ` : "-- "}
-              <span className="text-xs font-semibold text-danger-600">BPM</span>
+              <span className="text-xs font-bold text-danger-700">BPM</span>
             </div>
-            {latestRecord ? (
-              <span className="text-xs text-muted-foreground block truncate">
-                {formatRecordDate(latestRecord.createdAt)}
-              </span>
-            ) : (
-              <span className="text-xs text-muted-foreground block">{t("memberDashboard.noData")}</span>
-            )}
           </CardContent>
         </Card>
 
-        {/* Latest AFib Risk Assessment */}
-        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-card shadow-card transition-all hover:-translate-y-0.5 hover:border-primary-200">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary-600 to-cyan-500" aria-hidden="true" />
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("memberDashboard.afibProbability")}</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-200/80">
+        {/* Latest AFib Risk Assessment — Soft Sky Blue */}
+        <Card className="relative overflow-hidden rounded-3xl border border-primary-200/90 bg-gradient-to-br from-[#e1efff] to-[#f1f7ff] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-primary-600 shadow-2xs ring-1 ring-primary-200/70">
               <HsAfibRadarIcon className="h-5 w-5" />
             </div>
+            <span className="text-xs font-extrabold uppercase tracking-wide text-primary-800 truncate">
+              {t("memberDashboard.afibProbability")}
+            </span>
           </CardHeader>
-          <CardContent className="space-y-1.5">
+          <CardContent className="pt-0 flex flex-wrap items-center gap-2">
             <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
               {latestRecord?.confidence !== null && latestRecord?.confidence !== undefined
                 ? `${(latestRecord.confidence * 100).toFixed(1)}%`
                 : "--"}
             </div>
             {latestMeta ? (
-              <span className={`inline-flex items-center justify-center px-3 py-0.5 rounded-full text-xs font-semibold border ${latestMeta.badgeClass}`}>
+              <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold border bg-white/90 ${latestMeta.badgeClass}`}>
                 {latestMeta.badgeText}
               </span>
-            ) : (
-              <span className="text-xs text-muted-foreground block">{t("memberDashboard.noAssessment")}</span>
-            )}
+            ) : null}
           </CardContent>
         </Card>
 
-        {/* HRV Metrics (RMSSD & SDNN) */}
-        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-card shadow-card transition-all hover:-translate-y-0.5 hover:border-cyan-200">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-600 to-cyan-400" aria-hidden="true" />
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("memberDashboard.hrvRmssd")}</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200/80">
+        {/* HRV Metrics (RMSSD) — Soft Lavender */}
+        <Card className="relative overflow-hidden rounded-3xl border border-lavender-200/90 bg-gradient-to-br from-[#ede7ff] to-[#f6f3ff] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-lavender-600 shadow-2xs ring-1 ring-lavender-200/70">
               <HsHrvWaveIcon className="h-5 w-5" />
             </div>
+            <span className="text-xs font-extrabold uppercase tracking-wide text-lavender-700 truncate">
+              {t("memberDashboard.hrvRmssd")}
+            </span>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="pt-0">
             <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
               {latestRmssd ? `${formatHrvNumber(latestRmssd, 1)} ` : "-- "}
-              <span className="text-xs font-semibold text-cyan-700">ms</span>
+              <span className="text-xs font-bold text-lavender-700">ms</span>
             </div>
-            <span className="text-xs text-muted-foreground block tabular-nums">
-              SDNN: {latestSdnn ? `${formatHrvNumber(latestSdnn, 1)} ms` : "--"}
-            </span>
           </CardContent>
         </Card>
 
-        {/* Total Screenings Summary */}
-        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-card shadow-card transition-all hover:-translate-y-0.5 hover:border-success-200">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-success-600 to-success-400" aria-hidden="true" />
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("memberDashboard.totalScreenings")}</span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-50 text-success-700 ring-1 ring-success-200/80">
+        {/* Total Screenings Summary — Fresh Mint */}
+        <Card className="relative overflow-hidden rounded-3xl border border-success-200/90 bg-gradient-to-br from-[#def8ec] to-[#effbf6] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardHeader className="flex flex-row items-center gap-3 pb-2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-success-700 shadow-2xs ring-1 ring-success-200/70">
               <HsScreeningCheckIcon className="h-5 w-5" />
             </div>
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
-              <AnimatedNumber value={totalScreenings} /> <span className="text-xs font-semibold text-success-700">{t("memberDashboard.timesUnit")}</span>
-            </div>
-            <span className="text-xs text-muted-foreground block truncate">
-              {t("memberDashboard.screeningsBreakdown", { normal: totalNormal, warning: totalAfib + totalSuspected })}
+            <span className="text-xs font-extrabold uppercase tracking-wide text-success-800 truncate">
+              {t("memberDashboard.totalScreenings")}
             </span>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+              <AnimatedNumber value={totalScreenings} />{" "}
+              <span className="text-xs font-bold text-success-700">{t("memberDashboard.timesUnit")}</span>
+            </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Chăm sóc hằng ngày — đồng bộ vị trí & giao diện gọn ít chữ như Mobile */}
+      <section className="space-y-3">
+        <h2 className="text-base font-extrabold tracking-tight text-slate-900">
+          {t("common:lifestyle.dashboardTitle")}
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <LifestyleNavCard
+            art="friendsJogging"
+            tone="cyan"
+            badge={t("common:lifestyle.cards.active.badge")}
+            title={t("common:lifestyle.cards.active.title")}
+            cta={t("common:lifestyle.cards.active.cta")}
+            to="/app/general/afib-history"
+          />
+          <LifestyleNavCard
+            art="familyMeal"
+            tone="warning"
+            badge={t("common:lifestyle.cards.nutrition.badge")}
+            title={t("common:lifestyle.cards.nutrition.title")}
+            cta={t("common:lifestyle.cards.nutrition.cta")}
+            to="/app/general/nutrition"
+          />
+          <LifestyleNavCard
+            art="doctorFamilyCare"
+            tone="lavender"
+            badge={t("common:lifestyle.cards.care.badge")}
+            title={t("common:lifestyle.cards.care.title")}
+            cta={t("common:lifestyle.cards.care.cta")}
+            to="/app/general/consultations"
+          />
+          <LifestyleNavCard
+            art="friendsYoga"
+            tone="success"
+            badge={t("common:lifestyle.cards.balance.badge")}
+            title={t("common:lifestyle.cards.balance.title")}
+            cta={t("common:lifestyle.cards.balance.cta")}
+            to="/app/general/statistics/health"
+          />
+        </div>
+      </section>
 
       {/* 2-Column Grid: Health Heatmap Calendar (Left) vs Recent Screenings Table (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -188,16 +219,11 @@ export function MemberHealthDashboard() {
         {/* Right Column: Recent Screenings Table (6 cols) */}
         <div className="lg:col-span-6 space-y-6 flex flex-col justify-start">
           {/* Recent Screenings Table */}
-          <Card className="flex flex-col justify-between overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
-              <div>
-                <CardTitle className="text-base font-bold text-foreground">
-                  {t("memberDashboard.recent.title")}
-                </CardTitle>
-                <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                  {t("memberDashboard.recent.description")}
-                </CardDescription>
-              </div>
+          <Card className="flex flex-col justify-between overflow-hidden rounded-3xl border border-border/70 bg-card shadow-card">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border py-4">
+              <CardTitle className="text-base font-extrabold text-foreground">
+                {t("memberDashboard.recent.title")}
+              </CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
@@ -303,56 +329,6 @@ export function MemberHealthDashboard() {
           </Card>
         </div>
       </div>
-
-      {/* Nhịp sống khỏe mỗi ngày: thẻ minh hoạ vận động cùng bạn bè, bữa ăn gia đình & bác sĩ đồng hành */}
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-base font-extrabold tracking-tight text-slate-900">
-            {t("common:lifestyle.dashboardTitle")}
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t("common:lifestyle.dashboardSubtitle")}
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <LifestyleNavCard
-            art="friendsJogging"
-            tone="cyan"
-            badge={t("common:lifestyle.cards.active.badge")}
-            title={t("common:lifestyle.cards.active.title")}
-            description={t("common:lifestyle.cards.active.description")}
-            cta={t("common:lifestyle.cards.active.cta")}
-            to="/app/general/afib-history"
-          />
-          <LifestyleNavCard
-            art="familyMeal"
-            tone="warning"
-            badge={t("common:lifestyle.cards.nutrition.badge")}
-            title={t("common:lifestyle.cards.nutrition.title")}
-            description={t("common:lifestyle.cards.nutrition.description")}
-            cta={t("common:lifestyle.cards.nutrition.cta")}
-            to="/app/general/nutrition"
-          />
-          <LifestyleNavCard
-            art="doctorFamilyCare"
-            tone="lavender"
-            badge={t("common:lifestyle.cards.care.badge")}
-            title={t("common:lifestyle.cards.care.title")}
-            description={t("common:lifestyle.cards.care.description")}
-            cta={t("common:lifestyle.cards.care.cta")}
-            to="/app/general/consultations"
-          />
-          <LifestyleNavCard
-            art="friendsYoga"
-            tone="success"
-            badge={t("common:lifestyle.cards.balance.badge")}
-            title={t("common:lifestyle.cards.balance.title")}
-            description={t("common:lifestyle.cards.balance.description")}
-            cta={t("common:lifestyle.cards.balance.cta")}
-            to="/app/general/statistics/health"
-          />
-        </div>
-      </section>
 
       {/* Modals */}
       <HealthRecordDetailModal

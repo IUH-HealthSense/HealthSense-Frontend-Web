@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 
 import { CaraMascot } from "@/components/assistant/cara-mascot"
-import { HsConsultationChatIcon, HsFamilyHeartIcon, HsHeartPulseIcon } from "@/components/icons/health-icons"
+import { HsConsultationChatIcon, HsHeartPulseIcon } from "@/components/icons/health-icons"
 import { EcgLine } from "@/components/illustrations"
 import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
 import { useAuthStore } from "@/stores/auth-store"
@@ -85,19 +85,13 @@ export function MemberGreetingBanner() {
       </div>
 
       <div className="relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center">
-        <div className="min-w-0 space-y-2.5">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[11px] font-bold tracking-wide shadow-2xs ${greeting.theme.pill}`}
-          >
-            <HsFamilyHeartIcon className="h-4 w-4 text-danger-500" />
-            {t("dashboard.description")}
-          </span>
+        <div className="min-w-0 space-y-2">
           <h2 className="flex flex-wrap items-baseline gap-x-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
             <span>{greeting.text},</span>
             <span className={greeting.theme.nameText}>{displayName}</span>
           </h2>
-          <p className="max-w-xl text-sm leading-relaxed text-slate-600">{greeting.subtext}</p>
-          <div className="flex flex-wrap gap-2.5 pt-1.5">
+          <p className="max-w-xl line-clamp-1 text-sm text-slate-600">{greeting.subtext}</p>
+          <div className="flex flex-wrap gap-2.5 pt-1">
             <Link
               to="/app/general/afib-history"
               className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold shadow-md transition-all hover:-translate-y-0.5 ${greeting.theme.primaryBtn}`}

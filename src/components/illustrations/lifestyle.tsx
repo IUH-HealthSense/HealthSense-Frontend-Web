@@ -121,7 +121,7 @@ export function LifestyleStripBanner({
           <h3 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
             {title}
           </h3>
-          <p className="max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+          <p className="line-clamp-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
             {description}
           </p>
           {action && <div className="pt-1">{action}</div>}
@@ -269,7 +269,7 @@ interface LifestyleNavCardProps {
   art: LifestyleArtKey
   badge: string
   title: string
-  description: string
+  description?: string
   to: string
   cta: string
   tone?: LifestyleTone
@@ -317,8 +317,8 @@ export function LifestyleNavCard({
         <h3 className="mt-2 text-sm font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-primary-700">
           {title}
         </h3>
-        <p className="mt-1 flex-1 text-xs leading-relaxed text-slate-600">{description}</p>
-        <div className={cn("mt-3 flex items-center gap-1 text-xs font-bold transition-colors", palette.ctaText)}>
+        {description && <p className="mt-1 line-clamp-2 flex-1 text-xs leading-relaxed text-slate-600">{description}</p>}
+        <div className={cn("mt-3 flex items-center gap-1 text-xs font-bold transition-colors", !description && "mt-auto pt-3", palette.ctaText)}>
           <span>{cta}</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </div>
