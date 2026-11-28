@@ -144,13 +144,12 @@ export default function ProfilePage() {
       <PageHeader
         icon={<UserIcon className="w-5 h-5" />}
         title={t("page.title")}
-        description={t("page.description")}
       />
 
       <PageBody>
         <LifestyleStripBanner
-          art="kidsActive"
-          tone="warning"
+          art="babyParentsLove"
+          tone="lavender"
           eyebrow={t("common:lifestyle.banners.profile.eyebrow")}
           title={t("common:lifestyle.banners.profile.title")}
           description={t("common:lifestyle.banners.profile.description")}

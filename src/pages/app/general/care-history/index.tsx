@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 
 import { Page, PageBody, PageFooter, PageHeader } from "@/components/layout/page"
-import { LifestyleStripBanner } from "@/components/illustrations/lifestyle"
+import { IllustratedEmptyState, LifestyleStripBanner } from "@/components/illustrations/lifestyle"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -91,7 +91,6 @@ export default function CareHistoryPage() {
       <PageHeader
         icon={<History className="w-5 h-5" />}
         title={t("careHistory.title")}
-        description={t("careHistory.description")}
         actions={
           <Button variant="outline" size="sm" onClick={() => void fetchHistory(page)} disabled={loading}>
             <RefreshCw className="mr-2 h-4 w-4" />
@@ -123,17 +122,12 @@ export default function CareHistoryPage() {
             ))}
           </div>
         ) : episodes.length === 0 ? (
-          <Card className="p-12 text-center">
-            <div className="flex flex-col items-center justify-center space-y-3">
-              <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                <History className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-semibold">{t("careHistory.empty.title")}</h3>
-              <p className="text-sm text-muted-foreground max-w-sm">
-                {t("careHistory.empty.description")}
-              </p>
-            </div>
-          </Card>
+          <IllustratedEmptyState
+            art="familySleepPeace"
+            tone="lavender"
+            title={t("careHistory.empty.title")}
+            description={t("careHistory.empty.description")}
+          />
         ) : (
           <div className="grid gap-4">
             {episodes.map((ep) => (

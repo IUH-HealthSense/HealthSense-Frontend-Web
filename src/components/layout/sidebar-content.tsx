@@ -58,26 +58,26 @@ export function SidebarContent() {
                       to={targetHref}
                       className={`group relative flex flex-col items-center justify-center w-full py-2.5 px-1 rounded-xl transition-all duration-150 ${
                         active
-                          ? "bg-gradient-to-br from-primary-500 to-cyan-500 text-white shadow-md shadow-primary-500/35 ring-1 ring-white/25"
-                          : "text-slate-300/80 hover:bg-white/10 hover:text-white"
+                          ? "bg-gradient-to-br from-primary-600 via-cyan-500 to-success-500 text-white shadow-md shadow-success-500/20 ring-1 ring-white/40"
+                          : "text-slate-600 hover:bg-success-50/90 hover:text-primary-700"
                       }`}
                     >
                       {active && (
-                        <span className="absolute -left-2 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.85)]" aria-hidden="true" />
+                        <span className="absolute -left-2 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-success-500 shadow-[0_0_8px_rgba(22,163,122,0.5)]" aria-hidden="true" />
                       )}
                       <div className="relative">
                         <Icon
                           className={`h-5 w-5 shrink-0 transition-colors ${
-                            active ? "text-white" : "text-slate-300/85 group-hover:text-white"
+                            active ? "text-white" : "text-slate-500 group-hover:text-primary-600"
                           }`}
                         />
                         {item.badge && (
-                          <span className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-danger-400 ring-2 ring-[#0b162c]" />
+                          <span className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-danger-500 ring-2 ring-white" />
                         )}
                       </div>
                       <span
                         className={`text-[10px] text-center leading-tight mt-1 max-w-[76px] truncate tracking-tight ${
-                          active ? "font-bold text-white" : "font-medium text-slate-300/90 group-hover:text-white"
+                          active ? "font-bold text-white" : "font-semibold text-slate-600 group-hover:text-primary-700"
                         }`}
                       >
                         {itemShortLabel(item)}

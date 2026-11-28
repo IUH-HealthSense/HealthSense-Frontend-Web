@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useAppShell } from "@/components/layout/app-shell-context"
+import { IllustratedEmptyState } from "@/components/illustrations/lifestyle"
 import { USER_ROLES } from "@/constants"
 
 import type { ConsultationSessionItem } from "@/types/consultation"
@@ -122,6 +123,14 @@ export function SessionsPanel({
             </Button>
           </div>
         )}
+        {!loading && paginatedSessions.length === 0 ? (
+          <IllustratedEmptyState
+            compact
+            art="grandparentsGrandkids"
+            tone="cyan"
+            title={t("sessionsPanel.empty")}
+          />
+        ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -137,7 +146,7 @@ export function SessionsPanel({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedSessions.length === 0 && <EmptyRow colSpan={8} text={loading ? t("sessionsPanel.loading") : t("sessionsPanel.empty")} />}
+              {paginatedSessions.length === 0 && <EmptyRow colSpan={8} text={t("sessionsPanel.loading")} />}
               {paginatedSessions.map((session) => (
                 <TableRow 
                   key={session.id} 
@@ -252,6 +261,7 @@ export function SessionsPanel({
           </TableBody>
         </Table>
         </div>
+        )}
 
         {/* Pagination Controls */}
         {totalElements > 0 && (

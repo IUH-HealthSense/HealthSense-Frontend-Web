@@ -9,11 +9,12 @@ export function BenefitsSection() {
     key: "monitor" | "alert" | "doctor" | "lifestyle"
     art: LifestyleArtKey
     bar: string
+    artBg: string
   }> = [
-    { key: "monitor", art: "seniorsMorning", bar: "from-primary-600 to-cyan-500" },
-    { key: "alert", art: "kidsActive", bar: "from-danger-500 to-warning-400" },
-    { key: "doctor", art: "doctorFamilyCare", bar: "from-cyan-600 to-primary-500" },
-    { key: "lifestyle", art: "familyMeal", bar: "from-success-600 to-cyan-500" },
+    { key: "monitor", art: "seniorsMorning", bar: "from-primary-500 to-cyan-400", artBg: "bg-primary-50/75" },
+    { key: "alert", art: "kidsActive", bar: "from-danger-400 to-warning-400", artBg: "bg-danger-50/75" },
+    { key: "doctor", art: "doctorFamilyCare", bar: "from-lavender-500 to-primary-400", artBg: "bg-lavender-50/75" },
+    { key: "lifestyle", art: "familyMeal", bar: "from-success-500 to-warning-400", artBg: "bg-success-50/75" },
   ]
 
   return (
@@ -28,19 +29,21 @@ export function BenefitsSection() {
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map(({ key, art, bar }) => (
+          {items.map(({ key, art, bar, artBg }) => (
             <article
               key={key}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl"
+              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/90 bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl"
             >
-              <div className={`h-1 w-full bg-gradient-to-r ${bar}`} aria-hidden="true" />
-              <div className="overflow-hidden bg-white p-3.5 pb-1">
-                <img
-                  src={LIFESTYLE_ART[art]}
-                  alt={t(`benefits.items.${key}.title`)}
-                  loading="lazy"
-                  className="aspect-[4/3] w-full rounded-2xl object-cover transition-transform duration-300 group-hover:scale-105"
-                />
+              <div className={`h-1.5 w-full bg-gradient-to-r ${bar}`} aria-hidden="true" />
+              <div className={`overflow-hidden p-3.5 pb-2 ${artBg}`}>
+                <div className="overflow-hidden rounded-2xl border border-white bg-white p-1 shadow-2xs">
+                  <img
+                    src={LIFESTYLE_ART[art]}
+                    alt={t(`benefits.items.${key}.title`)}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-xl object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
               </div>
               <div className="p-5 pt-3">
                 <h3 className="text-lg font-bold text-slate-900">{t(`benefits.items.${key}.title`)}</h3>

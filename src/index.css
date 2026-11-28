@@ -3,43 +3,43 @@
 @plugin "tailwindcss-animate";
 
 /*
- * MỘT theme (Precision Cardio Flagship — Sắc nét, tương phản cao trên máy chiếu) cho toàn bộ HealthSense:
- *   primary  — xanh sapphire y tế rực rỡ (Medical Sapphire)   cyan    — xanh nhịp sinh học (Bio-Cyan accent)
- *   success  — nhịp xoang bình thường (Emerald)               warning — cần chú ý / nghi ngờ (Amber)
- *   danger   — cảnh báo AFib / nhịp tim (Cardio Crimson)      slate   — trung tính sáng sắc nét
- * Khung điều hướng (sidebar) dùng nền Midnight Sapphire tối sâu (bg-shell) tạo tương phản nổi bật với vùng làm việc sáng.
+ * MỘT theme (Warm Illustration Wellness — Sắc nét, ấm áp, đồng bộ bảng màu tranh minh họa HealthSense):
+ *   primary  — xanh trời y tế thân thiện (Sky Blue)        cyan     — xanh ngọc sinh học (Teal)
+ *   success  — xanh lá bạc hà tươi (Mint Leaf)             warning  — vàng nắng cúc (Sunlit Marigold)
+ *   danger   — đỏ san hô ấm áp (Warm Coral)                lavender — tím oải hương dịu (Soft Lavender)
+ * Nền làm việc kem bạc hà (#f5fbf8) kết hợp khung điều hướng sáng trong trẻo giúp bộ tranh minh họa nổi bật tự nhiên.
  */
 :root {
-  --background: #f3f6fc;
-  --foreground: var(--color-slate-900);
+  --background: #f5fbf8;
+  --foreground: #132a42;
   --card: var(--color-white);
-  --card-foreground: var(--color-slate-900);
+  --card-foreground: #132a42;
   --popover: var(--color-white);
-  --popover-foreground: var(--color-slate-900);
+  --popover-foreground: #132a42;
 
   --primary: var(--color-primary-600);
   --primary-foreground: var(--color-white);
-  --secondary: var(--color-slate-100);
-  --secondary-foreground: var(--color-slate-900);
-  --muted: var(--color-slate-100);
-  --muted-foreground: var(--color-slate-500);
-  --accent: var(--color-primary-50);
-  --accent-foreground: var(--color-primary-800);
+  --secondary: #edf7f3;
+  --secondary-foreground: #132a42;
+  --muted: #edf7f3;
+  --muted-foreground: #52697d;
+  --accent: var(--color-success-50);
+  --accent-foreground: var(--color-success-800);
   --success: var(--color-success-600);
   --success-foreground: var(--color-white);
   --warning: var(--color-warning-500);
-  --warning-foreground: var(--color-slate-900);
-  --destructive: var(--color-danger-600);
+  --warning-foreground: #132a42;
+  --destructive: var(--color-danger-500);
   --destructive-foreground: var(--color-white);
-  --border: var(--color-slate-200);
-  --input: var(--color-slate-200);
+  --border: #dcebe5;
+  --input: #dcebe5;
   --ring: var(--color-primary-500);
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
-  /* Khung ứng dụng: Midnight Sapphire sâu, nổi bật trên máy chiếu */
-  --shell: #0b162c;
-  --shell-foreground: var(--color-slate-200);
-  --shell-border: rgb(148 163 184 / 0.16);
+  /* Khung ứng dụng sáng hài hòa bảng màu tranh minh họa */
+  --shell: #ffffff;
+  --shell-foreground: #334e68;
+  --shell-border: #dcebe5;
 }
 
 @theme {
@@ -47,83 +47,93 @@
   --color-white: #fff;
   --color-black: #000;
 
-  /* Thương hiệu: Xanh Sapphire Y Tế sắc nét, hiện đại, nổi bật trên màn chiếu */
-  --color-primary-50: oklch(97.0% 0.016 250);
-  --color-primary-100: oklch(93.2% 0.036 251);
-  --color-primary-200: oklch(87.2% 0.072 252);
-  --color-primary-300: oklch(78.2% 0.125 253);
-  --color-primary-400: oklch(68.8% 0.172 254);
-  --color-primary-500: oklch(60.5% 0.205 255);
-  --color-primary-600: oklch(52.8% 0.218 257);
-  --color-primary-700: oklch(45.6% 0.196 258);
-  --color-primary-800: oklch(38.8% 0.158 259);
-  --color-primary-900: oklch(33.2% 0.120 260);
-  --color-primary-950: oklch(23.5% 0.082 262);
+  /* Thương hiệu: Xanh trời thân thiện đồng bộ sắc xanh áo bác sĩ & bầu trời trong tranh */
+  --color-primary-50: oklch(97.2% 0.016 238);
+  --color-primary-100: oklch(93.6% 0.036 239);
+  --color-primary-200: oklch(87.8% 0.068 240);
+  --color-primary-300: oklch(79.0% 0.118 242);
+  --color-primary-400: oklch(69.5% 0.160 244);
+  --color-primary-500: oklch(61.0% 0.185 246);
+  --color-primary-600: oklch(54.5% 0.185 248);
+  --color-primary-700: oklch(46.8% 0.165 250);
+  --color-primary-800: oklch(39.5% 0.138 252);
+  --color-primary-900: oklch(33.5% 0.105 254);
+  --color-primary-950: oklch(23.8% 0.072 256);
 
-  /* Điểm nhấn công nghệ sinh học: Bio-Cyan (kết hợp với Sapphire cho gradient thương hiệu & HRV) */
-  --color-cyan-50: oklch(97.8% 0.018 205);
-  --color-cyan-100: oklch(94.6% 0.044 205);
-  --color-cyan-200: oklch(89.5% 0.086 207);
-  --color-cyan-300: oklch(82.5% 0.128 210);
-  --color-cyan-400: oklch(75.5% 0.152 213);
-  --color-cyan-500: oklch(67.5% 0.154 215);
-  --color-cyan-600: oklch(58.5% 0.142 218);
-  --color-cyan-700: oklch(50.2% 0.120 220);
-  --color-cyan-800: oklch(42.8% 0.096 222);
-  --color-cyan-900: oklch(36.5% 0.076 224);
-  --color-cyan-950: oklch(25.5% 0.056 226);
+  /* Xanh ngọc sinh học (Teal/Cyan dịu mát) */
+  --color-cyan-50: oklch(97.8% 0.018 198);
+  --color-cyan-100: oklch(94.6% 0.044 198);
+  --color-cyan-200: oklch(89.5% 0.082 200);
+  --color-cyan-300: oklch(82.5% 0.122 204);
+  --color-cyan-400: oklch(75.5% 0.142 208);
+  --color-cyan-500: oklch(67.2% 0.145 212);
+  --color-cyan-600: oklch(58.5% 0.132 214);
+  --color-cyan-700: oklch(50.2% 0.112 216);
+  --color-cyan-800: oklch(42.8% 0.092 218);
+  --color-cyan-900: oklch(36.5% 0.074 220);
+  --color-cyan-950: oklch(25.5% 0.054 222);
 
-  /* Thành công, nhịp xoang bình thường (Emerald trong trẻo) */
-  --color-success-50: oklch(97.6% 0.020 163);
-  --color-success-100: oklch(94.2% 0.048 162);
-  --color-success-200: oklch(88.8% 0.090 162);
+  /* Xanh lá bạc hà tươi (Mint Leaf — màu chủ đạo trong tán cây & thiên nhiên của tranh) */
+  --color-success-50: oklch(97.6% 0.022 162);
+  --color-success-100: oklch(94.2% 0.052 162);
+  --color-success-200: oklch(88.8% 0.092 162);
   --color-success-300: oklch(81.5% 0.138 162);
-  --color-success-400: oklch(73.2% 0.168 161);
-  --color-success-500: oklch(64.8% 0.165 161);
-  --color-success-600: oklch(55.8% 0.146 162);
-  --color-success-700: oklch(47.2% 0.120 163);
-  --color-success-800: oklch(40.2% 0.096 164);
+  --color-success-400: oklch(73.2% 0.165 161);
+  --color-success-500: oklch(64.8% 0.162 161);
+  --color-success-600: oklch(56.5% 0.145 162);
+  --color-success-700: oklch(47.8% 0.120 163);
+  --color-success-800: oklch(40.5% 0.096 164);
   --color-success-900: oklch(34.8% 0.078 166);
   --color-success-950: oklch(24.0% 0.052 169);
 
-  /* Cảnh báo, nghi ngờ cần chú ý (Amber rạng rỡ, dễ phân biệt) */
-  --color-warning-50: oklch(98.4% 0.022 90);
-  --color-warning-100: oklch(95.6% 0.056 88);
-  --color-warning-200: oklch(91.2% 0.112 85);
-  --color-warning-300: oklch(85.5% 0.156 80);
-  --color-warning-400: oklch(79.5% 0.178 73);
-  --color-warning-500: oklch(73.0% 0.178 64);
-  --color-warning-600: oklch(63.2% 0.168 55);
-  --color-warning-700: oklch(53.0% 0.148 48);
-  --color-warning-800: oklch(44.8% 0.122 45);
-  --color-warning-900: oklch(39.0% 0.098 44);
+  /* Vàng nắng cúc (Sunlit Marigold — màu áo & ánh nắng ấm trong tranh) */
+  --color-warning-50: oklch(98.4% 0.024 88);
+  --color-warning-100: oklch(95.6% 0.058 86);
+  --color-warning-200: oklch(91.4% 0.112 83);
+  --color-warning-300: oklch(85.8% 0.152 79);
+  --color-warning-400: oklch(79.8% 0.170 73);
+  --color-warning-500: oklch(74.2% 0.168 66);
+  --color-warning-600: oklch(64.0% 0.158 58);
+  --color-warning-700: oklch(53.5% 0.140 50);
+  --color-warning-800: oklch(45.2% 0.118 46);
+  --color-warning-900: oklch(39.0% 0.095 45);
   --color-warning-950: oklch(26.5% 0.068 44);
 
-  /* Lỗi, nguy hiểm, cảnh báo rung nhĩ & chỉ số tim mạch (Cardio Crimson sắc nét) */
-  --color-danger-50: oklch(97.2% 0.016 14);
-  --color-danger-100: oklch(93.6% 0.038 15);
-  --color-danger-200: oklch(88.2% 0.074 16);
-  --color-danger-300: oklch(79.8% 0.128 18);
-  --color-danger-400: oklch(69.5% 0.188 20);
-  --color-danger-500: oklch(61.8% 0.225 22);
-  --color-danger-600: oklch(54.8% 0.228 23);
-  --color-danger-700: oklch(47.8% 0.198 23);
-  --color-danger-800: oklch(41.8% 0.165 23);
-  --color-danger-900: oklch(36.8% 0.134 22);
-  --color-danger-950: oklch(24.0% 0.088 22);
+  /* Đỏ san hô ấm (Warm Coral — màu trái tim & điểm nhấn trang phục trong tranh) */
+  --color-danger-50: oklch(97.4% 0.018 22);
+  --color-danger-100: oklch(93.8% 0.042 22);
+  --color-danger-200: oklch(88.4% 0.078 22);
+  --color-danger-300: oklch(80.2% 0.128 22);
+  --color-danger-400: oklch(71.0% 0.175 23);
+  --color-danger-500: oklch(64.5% 0.195 24);
+  --color-danger-600: oklch(56.5% 0.205 24);
+  --color-danger-700: oklch(48.8% 0.180 24);
+  --color-danger-800: oklch(42.2% 0.152 24);
+  --color-danger-900: oklch(36.8% 0.126 23);
+  --color-danger-950: oklch(24.0% 0.084 23);
+
+  /* Tím oải hương dịu (Soft Lavender — giấc ngủ bình yên & chăm sóc gia đình) */
+  --color-lavender-50: oklch(97.2% 0.018 288);
+  --color-lavender-100: oklch(93.6% 0.040 288);
+  --color-lavender-200: oklch(87.6% 0.074 287);
+  --color-lavender-300: oklch(78.8% 0.122 286);
+  --color-lavender-400: oklch(69.5% 0.162 285);
+  --color-lavender-500: oklch(61.5% 0.178 285);
+  --color-lavender-600: oklch(54.0% 0.172 285);
+  --color-lavender-700: oklch(46.2% 0.150 286);
 
   /* Trung tính: chữ, nền, viền */
-  --color-slate-50: oklch(98.4% 0.003 247.858);
-  --color-slate-100: oklch(96.8% 0.007 247.896);
-  --color-slate-200: oklch(92.9% 0.013 255.508);
-  --color-slate-300: oklch(86.9% 0.022 252.894);
-  --color-slate-400: oklch(70.4% 0.04 256.788);
-  --color-slate-500: oklch(55.4% 0.046 257.417);
-  --color-slate-600: oklch(44.6% 0.043 257.281);
-  --color-slate-700: oklch(37.2% 0.044 257.287);
-  --color-slate-800: oklch(27.9% 0.041 260.031);
-  --color-slate-900: oklch(20.8% 0.042 265.755);
-  --color-slate-950: oklch(12.9% 0.042 264.695);
+  --color-slate-50: oklch(98.4% 0.004 210);
+  --color-slate-100: oklch(96.8% 0.008 205);
+  --color-slate-200: oklch(92.8% 0.013 205);
+  --color-slate-300: oklch(86.8% 0.020 215);
+  --color-slate-400: oklch(70.4% 0.036 225);
+  --color-slate-500: oklch(55.4% 0.042 230);
+  --color-slate-600: oklch(44.6% 0.040 232);
+  --color-slate-700: oklch(37.2% 0.042 234);
+  --color-slate-800: oklch(27.9% 0.040 238);
+  --color-slate-900: oklch(21.5% 0.042 242);
+  --color-slate-950: oklch(13.5% 0.040 245);
 }
 
 @theme inline {
@@ -197,24 +207,25 @@
   }
 }
 
-/* Bóng thẻ có chiều sâu sắc nét, nổi bật rõ ràng trên màn chiếu */
+/* Bóng thẻ ấm áp, mềm mại đồng bộ tranh minh họa */
 @utility shadow-card {
   box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.05),
-    0 8px 24px -8px rgb(15 35 80 / 0.10);
+    0 1px 2px rgb(19 42 66 / 0.04),
+    0 10px 26px -10px rgb(22 163 122 / 0.10);
 }
 
-/* Nền khu vực ứng dụng: sáng sạch kết hợp vệt ánh sáng Sapphire-Cyan rất nhẹ phía trên */
+/* Nền khu vực ứng dụng: kem bạc hà ấm áp với vệt sáng bạc hà - nắng cúc - trời xanh nhẹ */
 @utility app-canvas {
   background-color: var(--background);
   background-image:
-    radial-gradient(ellipse 70% 42% at 88% 0%, oklch(60.5% 0.205 255 / 0.08), transparent 68%),
-    radial-gradient(ellipse 50% 35% at 12% 0%, oklch(67.5% 0.154 215 / 0.06), transparent 65%);
+    radial-gradient(ellipse 68% 42% at 88% 0%, rgb(204 244 229 / 0.45), transparent 68%),
+    radial-gradient(ellipse 52% 36% at 14% 2%, rgb(253 232 178 / 0.36), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 50% 96%, rgb(255 218 213 / 0.25), transparent 68%);
 }
 
-/* Chữ nhấn thương hiệu chuyển sắc Sapphire → Bio-Cyan nổi bật */
+/* Chữ nhấn thương hiệu chuyển sắc Xanh trời → Xanh ngọc → Bạc hà */
 @utility text-gradient-brand {
-  background-image: linear-gradient(110deg, var(--color-primary-700) 0%, var(--color-primary-500) 52%, var(--color-cyan-500) 100%);
+  background-image: linear-gradient(110deg, var(--color-primary-700) 0%, var(--color-cyan-600) 55%, var(--color-success-600) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -222,12 +233,12 @@
 
 /* Nền thương hiệu chủ đạo (CTA, badge nổi bật) */
 @utility bg-gradient-brand {
-  background-image: linear-gradient(120deg, var(--color-primary-700) 0%, var(--color-primary-600) 50%, var(--color-cyan-500) 100%);
+  background-image: linear-gradient(120deg, var(--color-primary-600) 0%, var(--color-cyan-500) 58%, var(--color-success-500) 100%);
 }
 
-/* Nền Flagship Midnight Sapphire (Banner chào, CTA, Sidebar) */
+/* Nền pastel ánh sáng ban ngày đồng bộ tranh minh họa (Hero chào, CTA, Showcase) */
 @utility bg-flagship-navy {
-  background-image: linear-gradient(125deg, #09152e 0%, #0f3673 54%, #0891b2 100%);
+  background-image: linear-gradient(130deg, #e6faf1 0%, #ffffff 48%, #fff6e3 100%);
 }
 
 @layer components {

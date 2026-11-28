@@ -31,10 +31,10 @@ export function SidebarAreaToggle() {
         title={`${t("areaSwitch.label")}: ${t(`areaSwitch.${target.key}`)}`}
         className={cn(
           "group flex w-full flex-col items-center justify-center rounded-xl px-1 py-2.5 transition-colors",
-          "text-slate-300/85 hover:bg-white/10 hover:text-white"
+          "text-slate-600 hover:bg-success-50 hover:text-primary-700"
         )}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 border border-white/15 text-cyan-300 transition-colors group-hover:bg-primary-500/30 group-hover:border-cyan-400/40 group-hover:text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 border border-primary-100 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:border-primary-600 group-hover:text-white">
           <Icon className="h-4 w-4" />
         </span>
         <span className="mt-1 max-w-[76px] truncate text-center text-[10px] font-semibold leading-tight tracking-tight">

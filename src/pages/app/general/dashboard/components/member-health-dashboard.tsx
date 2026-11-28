@@ -17,8 +17,7 @@ import { healthRecordApi } from "@/services"
 import { HealthRecordDetailModal } from "@/pages/app/general/afib-history/components/HealthRecordDetailModal"
 import { HealthHeatmapCalendar } from "./health-heatmap-calendar"
 import { MemberGreetingBanner } from "./member-greeting-banner"
-import { LifestyleNavCard } from "@/components/illustrations/lifestyle"
-import { EmptyState } from "@/components/custom/EmptyState"
+import { IllustratedEmptyState, LifestyleNavCard } from "@/components/illustrations/lifestyle"
 import { AnimatedNumber } from "@/components/custom/AnimatedNumber"
 import { 
   getPredictionMeta, 
@@ -218,7 +217,14 @@ export function MemberHealthDashboard() {
                   ))}
                 </div>
               ) : recentRecords.length === 0 ? (
-                <EmptyState compact illustration="heart" title={t("memberDashboard.recent.empty")} />
+                <div className="p-4">
+                  <IllustratedEmptyState
+                    compact
+                    art="friendsParkTea"
+                    tone="warning"
+                    title={t("memberDashboard.recent.empty")}
+                  />
+                </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
@@ -320,7 +326,7 @@ export function MemberHealthDashboard() {
           />
           <LifestyleNavCard
             art="familyMeal"
-            tone="success"
+            tone="warning"
             badge={t("common:lifestyle.cards.nutrition.badge")}
             title={t("common:lifestyle.cards.nutrition.title")}
             description={t("common:lifestyle.cards.nutrition.description")}
@@ -329,7 +335,7 @@ export function MemberHealthDashboard() {
           />
           <LifestyleNavCard
             art="doctorFamilyCare"
-            tone="primary"
+            tone="lavender"
             badge={t("common:lifestyle.cards.care.badge")}
             title={t("common:lifestyle.cards.care.title")}
             description={t("common:lifestyle.cards.care.description")}
@@ -338,7 +344,7 @@ export function MemberHealthDashboard() {
           />
           <LifestyleNavCard
             art="friendsYoga"
-            tone="warning"
+            tone="success"
             badge={t("common:lifestyle.cards.balance.badge")}
             title={t("common:lifestyle.cards.balance.title")}
             description={t("common:lifestyle.cards.balance.description")}

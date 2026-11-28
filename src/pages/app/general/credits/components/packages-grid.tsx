@@ -1,8 +1,9 @@
-import { Package, AlertCircle, RefreshCw, ShoppingCart } from "lucide-react"
+import { AlertCircle, RefreshCw, ShoppingCart } from "lucide-react"
 import { Card, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import { IllustratedEmptyState } from "@/components/illustrations/lifestyle"
 import { formatVnd, formatCreditQuantity } from "@/constants/credits"
 import { useTranslation } from "react-i18next"
 import type { CreditPackage } from "@/types/credits"
@@ -78,20 +79,17 @@ export function PackagesGrid({
 
   if (packages.length === 0) {
     return (
-      <Card className="border-dashed border-border p-12 text-center">
-        <div className="max-w-md mx-auto space-y-3">
-          <Package className="h-12 w-12 text-muted-foreground/50 mx-auto" />
-          <h3 className="text-base font-semibold text-foreground">
-            {t("packagesGrid.emptyTitle")}
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            {t("packagesGrid.emptyDescription")}
-          </p>
-          <Button variant="outline" size="sm" onClick={onRetry} className="gap-1.5 mt-2">
+      <IllustratedEmptyState
+        art="familyCycling"
+        tone="warning"
+        title={t("packagesGrid.emptyTitle")}
+        description={t("packagesGrid.emptyDescription")}
+        action={
+          <Button variant="outline" size="sm" onClick={onRetry} className="gap-1.5 bg-white cursor-pointer">
             <RefreshCw className="h-3.5 w-3.5" /> {t("packagesGrid.refreshList")}
           </Button>
-        </div>
-      </Card>
+        }
+      />
     )
   }
 

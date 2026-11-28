@@ -4,7 +4,8 @@ import { Trans, useTranslation } from "react-i18next"
 import { Send, Activity, AlertCircle, Coins, Stethoscope, ChevronRight, CheckCircle2, Clock, Users, ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { IllustratedMiniBanner } from "@/components/illustrations/lifestyle"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -99,30 +100,27 @@ export function CreateRequestPanel({
 
   return (
     <>
-      <Card className="shadow-sm border rounded-2xl max-w-2xl mx-auto">
-        <CardHeader className="border-b bg-muted/10 pb-4 flex flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
-              <Stethoscope className="w-5 h-5" />
-            </div>
-            <div>
-              <CardTitle className="text-xl font-bold">{t("createRequestPanel.title")}</CardTitle>
-              <CardDescription>
-                {t("createRequestPanel.description")}
-              </CardDescription>
-            </div>
-          </div>
-          {onCancel && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onCancel}
-              className="gap-1.5 text-xs rounded-xl shrink-0 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> {t("createRequestPanel.back")}
-            </Button>
-          )}
+      <Card className="shadow-sm border rounded-3xl max-w-2xl mx-auto overflow-hidden">
+        <CardHeader className="p-4 pb-0">
+          <IllustratedMiniBanner
+            art="doctorTeamCare"
+            tone="cyan"
+            title={t("createRequestPanel.title")}
+            description={t("createRequestPanel.description")}
+            action={
+              onCancel ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onCancel}
+                  className="gap-1.5 text-xs rounded-xl bg-white shrink-0 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> {t("createRequestPanel.back")}
+                </Button>
+              ) : undefined
+            }
+          />
         </CardHeader>
         <CardContent className="p-6">
           <form className="flex flex-col gap-6" onSubmit={handleOpenConfirm}>

@@ -6,6 +6,7 @@ import { RequestOtpForm } from "@/pages/public/forgot-password/components/reques
 import { VerifyOtpForm } from "@/pages/public/forgot-password/components/verify-otp-form"
 import { ResetPasswordForm } from "@/pages/public/forgot-password/components/reset-password-form"
 import { BrandSlogan } from "@/components/custom/BrandSlogan"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
 
 type Step = "request" | "verify" | "reset" | "success"
 
@@ -74,16 +75,11 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans overflow-x-hidden flex flex-col relative selection:bg-primary/20">
-      {/* Subtle Grid / Gradient background for depth */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] -z-10 pointer-events-none" />
-      <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-primary-500/10 rounded-full blur-[120px] -z-10 pointer-events-none" />
-
-      {/* Header Navigation */}
+    <div className="min-h-screen app-canvas text-foreground font-sans overflow-x-hidden flex flex-col relative selection:bg-primary/20">
+      {/* Header Navigation — đồng bộ giao diện sáng cùng trang Đăng nhập */}
       <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 pb-4 z-50 relative">
-        <nav className="relative w-full px-6 py-4 flex items-center justify-between max-w-7xl mx-auto bg-primary rounded-full shadow-lg shadow-primary/20 border border-white/10 backdrop-blur-md">
-          <div 
+        <nav className="relative w-full px-5 py-3 flex items-center justify-between max-w-7xl mx-auto bg-white/90 rounded-full shadow-xs border border-border/90 backdrop-blur-md">
+          <div
             onClick={() => navigate("/", { replace: false })}
             className="flex items-center gap-2.5 cursor-pointer group transition-opacity hover:opacity-90"
           >
@@ -93,15 +89,15 @@ export default function ForgotPasswordPage() {
               className="w-10 h-10 object-contain rounded-xl group-hover:scale-105 transition-transform shrink-0"
             />
             <div className="flex flex-col">
-              <span className="text-2xl font-bold font-heading text-white tracking-tight">HealthSense</span>
-              <BrandSlogan className="text-[11px] text-white/80 font-medium hidden sm:block -mt-0.5" />
+              <span className="text-xl font-black font-heading text-slate-900 tracking-tight">HealthSense</span>
+              <BrandSlogan className="text-[11px] text-slate-500 font-medium hidden sm:block -mt-0.5" />
             </div>
           </div>
 
           <div className="flex items-center gap-4 text-sm font-semibold">
             <button
               onClick={() => navigate("/login")}
-              className="bg-white text-primary hover:bg-slate-50 transition-colors px-6 py-2.5 rounded-full shadow-sm font-bold flex items-center gap-2 cursor-pointer"
+              className="bg-gradient-brand text-white hover:opacity-95 transition-opacity px-5 py-2 rounded-full shadow-sm font-bold flex items-center gap-2 cursor-pointer text-xs sm:text-sm"
             >
               {t("forgotPassword.signIn")}
             </button>
@@ -110,10 +106,15 @@ export default function ForgotPasswordPage() {
       </div>
 
       {/* Main Content Card Container */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pb-16 pt-6">
-        <div className="w-full max-w-[460px] bg-white rounded-[2rem] shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] border border-slate-100/80 p-6 sm:p-8 md:p-10 relative overflow-hidden ring-1 ring-slate-900/5">
-          {/* Subtle decoration inside card */}
-          <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-primary/5 blur-[30px] pointer-events-none" />
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pb-16 pt-4">
+        <div className="w-full max-w-[460px] bg-white rounded-[2rem] shadow-card border border-border/90 p-6 sm:p-8 relative overflow-hidden">
+          <div className="mb-5 overflow-hidden rounded-2xl border border-lavender-200/80 bg-lavender-50/70 p-2">
+            <img
+              src={LIFESTYLE_ART.familySleepPeace}
+              alt="HealthSense"
+              className="aspect-[16/7] w-full rounded-xl object-cover"
+            />
+          </div>
 
           {activeStep === "request" && (
             <RequestOtpForm initialEmail={email} onSuccess={handleRequestSuccess} />

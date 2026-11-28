@@ -20,7 +20,7 @@ export function AppSidebar() {
   const roleBadgeLabel = t(`rolesShort.${effectiveRole}`, { defaultValue: effectiveRole })
 
   return (
-    <aside className="fixed left-0 top-0 z-40 flex h-screen w-[92px] flex-col select-none border-r border-shell-border bg-gradient-to-b from-[#091326] via-[#0c1c3b] to-[#081326] text-shell-foreground shadow-[4px_0_24px_-8px_rgba(9,19,38,0.45)]">
+    <aside className="fixed left-0 top-0 z-40 flex h-screen w-[92px] flex-col select-none border-r border-shell-border bg-gradient-to-b from-white via-[#f7fdf9] to-[#eefaf4] text-shell-foreground shadow-[4px_0_24px_-10px_rgba(22,163,122,0.12)]">
       {/* Logo + vai trò */}
       <div className="flex flex-col items-center justify-center py-3.5 border-b border-shell-border">
         <Link
@@ -29,11 +29,11 @@ export function AppSidebar() {
           title={`${t("brand.name")} - ${roleLabel(effectiveRole)}`}
         >
           {isStaff ? (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-cyan-500 text-white shadow-md shadow-primary-500/30 ring-1 ring-white/20 group-hover:scale-105 transition-transform">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 via-cyan-500 to-success-500 text-white shadow-md shadow-primary-500/20 ring-1 ring-white/50 group-hover:scale-105 transition-transform">
               {isDoctor ? <HsDoctorStethoscopeIcon className="h-5 w-5" /> : <HsShieldCareIcon className="h-5 w-5" />}
             </div>
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1 shadow-md shadow-black/25 ring-1 ring-white/25 group-hover:scale-105 transition-transform">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-success-200/80 group-hover:scale-105 transition-transform">
               <img
                 src="/logo.png"
                 alt={t("brand.name")}
@@ -41,7 +41,7 @@ export function AppSidebar() {
               />
             </div>
           )}
-          <span className="text-[8.5px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mt-1.5 bg-cyan-400/15 text-cyan-200 border border-cyan-400/30">
+          <span className="text-[8.5px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mt-1.5 bg-success-50 text-success-700 border border-success-200">
             {roleBadgeLabel}
           </span>
         </Link>

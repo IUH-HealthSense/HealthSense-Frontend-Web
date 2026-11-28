@@ -103,7 +103,7 @@ export default function ConsultationsPage() {
       <PageHeader
         icon={<Stethoscope className="w-5 h-5" />}
         title={t("page.title")}
-        description={t("page.description")}
+        description={logic.isMember ? undefined : t("page.description")}
         actions={
           <Button variant="outline" size="sm" onClick={() => void logic.loadData()} disabled={logic.loading} className="shadow-sm">
             <RefreshCw className="mr-2 h-4 w-4" />

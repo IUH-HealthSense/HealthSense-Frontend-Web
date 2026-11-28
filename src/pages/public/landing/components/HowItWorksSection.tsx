@@ -45,7 +45,7 @@ export function HowItWorksSection() {
                 <div className={`absolute -bottom-0 right-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} text-white shadow-lg ${shadow} ring-4 ring-white`}>
                   <Icon className="h-5 w-5" />
                 </div>
-                <span className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#0b162c] text-xs font-bold text-white shadow-sm tabular-nums">
+                <span className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-brand text-xs font-bold text-white shadow-sm tabular-nums">
                   {index + 1}
                 </span>
               </div>

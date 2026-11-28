@@ -9,7 +9,6 @@ export default function DashboardPage() {
     <Page>
       <PageHeader
         title={t("dashboard.title")}
-        description={t("dashboard.description")}
       />
 
       <PageBody>

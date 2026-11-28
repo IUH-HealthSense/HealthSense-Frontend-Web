@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { IllustratedEmptyState } from "@/components/illustrations/lifestyle"
 import type { CurrentQueueStateResponse, ConsultationRequestItem } from "@/types/consultation"
 import type { CreditReservationStatus } from "@/types/credits"
 import { getCreditReservationStatusConfig, getCreditDisplay } from "@/constants/credits"
@@ -454,77 +455,73 @@ export function MemberQueuePanel({
   // 4. Fallback / Terminal states from History (TIMED_OUT or CANCELLED)
   if (latestRequest?.status === "TIMED_OUT") {
     return (
-      <Card className="shadow-sm border border-warning-200 bg-warning-50/50 rounded-2xl overflow-hidden max-w-xl mx-auto p-6 text-center space-y-4">
-        <div className="mx-auto h-12 w-12 rounded-full bg-warning-100 text-warning-600 flex items-center justify-center">
-          <Clock className="w-6 h-6" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-lg font-bold text-foreground">{t("queuePanel.timedOut.title")}</h3>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            {t("queuePanel.timedOut.description")}
-          </p>
-          {reservationStatus && reservationConfig && (
-            <div className="pt-1">
-              <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${reservationConfig.className}`}>
-                {reservationConfig.label}
-              </span>
-            </div>
-          )}
-        </div>
-        <div className="pt-2">
-          <Button onClick={onRegisterNew} className="rounded-xl font-semibold shadow-sm">
+      <IllustratedEmptyState
+        art="friendsParkTea"
+        tone="warning"
+        title={t("queuePanel.timedOut.title")}
+        description={
+          <div className="space-y-2">
+            <p>{t("queuePanel.timedOut.description")}</p>
+            {reservationStatus && reservationConfig && (
+              <div>
+                <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${reservationConfig.className}`}>
+                  {reservationConfig.label}
+                </span>
+              </div>
+            )}
+          </div>
+        }
+        action={
+          <Button onClick={onRegisterNew} className="rounded-xl font-semibold shadow-sm cursor-pointer">
             {t("queuePanel.registerNew")}
           </Button>
-        </div>
-      </Card>
+        }
+        className="max-w-xl mx-auto"
+      />
     )
   }
 
   if (latestRequest?.status === "CANCELLED") {
     return (
-      <Card className="shadow-sm border rounded-2xl overflow-hidden max-w-xl mx-auto p-6 text-center space-y-4">
-        <div className="mx-auto h-12 w-12 rounded-full bg-muted text-muted-foreground flex items-center justify-center">
-          <XCircle className="w-6 h-6" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-lg font-bold text-foreground">{t("queuePanel.cancelled.title")}</h3>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            {t("queuePanel.cancelled.description")}
-          </p>
-          {reservationStatus && reservationConfig && (
-            <div className="pt-1">
-              <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${reservationConfig.className}`}>
-                {reservationConfig.label}
-              </span>
-            </div>
-          )}
-        </div>
-        <div className="pt-2">
-          <Button onClick={onRegisterNew} className="rounded-xl font-semibold shadow-sm">
+      <IllustratedEmptyState
+        art="familySleepPeace"
+        tone="lavender"
+        title={t("queuePanel.cancelled.title")}
+        description={
+          <div className="space-y-2">
+            <p>{t("queuePanel.cancelled.description")}</p>
+            {reservationStatus && reservationConfig && (
+              <div>
+                <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${reservationConfig.className}`}>
+                  {reservationConfig.label}
+                </span>
+              </div>
+            )}
+          </div>
+        }
+        action={
+          <Button onClick={onRegisterNew} className="rounded-xl font-semibold shadow-sm cursor-pointer">
             {t("queuePanel.registerNew")}
           </Button>
-        </div>
-      </Card>
+        }
+        className="max-w-xl mx-auto"
+      />
     )
   }
 
   // 5. Default: No Active Request
   return (
-    <Card className="shadow-sm border border-dashed rounded-2xl max-w-xl mx-auto p-6 text-center space-y-4">
-      <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-        <Stethoscope className="w-7 h-7" />
-      </div>
-      <div className="space-y-1.5">
-        <h3 className="text-lg font-bold text-foreground">{t("queuePanel.empty.title")}</h3>
-        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-          {t("queuePanel.empty.description")}
-        </p>
-      </div>
-      <div className="pt-2">
-        <Button onClick={onRegisterNew} size="lg" className="rounded-xl font-semibold shadow-sm">
+    <IllustratedEmptyState
+      art="doctorTeamCare"
+      tone="primary"
+      title={t("queuePanel.empty.title")}
+      description={t("queuePanel.empty.description")}
+      action={
+        <Button onClick={onRegisterNew} size="lg" className="rounded-xl font-semibold shadow-sm cursor-pointer">
           {t("queuePanel.empty.register")}
         </Button>
-      </div>
-    </Card>
+      }
+      className="max-w-xl mx-auto"
+    />
   )
 }

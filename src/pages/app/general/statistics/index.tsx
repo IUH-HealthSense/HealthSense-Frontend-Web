@@ -38,7 +38,6 @@ export default function MemberStatisticsPage() {
       <PageHeader
         icon={<HsChartBarsIcon className="w-5 h-5" />}
         title={t("memberStatistics.page.title")}
-        description={t("memberStatistics.page.description")}
       />
 
       <PageBody>

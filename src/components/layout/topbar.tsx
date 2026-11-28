@@ -8,10 +8,10 @@ export function Topbar() {
 
   return (
     <header
-      className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 sm:px-6 shadow-[0_1px_12px_-4px_rgba(15,23,42,0.06)]"
+      className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border/90 bg-white/90 backdrop-blur-md px-4 sm:px-6 shadow-[0_1px_12px_-4px_rgba(22,163,122,0.08)]"
     >
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-primary-600 via-cyan-400 to-success-500"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-success-500 via-cyan-400 to-warning-400"
         aria-hidden="true"
       />
       <div className="flex-1" />

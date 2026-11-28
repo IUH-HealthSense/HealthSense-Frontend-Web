@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 
 import { Page, PageBody, PageFooter, PageHeader } from "@/components/layout/page"
-import { LifestyleStripBanner } from "@/components/illustrations/lifestyle"
+import { IllustratedEmptyState, LifestyleStripBanner } from "@/components/illustrations/lifestyle"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -111,7 +111,6 @@ export default function AfibHistoryPage() {
     <Page>
       <PageHeader
         title={t("afibHistory.title")}
-        description={t("afibHistory.description")}
         actions={
           <>
             <Button
@@ -139,7 +138,7 @@ export default function AfibHistoryPage() {
       <PageBody>
         <LifestyleStripBanner
           art="seniorsMorning"
-          tone="primary"
+          tone="lavender"
           eyebrow={t("common:lifestyle.banners.afibHistory.eyebrow")}
           title={t("common:lifestyle.banners.afibHistory.title")}
           description={t("common:lifestyle.banners.afibHistory.description")}
@@ -257,23 +256,21 @@ export default function AfibHistoryPage() {
               </div>
             )
           ) : filteredRecords.length === 0 ? (
-            <div className="flex-1 min-h-[360px] rounded-2xl bg-white p-16 text-center flex flex-col items-center justify-center gap-3 shadow-xs">
-              <div className="p-4 rounded-full bg-slate-100 text-muted-foreground">
-                <HeartPulse className="w-8 h-8" />
-              </div>
-              <h3 className="text-base font-bold text-foreground">
-                {t("afibHistory.empty.title")}
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-sm">
-                {t("afibHistory.empty.description")}
-              </p>
-              <Button
-                onClick={() => setIsUploadOpen(true)}
-                className="mt-2 h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-4 cursor-pointer"
-              >
-                {t("afibHistory.empty.uploadFirst")}
-              </Button>
-            </div>
+            <IllustratedEmptyState
+              art="familyGardening"
+              tone="success"
+              title={t("afibHistory.empty.title")}
+              description={t("afibHistory.empty.description")}
+              action={
+                <Button
+                  onClick={() => setIsUploadOpen(true)}
+                  className="h-10 rounded-xl bg-success-600 hover:bg-success-700 text-white font-semibold text-xs px-5 cursor-pointer"
+                >
+                  {t("afibHistory.empty.uploadFirst")}
+                </Button>
+              }
+              className="flex-1 min-h-[340px]"
+            />
           ) : viewMode === "table" ? (
             /* ================= TABLE VIEW ================= */
             <Card className="rounded-2xl border border-border shadow-xs bg-white overflow-hidden">

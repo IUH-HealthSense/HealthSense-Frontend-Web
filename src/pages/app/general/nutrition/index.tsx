@@ -29,13 +29,12 @@ export default function NutritionHomePage() {
       <PageHeader
         icon={<HsNutritionBowlIcon className="w-5 h-5" />}
         title={t("home.title")}
-        description={t("home.description")}
       />
 
       <PageBody>
         <LifestyleStripBanner
           art="familyMeal"
-          tone="success"
+          tone="warning"
           eyebrow={t("common:lifestyle.banners.nutrition.eyebrow")}
           title={t("common:lifestyle.banners.nutrition.title")}
           description={t("common:lifestyle.banners.nutrition.description")}
