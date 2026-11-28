@@ -13,6 +13,7 @@ import {
   HsProfileFamilyIcon,
   HsReportDocIcon,
   HsScreeningCheckIcon,
+  HsSportsRunIcon,
 } from "@/components/icons/health-icons"
 import { USER_ROLES } from "@/constants"
 import type { UserRole } from "@/types/auth"
@@ -152,6 +153,17 @@ export const allNavigationGroups: NavigationGroup[] = [
         id: "nutrition",
         href: "/app/general/nutrition",
         icon: HsNutritionBowlIcon,
+        allowedRoles: [
+          USER_ROLES.SUPER_ADMIN,
+          USER_ROLES.ADMIN,
+          USER_ROLES.DOCTOR,
+          USER_ROLES.MEMBER,
+        ],
+      },
+      {
+        id: "sports",
+        href: "/app/general/sports",
+        icon: HsSportsRunIcon,
         allowedRoles: [
           USER_ROLES.SUPER_ADMIN,
           USER_ROLES.ADMIN,

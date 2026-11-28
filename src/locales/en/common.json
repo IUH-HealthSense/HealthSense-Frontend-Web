@@ -24,6 +24,7 @@
       "afib-history": "Measurement history",
       "consultations": "Health consultations",
       "nutrition": "Nutrition",
+      "sports": "Sports & Workouts",
       "profile": "My profile",
       "management-overview": "Admin dashboard",
       "user-management": "User management",
@@ -43,6 +44,7 @@
       "afib-history": "Measurements",
       "consultations": "Chat",
       "nutrition": "Nutrition",
+      "sports": "Sports",
       "profile": "Profile",
       "management-overview": "Overview",
       "user-management": "Users",
@@ -150,10 +152,10 @@
     "dashboardSubtitle": "Care for your heart through joyful daily habits — stay active with friends, enjoy family meals, and check in with specialists.",
     "cards": {
       "active": {
-        "badge": "Active & Screened",
+        "badge": "Sports & Mobile",
         "title": "Stay energetic with friends",
-        "description": "Review your heart rhythm screenings and upload a fresh measurement after walks or workouts.",
-        "cta": "Open measurements"
+        "description": "Explore workout tracking, step goals, GPS routes, and download the HealthSense Mobile app.",
+        "cta": "Explore sports"
       },
       "nutrition": {
         "badge": "Family meals",
@@ -244,6 +246,63 @@
         "eyebrow": "Balanced & transparent",
         "title": "Manage consultation packages and member wellness wallets",
         "description": "Keep credit plans, orders, and balances seamless so every family can connect with a cardiologist effortlessly."
+      }
+    }
+  },
+  "sportsPage": {
+    "title": "Sports & Mobile App",
+    "badge": "HealthSense Mobile App",
+    "heroTitle": "Train smarter with HealthSense Wearable",
+    "heroSubtitle": "Scan the QR code or download the latest Android release to track steps, GPS routes, and live heart rate.",
+    "qrCaption": "Scan QR to open Mobile Releases",
+    "downloadCta": "Download Release (APK)",
+    "openGithub": "View all releases",
+    "featuresHeading": "Key sports & workout features",
+    "features": {
+      "steps": {
+        "badge": "Step Goals",
+        "title": "Live steps & 7-day progress",
+        "description": "Track daily steps in real time and stay on pace with your weekly activity target."
+      },
+      "gps": {
+        "badge": "GPS Routes",
+        "title": "Distance, pace & calories",
+        "description": "Record outdoor runs and rides with live route mapping, pace, and calorie burn."
+      },
+      "heartRate": {
+        "badge": "BLE Heart Rate",
+        "title": "Live BPM throughout workouts",
+        "description": "Pair your HealthSense wearable over Bluetooth to monitor safe cardiac zones."
+      },
+      "catalog": {
+        "badge": "Multi-sport",
+        "title": "Workout catalog & routines",
+        "description": "Pick favorite activities or build custom workout routines tailored to your rhythm."
+      },
+      "recovery": {
+        "badge": "Safe Recovery",
+        "title": "Background persistence & AFib cooldown",
+        "description": "Keep workouts running across screens and get recovery guidance before AFib screening."
+      },
+      "sync": {
+        "badge": "Seamless Sync",
+        "title": "Unified Web & Mobile insights",
+        "description": "Sync workout history and heart screening data seamlessly to your HealthSense account."
+      }
+    },
+    "stepsHeading": "Get started in 3 quick steps",
+    "quickSteps": {
+      "install": {
+        "title": "Download & install APK",
+        "description": "Scan the QR code above or click the download button to grab the latest GitHub Release."
+      },
+      "pair": {
+        "title": "Pair your BLE wearable",
+        "description": "Sign in to HealthSense and connect your heart-rate wearable in seconds."
+      },
+      "train": {
+        "title": "Start your workout",
+        "description": "Choose your sport and track steps, calories, GPS, and live heart rate."
       }
     }
   }

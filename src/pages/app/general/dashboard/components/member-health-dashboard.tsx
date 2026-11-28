@@ -175,7 +175,7 @@ export function MemberHealthDashboard() {
             badge={t("common:lifestyle.cards.active.badge")}
             title={t("common:lifestyle.cards.active.title")}
             cta={t("common:lifestyle.cards.active.cta")}
-            to="/app/general/afib-history"
+            to="/app/general/sports"
           />
           <LifestyleNavCard
             art="familyMeal"

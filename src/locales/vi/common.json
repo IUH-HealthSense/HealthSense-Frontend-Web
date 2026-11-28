@@ -24,6 +24,7 @@
       "afib-history": "Lịch sử đo",
       "consultations": "Tư vấn sức khỏe",
       "nutrition": "Ăn uống",
+      "sports": "Thể thao & Vận động",
       "profile": "Hồ sơ cá nhân",
       "management-overview": "Bảng quản trị hệ thống",
       "user-management": "Quản lý người dùng",
@@ -43,6 +44,7 @@
       "afib-history": "Lịch sử đo",
       "consultations": "Tư vấn",
       "nutrition": "Ăn uống",
+      "sports": "Thể thao",
       "profile": "Hồ sơ",
       "management-overview": "Tổng quan",
       "user-management": "Người dùng",
@@ -150,10 +152,10 @@
     "dashboardSubtitle": "Chăm sóc trái tim từ thói quen nhỏ — vận động cùng bạn bè, ăn ngon cùng gia đình và trò chuyện cùng bác sĩ.",
     "cards": {
       "active": {
-        "badge": "Vận động & Sàng lọc",
+        "badge": "Thể thao & Mobile",
         "title": "Khỏe khoắn cùng bạn bè",
-        "description": "Xem lại lịch sử đo nhịp tim và tải lên bản ghi mới sau mỗi buổi tập luyện hay đi dạo.",
-        "cta": "Mở lịch sử đo"
+        "description": "Khám phá tính năng luyện tập, đếm bước chân, GPS và tải ứng dụng HealthSense Mobile.",
+        "cta": "Khám phá thể thao"
       },
       "nutrition": {
         "badge": "Bữa ăn gia đình",
@@ -244,6 +246,63 @@
         "eyebrow": "Cân bằng & Minh bạch",
         "title": "Quản lý gói lượt tư vấn và ví sức khỏe hội viên",
         "description": "Theo dõi gói dịch vụ, giao dịch và số dư lượt tư vấn minh bạch để mọi gia đình luôn kết nối bác sĩ dễ dàng."
+      }
+    }
+  },
+  "sportsPage": {
+    "title": "Thể thao & Ứng dụng di động",
+    "badge": "HealthSense Mobile App",
+    "heroTitle": "Vận động thông minh cùng đồng hồ HealthSense",
+    "heroSubtitle": "Quét mã QR hoặc tải bản phát hành Android mới nhất để theo dõi bước chân, GPS và nhịp tim ngay khi tập.",
+    "qrCaption": "Quét QR để mở trang tải ứng dụng",
+    "downloadCta": "Tải bản phát hành (APK)",
+    "openGithub": "Xem tất cả phiên bản",
+    "featuresHeading": "Tính năng thể thao nổi bật",
+    "features": {
+      "steps": {
+        "badge": "Bước chân",
+        "title": "Đếm bước & biểu đồ 7 ngày",
+        "description": "Theo dõi bước chân theo thời gian thực và hoàn thành mục tiêu vận động mỗi ngày."
+      },
+      "gps": {
+        "badge": "Lộ trình GPS",
+        "title": "Ghi quãng đường & tốc độ",
+        "description": "Lưu bản đồ chạy bộ, đạp xe, tốc độ trung bình và lượng calo tiêu thụ."
+      },
+      "heartRate": {
+        "badge": "Nhịp tim BLE",
+        "title": "Theo dõi BPM suốt buổi tập",
+        "description": "Kết nối trực tiếp vòng đeo HealthSense để quan sát vùng nhịp tim an toàn."
+      },
+      "catalog": {
+        "badge": "Đa bộ môn",
+        "title": "Kho bài tập & lịch trình riêng",
+        "description": "Chọn nhanh các môn yêu thích hoặc tự thiết kế chuỗi bài tập cá nhân hóa."
+      },
+      "recovery": {
+        "badge": "Phục hồi an toàn",
+        "title": "Chạy nền & nhắc hồi phục AFib",
+        "description": "Giữ nguyên buổi tập khi chuyển màn hình và nhắc ổn định nhịp tim trước khi đo rung nhĩ."
+      },
+      "sync": {
+        "badge": "Đồng bộ tức thì",
+        "title": "Kết nối dữ liệu Web & Mobile",
+        "description": "Lịch sử vận động và sức khỏe tim mạch đồng bộ liền mạch về một tài khoản duy nhất."
+      }
+    },
+    "stepsHeading": "Bắt đầu nhanh trong 3 bước",
+    "quickSteps": {
+      "install": {
+        "title": "Tải & cài đặt APK",
+        "description": "Quét mã QR phía trên hoặc bấm nút tải bản phát hành mới nhất từ GitHub Releases."
+      },
+      "pair": {
+        "title": "Kết nối vòng đeo BLE",
+        "description": "Đăng nhập tài khoản HealthSense và ghép nối đồng hồ sức khỏe chỉ trong vài giây."
+      },
+      "train": {
+        "title": "Bắt đầu buổi tập",
+        "description": "Chọn môn thể thao yêu thích và theo dõi bước chân, calo, nhịp tim trực tiếp."
       }
     }
   }

@@ -17,6 +17,36 @@ function BaseIcon({ className = "h-5 w-5", children, ...props }: HsIconProps) {
   )
 }
 
+/** Biểu tượng thể thao & vận động (người chạy bộ năng động) */
+export function HsSportsRunIcon(props: HsIconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="14.5" cy="5.2" r="2.1" fill="currentColor" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M8.5 11.2L11.6 9.3L14.3 11.8L17.4 10.6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.2 10.4L10.4 14.8L14.2 16.5L13.1 20.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.4 14.8L6.8 18.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </BaseIcon>
+  )
+}
+
 /** Bảng điều khiển tổng quan: 4 ô bo mềm có nhịp nhấn */
 export function HsDashboardIcon(props: HsIconProps) {
   return (

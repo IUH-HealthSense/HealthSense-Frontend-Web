@@ -22,6 +22,7 @@ const MemberSessionWorkspacePage = lazy(() => import("@/pages/app/general/consul
 const PaymentResultPage = lazy(() => import("@/pages/app/general/payment-result"))
 const CreditPaymentResultPage = lazy(() => import("@/pages/app/general/credits/payment-result"))
 const NutritionHomePage = lazy(() => import("@/pages/app/general/nutrition"))
+const SportsShowcasePage = lazy(() => import("@/pages/app/general/sports"))
 const MemberStatisticsPage = lazy(() => import("@/pages/app/general/statistics"))
 
 const UserManagementPage = lazy(() => import("@/pages/app/management/users"))
@@ -189,6 +190,14 @@ export const router = createBrowserRouter([
             // Đường dẫn con cũ (category/food/database) không còn trang riêng
             path: "nutrition/*",
             element: <Navigate to="/app/general/nutrition" replace />,
+          },
+          {
+            path: "sports",
+            element: wrap(<SportsShowcasePage />),
+          },
+          {
+            path: "workout",
+            element: <Navigate to="/app/general/sports" replace />,
           },
           {
             path: "packages/*",
