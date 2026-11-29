@@ -8,8 +8,6 @@ import {
   MessagesSquare,
   ShieldAlert,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
 } from "lucide-react"
 import { useAppShell } from "@/components/layout/app-shell-context"
 import { Page, PageBody, PageHeader } from "@/components/layout/page"
@@ -21,6 +19,7 @@ import { MemberPersonalTab } from "./components/member-personal-tab"
 import { MemberHealthRecordsTab } from "./components/member-health-records-tab"
 import { MemberConsultationsTab } from "./components/member-consultations-tab"
 import { UserFormModal } from "./components/user-form-modal"
+import { UserStatusAlert } from "./components/user-status-alert"
 
 export default function MemberDetailPage() {
   const { t } = useTranslation("management")
@@ -49,7 +48,6 @@ export default function MemberDetailPage() {
         setMemberDetail(res.data)
         setUser(res.data.user)
       } else {
-        // Fallback to basic user detail if admin detail is empty
         const fallbackUser = await userManagementApi.getUserDetail(id)
         setUser(fallbackUser.data || null)
       }
@@ -173,34 +171,8 @@ export default function MemberDetailPage() {
       />
 
       <PageBody>
-        {/* Status Feedback Alert */}
-        {statusAlert && (
-          <div
-            className={`p-4 rounded-2xl border text-xs font-bold flex items-center justify-between transition ${
-              statusAlert.type === "success"
-                ? "bg-success-50 border-success-200 text-success-900 shadow-3xs shadow-success-500/10"
-                : "bg-danger-50 border-danger-200 text-danger-900 shadow-3xs shadow-danger-500/10"
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              {statusAlert.type === "success" ? (
-                <CheckCircle2 className="w-5 h-5 text-success-600 shrink-0" />
-              ) : (
-                <AlertCircle className="w-5 h-5 text-danger-600 shrink-0" />
-              )}
-              <span>{statusAlert.text}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setStatusAlert(null)}
-              className="text-slate-400 hover:text-slate-700 font-extrabold px-2 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+        <UserStatusAlert alert={statusAlert} onDismiss={() => setStatusAlert(null)} />
 
-        {/* Main 3 Tabs Navigation */}
         <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 h-auto flex flex-wrap gap-1.5">
             <TabsTrigger
@@ -233,7 +205,6 @@ export default function MemberDetailPage() {
             </TabsTrigger>
           </TabsList>
 
-          {/* Tab 1: Personal Info */}
           <TabsContent value="personal" className="mt-0 outline-none">
             <MemberPersonalTab
               user={user}
@@ -244,18 +215,15 @@ export default function MemberDetailPage() {
             />
           </TabsContent>
 
-          {/* Tab 2: Health Records History */}
           <TabsContent value="records" className="mt-0 outline-none">
             {id && <MemberHealthRecordsTab memberId={id} memberDisplayName={user?.displayName} />}
           </TabsContent>
 
-          {/* Tab 3: Consultation Sessions History */}
           <TabsContent value="consultations" className="mt-0 outline-none">
             {id && <MemberConsultationsTab memberId={id} memberDisplayName={user?.displayName} />}
           </TabsContent>
         </Tabs>
 
-        {/* Edit User Modal */}
         <UserFormModal
           isOpen={isEditOpen}
           onClose={() => setIsEditOpen(false)}

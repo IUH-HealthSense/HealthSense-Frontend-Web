@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { CaraMascot } from "@/components/assistant/cara-mascot"
 import { AppShellContext } from "@/components/layout/app-shell-context"
 import { EcgLine } from "@/components/illustrations"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 import { cn } from "@/lib/utils"
 
 type AppLoaderProps = {

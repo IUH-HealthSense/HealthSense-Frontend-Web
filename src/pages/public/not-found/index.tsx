@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { ArrowLeft, Home } from "lucide-react"
 
 import { CaraMascot } from "@/components/assistant/cara-mascot"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 import { Button } from "@/components/ui/button"
 import { useDocumentTitle } from "@/hooks/use-document-title"
 import { getDefaultRouteForRole } from "@/constants"

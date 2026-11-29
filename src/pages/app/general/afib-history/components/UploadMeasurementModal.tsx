@@ -1,9 +1,15 @@
-import { useState, useRef, useEffect, type ChangeEvent, type FormEvent } from "react"
-import { createPortal } from "react-dom"
+import { useState, useRef, type ChangeEvent, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { UploadCloud, FileText, Loader2, X, AlertCircle } from "lucide-react"
+import { UploadCloud, FileText, Loader2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 import { useToast } from "@/hooks/use-toast"
 import { healthRecordApi } from "@/services"
 
@@ -20,22 +26,6 @@ export function UploadMeasurementModal({ isOpen, onClose, onSuccess }: UploadMea
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isUploading) {
-        onClose()
-      }
-    }
-    if (isOpen) {
-      window.addEventListener("keydown", handleKeyDown)
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [isOpen, isUploading, onClose])
-
-  if (!isOpen) return null
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -83,41 +73,27 @@ export function UploadMeasurementModal({ isOpen, onClose, onSuccess }: UploadMea
     }
   }
 
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b162c]/55 backdrop-blur-xs p-4 animate-in fade-in duration-200 cursor-pointer"
-      onClick={() => !isUploading && onClose()}
-    >
-      <div 
-        className="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200 cursor-default"
-        onClick={(e) => e.stopPropagation()}
-      >
+  return (
+    <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen && !isUploading) onClose() }}>
+      <DialogContent className="max-w-lg p-0 overflow-hidden gap-0">
         <div className="h-1.5 w-full bg-gradient-brand" aria-hidden="true" />
         <div className="p-6 flex flex-col gap-6">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <DialogHeader className="border-b border-slate-100 pb-4 text-left">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-primary-50 text-primary-600">
               <UploadCloud className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900">
+              <DialogTitle className="text-lg font-black text-slate-900">
                 {t("uploadMeasurement.title")}
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              </DialogTitle>
+              <DialogDescription className="text-xs text-slate-500 mt-0.5">
                 {t("uploadMeasurement.subtitle")}
-              </p>
+              </DialogDescription>
             </div>
           </div>
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={onClose}
-            className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        </DialogHeader>
 
         {errorMsg && (
           <div className="p-4 rounded-2xl bg-danger-50 border border-danger-200 text-danger-800 text-xs font-bold flex items-center gap-3">
@@ -128,9 +104,11 @@ export function UploadMeasurementModal({ isOpen, onClose, onSuccess }: UploadMea
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* File Dropzone */}
-          <div
+          <button
+            type="button"
+            disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
+            className={`w-full border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
               selectedFile
                 ? "border-primary-500 bg-primary-50/40"
                 : "border-slate-200 hover:border-primary-400 bg-slate-50/50"
@@ -175,7 +153,7 @@ export function UploadMeasurementModal({ isOpen, onClose, onSuccess }: UploadMea
                 </div>
               </div>
             )}
-          </div>
+          </button>
 
           {/* Action Buttons */}
           <div className="flex items-center justify-end gap-3 pt-2">
@@ -208,8 +186,7 @@ export function UploadMeasurementModal({ isOpen, onClose, onSuccess }: UploadMea
           </div>
         </form>
         </div>
-      </div>
-    </div>,
-    document.body
+      </DialogContent>
+    </Dialog>
   )
 }

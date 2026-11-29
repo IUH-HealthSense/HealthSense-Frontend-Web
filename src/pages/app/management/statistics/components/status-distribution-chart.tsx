@@ -1,97 +1,100 @@
 import { useTranslation } from "react-i18next"
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts"
+import { useRecharts, type RechartsModule } from "@/hooks/use-recharts"
 import type { CategoryCount, StatisticsAccountStatus } from "@/types/statistics"
 
-interface StatusDistributionChartProps {
-  data: CategoryCount<StatisticsAccountStatus>[]
+export interface DistributionSlice {
+  key: string
+  name: string
+  value: number
+  color: string
+  percentStr: string
 }
 
-const STATUS_COLORS: Record<StatisticsAccountStatus, string> = {
-  ACTIVE: "#10b981",
-  INACTIVE: "#64748b",
-  PENDING_VERIFY: "#f59e0b",
+interface DistributionDonutCardProps {
+  title: string
+  description: string
+  emptyMessage: string
+  total: number
+  items: DistributionSlice[]
 }
 
-export function StatusDistributionChart({ data }: StatusDistributionChartProps) {
-  const { t } = useTranslation("management")
+const TOOLTIP_CONTENT_STYLE = {
+  backgroundColor: "#ffffff",
+  borderRadius: "12px",
+  borderColor: "#e2e8f0",
+  boxShadow: "0 10px 15px -3px rgba(0,0,0,0.08)",
+  fontSize: "12px",
+  fontWeight: 600,
+}
 
-  const totalAccounts = data.reduce((sum, item) => sum + item.count, 0)
+function ManagementDonutPlot({
+  recharts,
+  items,
+}: {
+  recharts: RechartsModule
+  items: DistributionSlice[]
+}) {
+  return (
+    <recharts.ResponsiveContainer width="100%" height="100%">
+      <recharts.PieChart>
+        <recharts.Tooltip
+          contentStyle={TOOLTIP_CONTENT_STYLE}
+          formatter={(value: unknown, name: unknown) => [
+            Number(value).toLocaleString("vi-VN"),
+            String(name),
+          ]}
+        />
+        <recharts.Pie
+          data={items}
+          dataKey="value"
+          nameKey="name"
+          cx="50%"
+          cy="50%"
+          innerRadius={55}
+          outerRadius={80}
+          paddingAngle={3}
+          stroke="none"
+        >
+          {items.map((item) => (
+            <recharts.Cell key={item.key} fill={item.color} />
+          ))}
+        </recharts.Pie>
+      </recharts.PieChart>
+    </recharts.ResponsiveContainer>
+  )
+}
 
-  // Map status strictly by KEY
-  const chartData = data.map((item) => {
-    const label = t(`statistics.statuses.${item.key}`, {
-      defaultValue: item.key,
-    })
-    const color = STATUS_COLORS[item.key] || "#94a3b8"
-    // Safe percentage calculation: 0 if totalAccounts === 0 to avoid NaN
-    const percentNum = totalAccounts > 0 ? (item.count / totalAccounts) * 100 : 0
-    const percentStr = percentNum.toFixed(1)
-
-    return {
-      key: item.key,
-      name: label,
-      value: item.count,
-      color,
-      percentStr,
-    }
-  })
+export function DistributionDonutCard({
+  title,
+  description,
+  emptyMessage,
+  total,
+  items,
+}: DistributionDonutCardProps) {
+  const recharts = useRecharts()
 
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs flex flex-col justify-between">
       <div>
-        <h3 className="text-base font-bold text-slate-900">
-          {t("statistics.statusDistribution.title")}
-        </h3>
-        <p className="text-xs text-slate-500 mt-0.5">
-          {t("statistics.statusDistribution.description")}
-        </p>
+        <h3 className="text-base font-bold text-slate-900">{title}</h3>
+        <p className="text-xs text-slate-500 mt-0.5">{description}</p>
       </div>
 
       <div className="h-[210px] w-full my-3">
-        {totalAccounts === 0 ? (
+        {total === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
-            {t("statistics.statusDistribution.empty")}
+            {emptyMessage}
           </div>
+        ) : !recharts ? (
+          <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#ffffff",
-                  borderRadius: "12px",
-                  borderColor: "#e2e8f0",
-                  boxShadow: "0 10px 15px -3px rgba(0,0,0,0.08)",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                }}
-                formatter={(value: unknown, name: unknown) => [
-                  Number(value).toLocaleString("vi-VN"),
-                  String(name),
-                ]}
-              />
-              <Pie
-                data={chartData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={80}
-                paddingAngle={3}
-                stroke="none"
-              >
-                {chartData.map((item) => (
-                  <Cell key={item.key} fill={item.color} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
+          <ManagementDonutPlot recharts={recharts} items={items} />
         )}
       </div>
 
       {/* Legend list breakdown */}
       <div className="space-y-2 border-t border-slate-100 pt-3">
-        {chartData.map((item) => (
+        {items.map((item) => (
           <div
             key={item.key}
             className="flex items-center justify-between text-xs"
@@ -115,5 +118,49 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
         ))}
       </div>
     </div>
+  )
+}
+
+interface StatusDistributionChartProps {
+  data: CategoryCount<StatisticsAccountStatus>[]
+}
+
+const STATUS_COLORS: Record<StatisticsAccountStatus, string> = {
+  ACTIVE: "#10b981",
+  INACTIVE: "#64748b",
+  PENDING_VERIFY: "#f59e0b",
+}
+
+export function StatusDistributionChart({ data }: StatusDistributionChartProps) {
+  const { t } = useTranslation("management")
+
+  const totalAccounts = data.reduce((sum, item) => sum + item.count, 0)
+
+  // Map status strictly by KEY
+  const chartData: DistributionSlice[] = data.map((item) => {
+    const label = t(`statistics.statuses.${item.key}`, {
+      defaultValue: item.key,
+    })
+    const color = STATUS_COLORS[item.key] || "#94a3b8"
+    // Safe percentage calculation: 0 if totalAccounts === 0 to avoid NaN
+    const percentNum = totalAccounts > 0 ? (item.count / totalAccounts) * 100 : 0
+
+    return {
+      key: item.key,
+      name: label,
+      value: item.count,
+      color,
+      percentStr: percentNum.toFixed(1),
+    }
+  })
+
+  return (
+    <DistributionDonutCard
+      title={t("statistics.statusDistribution.title")}
+      description={t("statistics.statusDistribution.description")}
+      emptyMessage={t("statistics.statusDistribution.empty")}
+      total={totalAccounts}
+      items={chartData}
+    />
   )
 }

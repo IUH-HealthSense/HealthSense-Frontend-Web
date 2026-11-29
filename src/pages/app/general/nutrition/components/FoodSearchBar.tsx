@@ -54,8 +54,7 @@ export function FoodSearchBar({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing || e.keyCode === 229) return
-    if (e.key === "Enter" && results.length > 0) {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229 && results.length > 0) {
       e.preventDefault()
       handleSelect(results[0])
     } else if (e.key === "Escape") {

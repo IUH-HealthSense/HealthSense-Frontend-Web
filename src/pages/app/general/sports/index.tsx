@@ -13,7 +13,7 @@ import {
 import { useTranslation } from "react-i18next"
 
 import { HsSportsRunIcon } from "@/components/icons/health-icons"
-import { LIFESTYLE_ART, type LifestyleArtKey } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART, type LifestyleArtKey } from "@/components/illustrations/lifestyle-art"
 import { Page, PageBody, PageHeader } from "@/components/layout/page"
 import { Button } from "@/components/ui/button"
 
@@ -190,7 +190,7 @@ export default function SportsShowcasePage() {
             {SPORTS_FEATURES.map(({ key, art, icon: Icon, pill, iconTone }) => (
               <article
                 key={key}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="bg-slate-50/70 p-3.5 pb-2">
                   <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-1">

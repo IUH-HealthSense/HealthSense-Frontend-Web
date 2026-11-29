@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 import type { ConsultationRequestItem } from "@/types/consultation"
-import { EmptyRow, formatDate, statusBadge } from "./shared"
+import { EmptyRow } from "./empty-row"
+import { formatDate, statusBadge } from "./shared"
 
 export function RequestsPanel({
   isAdmin,

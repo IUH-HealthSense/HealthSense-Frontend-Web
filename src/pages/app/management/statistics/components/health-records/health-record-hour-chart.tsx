@@ -1,13 +1,5 @@
 import { useTranslation } from "react-i18next"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts"
+import { useRecharts } from "@/hooks/use-recharts"
 import type { HourCount } from "@/types/statistics"
 
 interface HealthRecordHourChartProps {
@@ -16,6 +8,7 @@ interface HealthRecordHourChartProps {
 
 export function HealthRecordHourChart({ data }: HealthRecordHourChartProps) {
   const { t } = useTranslation("management")
+  const recharts = useRecharts()
 
   const chartData = data.map((item) => ({
     ...item,
@@ -40,18 +33,20 @@ export function HealthRecordHourChart({ data }: HealthRecordHourChartProps) {
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
             {t("statistics.healthRecords.recordedHourDistribution.empty")}
           </div>
+        ) : !recharts ? (
+          <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
+          <recharts.ResponsiveContainer width="100%" height="100%">
+            <recharts.BarChart
               data={chartData}
               margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
             >
-              <CartesianGrid
+              <recharts.CartesianGrid
                 strokeDasharray="3 3"
                 stroke="#f1f5f9"
                 vertical={false}
               />
-              <XAxis
+              <recharts.XAxis
                 dataKey="formattedHour"
                 stroke="#94a3b8"
                 fontSize={10}
@@ -59,14 +54,14 @@ export function HealthRecordHourChart({ data }: HealthRecordHourChartProps) {
                 axisLine={false}
                 interval={2} // Show every 2-3 hours to avoid crowding 24 ticks
               />
-              <YAxis
+              <recharts.YAxis
                 stroke="#94a3b8"
                 fontSize={10}
                 tickLine={false}
                 axisLine={false}
                 allowDecimals={false}
               />
-              <Tooltip
+              <recharts.Tooltip
                 contentStyle={{
                   backgroundColor: "#ffffff",
                   borderRadius: "12px",
@@ -81,13 +76,13 @@ export function HealthRecordHourChart({ data }: HealthRecordHourChartProps) {
                 ]}
                 labelFormatter={(label) => `${label}`}
               />
-              <Bar
+              <recharts.Bar
                 dataKey="count"
                 fill="#6366f1"
                 radius={[4, 4, 0, 0]}
               />
-            </BarChart>
-          </ResponsiveContainer>
+            </recharts.BarChart>
+          </recharts.ResponsiveContainer>
         )}
       </div>
 

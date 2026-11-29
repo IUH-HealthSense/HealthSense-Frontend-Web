@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { CaraMascot } from "@/components/assistant/cara-mascot"
 import { HsConsultationChatIcon } from "@/components/icons/health-icons"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 
 /** Giới thiệu trợ lý Cara: mascot lớn, ảnh bạn bè trò chuyện ấm áp và ba câu hỏi mẫu. */
 export function CaraSection() {

@@ -1,13 +1,5 @@
 import { useTranslation } from "react-i18next"
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts"
+import { useRecharts } from "@/hooks/use-recharts"
 import type {
   MemberPaymentTrendBucket,
   StatisticsGroupBy,
@@ -45,6 +37,7 @@ export function MemberPaymentTrendChart({
   groupBy,
 }: MemberPaymentTrendChartProps) {
   const { t } = useTranslation("health")
+  const recharts = useRecharts()
 
   const totalPaidInPeriod = data.reduce((sum, item) => sum + item.paidVnd, 0)
   const chartData = data.map((item) => ({
@@ -82,9 +75,11 @@ export function MemberPaymentTrendChart({
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
             {t("memberStatistics.payments.trend.empty")}
           </div>
+        ) : !recharts ? (
+          <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
+          <recharts.ResponsiveContainer width="100%" height="100%">
+            <recharts.AreaChart
               data={chartData}
               margin={{ top: 10, right: 12, left: -20, bottom: 0 }}
             >
@@ -100,19 +95,19 @@ export function MemberPaymentTrendChart({
                   <stop offset="95%" stopColor="#d97706" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid
+              <recharts.CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
                 stroke="#f1f5f9"
               />
-              <XAxis
+              <recharts.XAxis
                 dataKey="formattedLabel"
                 tickLine={false}
                 axisLine={{ stroke: "#e2e8f0" }}
                 tick={{ fill: "#64748b", fontSize: 12 }}
                 interval="preserveStartEnd"
               />
-              <YAxis
+              <recharts.YAxis
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
@@ -123,7 +118,7 @@ export function MemberPaymentTrendChart({
                   return String(val)
                 }}
               />
-              <Tooltip
+              <recharts.Tooltip
                 contentStyle={{
                   backgroundColor: "#ffffff",
                   borderRadius: "12px",
@@ -143,7 +138,7 @@ export function MemberPaymentTrendChart({
                 }}
                 labelFormatter={(label) => String(label)}
               />
-              <Area
+              <recharts.Area
                 type="monotone"
                 dataKey="paidVnd"
                 stroke="#d97706"
@@ -152,8 +147,8 @@ export function MemberPaymentTrendChart({
                 fill="url(#colorMemberPayments)"
                 activeDot={{ r: 5, fill: "#d97706", stroke: "#ffffff", strokeWidth: 2 }}
               />
-            </AreaChart>
-          </ResponsiveContainer>
+            </recharts.AreaChart>
+          </recharts.ResponsiveContainer>
         )}
       </div>
     </div>

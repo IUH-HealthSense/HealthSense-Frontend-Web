@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import {
-  CreditCard,
-  Users,
-} from "lucide-react"
+import { CreditCard, Users } from "lucide-react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
@@ -29,133 +26,193 @@ import { PaymentOrdersTable } from "./payment-orders-table"
 import { PaymentOrderDetailDialog } from "./payment-order-detail-dialog"
 import { MemberCreditSummaryTable } from "./member-credit-summary-table"
 
+interface TokenPaymentUrlUpdates {
+  subtab?: string
+  memberId?: string
+  preset?: string
+  from?: string
+  to?: string
+  status?: string
+  provider?: string
+  page?: number
+}
+
+function setOrDeleteParam(params: URLSearchParams, key: string, value: string | undefined, emptyDefault: string) {
+  if (value === undefined) return
+  if (!value || value === emptyDefault) params.delete(key)
+  else params.set(key, value)
+}
+
+function applyTokenPaymentUrlUpdates(prev: URLSearchParams, updates: TokenPaymentUrlUpdates): URLSearchParams {
+  const next = new URLSearchParams(prev)
+  setOrDeleteParam(next, "subtab", updates.subtab, "orders")
+  setOrDeleteParam(next, "memberId", updates.memberId, "")
+  setOrDeleteParam(next, "preset", updates.preset, "all")
+  setOrDeleteParam(next, "from", updates.from, "")
+  setOrDeleteParam(next, "to", updates.to, "")
+  setOrDeleteParam(next, "status", updates.status, "ALL")
+  setOrDeleteParam(next, "provider", updates.provider, "ALL")
+
+  if (updates.page !== undefined) {
+    if (updates.page <= 1) next.delete("page")
+    else next.set("page", String(updates.page))
+  }
+
+  return next
+}
+
+function readInitialUrlState(searchParams: URLSearchParams) {
+  return {
+    activeSubtab: searchParams.get("subtab") === "members" ? "members" : "orders",
+    memberId: searchParams.get("memberId") || "",
+    preset: ((searchParams.get("preset") as PaymentDatePreset) || "all") as PaymentDatePreset,
+    from: searchParams.get("from") || undefined,
+    to: searchParams.get("to") || undefined,
+    status: searchParams.get("status") || "ALL",
+    provider: searchParams.get("provider") || "ALL",
+    page: parseInt(searchParams.get("page") || "1", 10) || 1,
+  }
+}
+
+function TokenPaymentsSubTabs({
+  activeSubtab,
+  onSubtabChange,
+  orders,
+  loadingOrders,
+  orderPage,
+  orderTotalPages,
+  orderTotalElements,
+  orderStatus,
+  orderProvider,
+  memberId,
+  onPageChange,
+  onStatusFilterChange,
+  onProviderFilterChange,
+  onSelectMember,
+  onViewDetail,
+  onRefreshOrders,
+}: {
+  activeSubtab: string
+  onSubtabChange: (val: string) => void
+  orders: AdminCreditOrderSummary[]
+  loadingOrders: boolean
+  orderPage: number
+  orderTotalPages: number
+  orderTotalElements: number
+  orderStatus: string
+  orderProvider: string
+  memberId: string
+  onPageChange: (page: number) => void
+  onStatusFilterChange: (status: string) => void
+  onProviderFilterChange: (provider: string) => void
+  onSelectMember: (memberId: string) => void
+  onViewDetail: (orderId: string) => void
+  onRefreshOrders: () => void
+}) {
+  const { t } = useTranslation("credits")
+
+  return (
+    <Tabs value={activeSubtab} onValueChange={onSubtabChange} className="w-full space-y-4">
+      <TabsList className="grid grid-cols-2 max-w-md w-full h-auto p-1 bg-muted/60 rounded-2xl">
+        <TabsTrigger
+          value="orders"
+          className="rounded-xl py-2.5 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
+        >
+          <CreditCard className="w-4 h-4" />
+          {t("admin.tokenTab.subtabs.orders")}
+        </TabsTrigger>
+        <TabsTrigger
+          value="members"
+          className="rounded-xl py-2.5 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
+        >
+          <Users className="w-4 h-4" />
+          {t("admin.tokenTab.subtabs.members")}
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="orders" className="m-0 focus-visible:outline-none">
+        <PaymentOrdersTable
+          orders={orders}
+          loading={loadingOrders}
+          page={orderPage}
+          totalPages={orderTotalPages}
+          totalElements={orderTotalElements}
+          onPageChange={onPageChange}
+          statusFilter={orderStatus}
+          onStatusFilterChange={onStatusFilterChange}
+          providerFilter={orderProvider}
+          onProviderFilterChange={onProviderFilterChange}
+          onSelectMember={onSelectMember}
+          onViewDetail={onViewDetail}
+          onRefresh={onRefreshOrders}
+        />
+      </TabsContent>
+
+      <TabsContent value="members" className="m-0 focus-visible:outline-none">
+        <MemberCreditSummaryTable
+          onSelectMemberForOrders={onSelectMember}
+          activeMemberId={memberId}
+        />
+      </TabsContent>
+    </Tabs>
+  )
+}
+
 export function TokenPaymentsTab() {
   const { t } = useTranslation("credits")
   const { toast } = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  // 1. Read URL Search Params
-  const subtabParam = searchParams.get("subtab")
-  const activeSubtab = subtabParam === "members" ? "members" : "orders"
+  const initial = readInitialUrlState(searchParams)
+  const activeSubtab = initial.activeSubtab
 
-  const urlMemberId = searchParams.get("memberId") || ""
-  const urlPreset = (searchParams.get("preset") as PaymentDatePreset) || "all"
-  const urlFrom = searchParams.get("from") || ""
-  const urlTo = searchParams.get("to") || ""
-  const urlStatus = searchParams.get("status") || "ALL"
-  const urlProvider = searchParams.get("provider") || "ALL"
-  const urlPage = parseInt(searchParams.get("page") || "1", 10) || 1
+  const [memberId, setMemberId] = useState<string>(initial.memberId)
+  const [preset, setPreset] = useState<PaymentDatePreset>(initial.preset)
+  const [fromDate, setFromDate] = useState<string | undefined>(initial.from)
+  const [toDate, setToDate] = useState<string | undefined>(initial.to)
 
-  // 2. Global Filters State (Member & Dates)
-  const [memberId, setMemberId] = useState<string>(urlMemberId)
-  const [preset, setPreset] = useState<PaymentDatePreset>(urlPreset)
-  const [fromDate, setFromDate] = useState<string | undefined>(urlFrom || undefined)
-  const [toDate, setToDate] = useState<string | undefined>(urlTo || undefined)
-
-  // 3. Orders Table State
   const [orders, setOrders] = useState<AdminCreditOrderSummary[]>([])
-  const [orderStatus, setOrderStatus] = useState<string>(urlStatus)
-  const [orderProvider, setOrderProvider] = useState<string>(urlProvider)
-  const [orderPage, setOrderPage] = useState<number>(urlPage)
+  const [orderStatus, setOrderStatus] = useState<string>(initial.status)
+  const [orderProvider, setOrderProvider] = useState<string>(initial.provider)
+  const [orderPage, setOrderPage] = useState<number>(initial.page)
   const [orderTotalPages, setOrderTotalPages] = useState<number>(1)
   const [orderTotalElements, setOrderTotalElements] = useState<number>(0)
   const [loadingOrders, setLoadingOrders] = useState<boolean>(false)
 
-  // 4. KPI Overview State
   const [overview, setOverview] = useState<AdminCreditPaymentOverview | null>(null)
   const [loadingOverview, setLoadingOverview] = useState<boolean>(false)
   const [overviewError, setOverviewError] = useState<string | null>(null)
 
-  // 5. Order Detail Dialog State
   const [orderDetail, setOrderDetail] = useState<AdminCreditOrderDetail | null>(null)
   const [loadingOrderDetail, setLoadingOrderDetail] = useState<boolean>(false)
   const [orderDetailError, setOrderDetailError] = useState<string | null>(null)
   const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false)
 
-  // Sync state to URL Search Params helper
   const updateUrlParams = useCallback(
-    (updates: {
-      subtab?: string
-      memberId?: string
-      preset?: string
-      from?: string
-      to?: string
-      status?: string
-      provider?: string
-      page?: number
-    }) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev)
-
-        if (updates.subtab !== undefined) {
-          if (updates.subtab === "orders") next.delete("subtab")
-          else next.set("subtab", updates.subtab)
-        }
-
-        if (updates.memberId !== undefined) {
-          if (!updates.memberId) next.delete("memberId")
-          else next.set("memberId", updates.memberId)
-        }
-
-        if (updates.preset !== undefined) {
-          if (updates.preset === "all") next.delete("preset")
-          else next.set("preset", updates.preset)
-        }
-
-        if (updates.from !== undefined) {
-          if (!updates.from) next.delete("from")
-          else next.set("from", updates.from)
-        }
-
-        if (updates.to !== undefined) {
-          if (!updates.to) next.delete("to")
-          else next.set("to", updates.to)
-        }
-
-        if (updates.status !== undefined) {
-          if (updates.status === "ALL") next.delete("status")
-          else next.set("status", updates.status)
-        }
-
-        if (updates.provider !== undefined) {
-          if (updates.provider === "ALL") next.delete("provider")
-          else next.set("provider", updates.provider)
-        }
-
-        if (updates.page !== undefined) {
-          if (updates.page <= 1) next.delete("page")
-          else next.set("page", String(updates.page))
-        }
-
-        return next
-      })
+    (updates: TokenPaymentUrlUpdates) => {
+      setSearchParams((prev) => applyTokenPaymentUrlUpdates(prev, updates))
     },
     [setSearchParams]
   )
 
-  // 6. Fetch Overview KPI
-  const fetchOverview = useCallback(
-    async (mId?: string, from?: string, to?: string) => {
-      setLoadingOverview(true)
-      setOverviewError(null)
-      try {
-        const res = await creditsApi.adminGetPaymentOverview({
-          memberId: mId?.trim() || undefined,
-          from: from?.trim() || undefined,
-          to: to?.trim() || undefined,
-        })
-        setOverview(res.data)
-      } catch (err) {
-        const parsed = parseApiError(err)
-        setOverviewError(parsed.userMessage || i18n.t("credits:admin.tokenTab.errors.overview"))
-      } finally {
-        setLoadingOverview(false)
-      }
-    },
-    []
-  )
+  const fetchOverview = useCallback(async (mId?: string, from?: string, to?: string) => {
+    setLoadingOverview(true)
+    setOverviewError(null)
+    try {
+      const res = await creditsApi.adminGetPaymentOverview({
+        memberId: mId?.trim() || undefined,
+        from: from?.trim() || undefined,
+        to: to?.trim() || undefined,
+      })
+      setOverview(res.data)
+    } catch (err) {
+      const parsed = parseApiError(err)
+      setOverviewError(parsed.userMessage || i18n.t("credits:admin.tokenTab.errors.overview"))
+    } finally {
+      setLoadingOverview(false)
+    }
+  }, [])
 
-  // 7. Fetch Orders
   const fetchOrders = useCallback(
     async (
       page: number,
@@ -195,7 +252,6 @@ export function TokenPaymentsTab() {
     [toast]
   )
 
-  // 8. Fetch Order Detail
   const handleOpenOrderDetail = async (orderId: string) => {
     setIsDetailOpen(true)
     setLoadingOrderDetail(true)
@@ -211,7 +267,6 @@ export function TokenPaymentsTab() {
     }
   }
 
-  // Initial load
   const initialLoadDone = useRef(false)
   useEffect(() => {
     if (initialLoadDone.current) return
@@ -231,100 +286,60 @@ export function TokenPaymentsTab() {
     void fetchOrders(orderPage, memberId, orderStatus, orderProvider, initialFrom, initialTo)
   }, [fetchOverview, fetchOrders, memberId, fromDate, toDate, orderPage, orderStatus, orderProvider, preset])
 
-  // Handle Subtab Switch
-  const handleSubtabChange = (val: string) => {
-    updateUrlParams({ subtab: val })
-  }
-
-  // Handle Preset Change
   const handlePresetChange = (nextPreset: PaymentDatePreset) => {
     setPreset(nextPreset)
-    if (nextPreset !== "custom") {
-      const range = getPaymentDateRangePreset(nextPreset)
-      setFromDate(range.from)
-      setToDate(range.to)
-      setOrderPage(1)
-      updateUrlParams({
-        preset: nextPreset,
-        from: range.from || "",
-        to: range.to || "",
-        page: 1,
-      })
-      void fetchOverview(memberId, range.from, range.to)
-      void fetchOrders(1, memberId, orderStatus, orderProvider, range.from, range.to)
-    } else {
+    if (nextPreset === "custom") {
       updateUrlParams({ preset: "custom" })
+      return
     }
+    const range = getPaymentDateRangePreset(nextPreset)
+    setFromDate(range.from)
+    setToDate(range.to)
+    setOrderPage(1)
+    updateUrlParams({ preset: nextPreset, from: range.from || "", to: range.to || "", page: 1 })
+    void fetchOverview(memberId, range.from, range.to)
+    void fetchOrders(1, memberId, orderStatus, orderProvider, range.from, range.to)
   }
 
-  // Handle Custom Date Range Change
   const handleCustomDateChange = (from?: string, to?: string) => {
     setFromDate(from)
     setToDate(to)
     setOrderPage(1)
-    updateUrlParams({
-      from: from || "",
-      to: to || "",
-      page: 1,
-    })
+    updateUrlParams({ from: from || "", to: to || "", page: 1 })
     void fetchOverview(memberId, from, to)
     void fetchOrders(1, memberId, orderStatus, orderProvider, from, to)
   }
 
-  // Handle Refresh
-  const handleRefresh = () => {
-    void fetchOverview(memberId, fromDate, toDate)
-    void fetchOrders(orderPage, memberId, orderStatus, orderProvider, fromDate, toDate)
-  }
-
-  // Handle Select Member
   const handleSelectMember = (selectedMemberId: string) => {
     setMemberId(selectedMemberId)
     setOrderPage(1)
-    updateUrlParams({
-      subtab: "orders",
-      memberId: selectedMemberId,
-      page: 1,
-    })
+    updateUrlParams({ subtab: "orders", memberId: selectedMemberId, page: 1 })
     void fetchOverview(selectedMemberId, fromDate, toDate)
     void fetchOrders(1, selectedMemberId, orderStatus, orderProvider, fromDate, toDate)
   }
 
-  // Handle Clear Member Filter
   const handleClearMemberFilter = () => {
     setMemberId("")
     setOrderPage(1)
-    updateUrlParams({
-      memberId: "",
-      page: 1,
-    })
+    updateUrlParams({ memberId: "", page: 1 })
     void fetchOverview("", fromDate, toDate)
     void fetchOrders(1, "", orderStatus, orderProvider, fromDate, toDate)
   }
 
-  // Handle Order Status Filter Change
   const handleOrderStatusChange = (newStatus: string) => {
     setOrderStatus(newStatus)
     setOrderPage(1)
-    updateUrlParams({
-      status: newStatus,
-      page: 1,
-    })
+    updateUrlParams({ status: newStatus, page: 1 })
     void fetchOrders(1, memberId, newStatus, orderProvider, fromDate, toDate)
   }
 
-  // Handle Order Provider Filter Change
   const handleOrderProviderChange = (newProvider: string) => {
     setOrderProvider(newProvider)
     setOrderPage(1)
-    updateUrlParams({
-      provider: newProvider,
-      page: 1,
-    })
+    updateUrlParams({ provider: newProvider, page: 1 })
     void fetchOrders(1, memberId, orderStatus, newProvider, fromDate, toDate)
   }
 
-  // Handle Orders Page Change
   const handleOrderPageChange = (newPage: number) => {
     setOrderPage(newPage)
     updateUrlParams({ page: newPage })
@@ -333,7 +348,6 @@ export function TokenPaymentsTab() {
 
   return (
     <div className="space-y-6">
-      {/* Filter Bar */}
       <PaymentFilterBar
         preset={preset}
         onPresetChange={handlePresetChange}
@@ -342,11 +356,13 @@ export function TokenPaymentsTab() {
         onCustomDateChange={handleCustomDateChange}
         memberId={memberId}
         onClearMemberFilter={handleClearMemberFilter}
-        onRefresh={handleRefresh}
+        onRefresh={() => {
+          void fetchOverview(memberId, fromDate, toDate)
+          void fetchOrders(orderPage, memberId, orderStatus, orderProvider, fromDate, toDate)
+        }}
         loading={loadingOverview || loadingOrders}
       />
 
-      {/* KPI Overview Cards */}
       <PaymentKpiCards
         overview={overview}
         loading={loadingOverview}
@@ -355,56 +371,27 @@ export function TokenPaymentsTab() {
         isMemberFiltered={Boolean(memberId)}
       />
 
-      {/* Dual Sub-Tabs (Orders vs Member Directory) */}
-      <Tabs value={activeSubtab} onValueChange={handleSubtabChange} className="w-full space-y-4">
-        <TabsList className="grid grid-cols-2 max-w-md w-full h-auto p-1 bg-muted/60 rounded-2xl">
-          <TabsTrigger
-            value="orders"
-            className="rounded-xl py-2.5 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
-          >
-            <CreditCard className="w-4 h-4" />
-            {t("admin.tokenTab.subtabs.orders")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="members"
-            className="rounded-xl py-2.5 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-xs gap-1.5"
-          >
-            <Users className="w-4 h-4" />
-            {t("admin.tokenTab.subtabs.members")}
-          </TabsTrigger>
-        </TabsList>
+      <TokenPaymentsSubTabs
+        activeSubtab={activeSubtab}
+        onSubtabChange={(val) => updateUrlParams({ subtab: val })}
+        orders={orders}
+        loadingOrders={loadingOrders}
+        orderPage={orderPage}
+        orderTotalPages={orderTotalPages}
+        orderTotalElements={orderTotalElements}
+        orderStatus={orderStatus}
+        orderProvider={orderProvider}
+        memberId={memberId}
+        onPageChange={handleOrderPageChange}
+        onStatusFilterChange={handleOrderStatusChange}
+        onProviderFilterChange={handleOrderProviderChange}
+        onSelectMember={handleSelectMember}
+        onViewDetail={handleOpenOrderDetail}
+        onRefreshOrders={() =>
+          void fetchOrders(orderPage, memberId, orderStatus, orderProvider, fromDate, toDate)
+        }
+      />
 
-        {/* SUBTAB 1: Danh sách giao dịch / Đơn mua token */}
-        <TabsContent value="orders" className="m-0 focus-visible:outline-none">
-          <PaymentOrdersTable
-            orders={orders}
-            loading={loadingOrders}
-            page={orderPage}
-            totalPages={orderTotalPages}
-            totalElements={orderTotalElements}
-            onPageChange={handleOrderPageChange}
-            statusFilter={orderStatus}
-            onStatusFilterChange={handleOrderStatusChange}
-            providerFilter={orderProvider}
-            onProviderFilterChange={handleOrderProviderChange}
-            onSelectMember={handleSelectMember}
-            onViewDetail={handleOpenOrderDetail}
-            onRefresh={() =>
-              void fetchOrders(orderPage, memberId, orderStatus, orderProvider, fromDate, toDate)
-            }
-          />
-        </TabsContent>
-
-        {/* SUBTAB 2: Thống kê nạp token theo thành viên (Lifetime stats) */}
-        <TabsContent value="members" className="m-0 focus-visible:outline-none">
-          <MemberCreditSummaryTable
-            onSelectMemberForOrders={handleSelectMember}
-            activeMemberId={memberId}
-          />
-        </TabsContent>
-      </Tabs>
-
-      {/* Order Detail Modal */}
       <PaymentOrderDetailDialog
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}

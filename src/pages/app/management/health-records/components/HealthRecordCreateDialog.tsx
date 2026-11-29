@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Dialog,
@@ -49,8 +49,10 @@ export function HealthRecordCreateDialog({ open, onOpenChange, onSuccess }: Heal
   const [predictionLabel, setPredictionLabel] = useState<PredictionLabel>("UNCERTAIN")
   const [confidence, setConfidence] = useState("0.78")
   const [hrvFeaturesJson, setHrvFeaturesJson] = useState(DEFAULT_HRV_JSON)
+  const [prevOpen, setPrevOpen] = useState(open)
 
-  useEffect(() => {
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) {
       setMemberId("")
       setFileName("")
@@ -60,7 +62,7 @@ export function HealthRecordCreateDialog({ open, onOpenChange, onSuccess }: Heal
       setHrvFeaturesJson(DEFAULT_HRV_JSON)
       setError(null)
     }
-  }, [open])
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

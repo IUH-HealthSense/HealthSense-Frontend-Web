@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { CaraMascot } from "@/components/assistant/cara-mascot"
 import { HsBellHeartIcon, HsDoctorStethoscopeIcon, HsHeartPulseIcon } from "@/components/icons/health-icons"
 import { EcgLine } from "@/components/illustrations"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 
 /**
  * Bảng giới thiệu bên trái trang đăng nhập (chỉ hiện từ màn hình lg): nền pastel sáng hài hòa tranh minh họa,

@@ -8,7 +8,7 @@ import {
   HsNutritionBowlIcon,
   HsSportsRunIcon,
 } from "@/components/icons/health-icons"
-import { LIFESTYLE_ART, type LifestyleArtKey } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART, type LifestyleArtKey } from "@/components/illustrations/lifestyle-art"
 
 const MOBILE_RELEASES_URL = "https://github.com/HealthSense-IUH/HeathSense-Frontend-Mobile/releases"
 

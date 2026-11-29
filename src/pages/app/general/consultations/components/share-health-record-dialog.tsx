@@ -41,29 +41,37 @@ export function ShareHealthRecordDialog({
   const [loading, setLoading] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [selectedRecordId, setSelectedRecordId] = useState<string | number | null>(null)
+  const [prevOpen, setPrevOpen] = useState(open)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    setSelectedRecordId(null)
+  }
 
   const isSessionActive = sessionStatus === "ACTIVE"
 
   useEffect(() => {
-    if (open) {
-      setSelectedRecordId(null)
-      setLoading(true)
-      consultationApi.listMyHealthRecords({ page: 1, size: 50 })
-        .then((res) => {
-          setRecords(res.data.content || [])
+    if (!open) return
+    let cancelled = false
+    setLoading(true)
+    consultationApi
+      .listMyHealthRecords({ page: 1, size: 50 })
+      .then((res) => {
+        if (!cancelled) setRecords(res.data.content || [])
+      })
+      .catch((err) => {
+        if (cancelled) return
+        toast({
+          variant: "destructive",
+          title: t("shareHealthRecordDialog.toast.loadErrorTitle"),
+          description: readError(err, t("shareHealthRecordDialog.toast.loadErrorDescription")),
         })
-        .catch((err) => {
-          toast({
-            variant: "destructive",
-            title: t("shareHealthRecordDialog.toast.loadErrorTitle"),
-            description: readError(err, t("shareHealthRecordDialog.toast.loadErrorDescription")),
-          })
-        })
-        .finally(() => {
-          setLoading(false)
-        })
-    } else {
-      setSelectedRecordId(null)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
     }
   }, [open, toast, t])
 
@@ -154,7 +162,16 @@ export function ShareHealthRecordDialog({
                   return (
                     <div
                       key={record.id}
+                      role="button"
+                      tabIndex={isSessionActive ? 0 : -1}
+                      aria-disabled={!isSessionActive}
                       onClick={() => isSessionActive && setSelectedRecordId(record.id)}
+                      onKeyDown={(e) => {
+                        if (isSessionActive && (e.key === "Enter" || e.key === " ")) {
+                          e.preventDefault()
+                          setSelectedRecordId(record.id)
+                        }
+                      }}
                       className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition select-none ${
                         isSelected
                           ? "bg-primary/10 border-primary shadow-2xs"

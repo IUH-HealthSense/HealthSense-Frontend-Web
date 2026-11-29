@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Activity, Droplets, HeartPulse, Loader2, RefreshCcw } from "lucide-react"
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
 
 import { Page, PageBody, PageHeader } from "@/components/layout/page"
 import { LifestyleStripBanner } from "@/components/illustrations/lifestyle"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useRecharts } from "@/hooks/use-recharts"
 import { healthRecordApi } from "@/services"
 import type { HealthStatisticsResponse, MemberHealthRecord } from "@/types/health-record"
 
@@ -64,6 +56,78 @@ function collectMetric(records: MemberHealthRecord[], key: string): number[] {
     .filter((r) => r.status === "COMPLETED" && r.hrvFeatures)
     .map((r) => r.hrvFeatures?.[key])
     .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
+}
+
+function HeartRateTrendCard({
+  loading,
+  trend,
+}: {
+  loading: boolean
+  trend: DayAggregate[]
+}) {
+  const { t } = useTranslation("health")
+  const recharts = useRecharts()
+
+  return (
+    <Card className="rounded-2xl border-0 shadow-sm bg-white">
+      <CardHeader>
+        <CardTitle>{t("reports.trend.title")}</CardTitle>
+        <CardDescription>{t("reports.trend.description")}</CardDescription>
+      </CardHeader>
+      <CardContent className="h-[400px]">
+        {loading || !recharts ? (
+          <div className="h-full flex items-center justify-center text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin" />
+          </div>
+        ) : trend.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-muted-foreground gap-2">
+            <HeartPulse className="h-10 w-10 opacity-30" />
+            <p className="text-sm">{t("reports.trend.empty")}</p>
+          </div>
+        ) : (
+          <recharts.ResponsiveContainer width="100%" height="100%">
+            <recharts.LineChart data={trend} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
+              <recharts.CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-200)" />
+              <recharts.XAxis dataKey="label" stroke="var(--color-slate-400)" fontSize={12} tickLine={false} axisLine={false} />
+              <recharts.YAxis stroke="var(--color-slate-400)" fontSize={12} tickLine={false} axisLine={false} />
+              <recharts.Tooltip
+                contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                formatter={(value, name) => [`${String(value ?? "--")} BPM`, name]}
+                labelFormatter={(label) => t("reports.trend.tooltipDate", { date: String(label ?? "") })}
+              />
+              <recharts.Line
+                type="monotone"
+                dataKey="maxHr"
+                name={t("reports.trend.max")}
+                stroke="var(--color-danger-500)"
+                strokeWidth={2}
+                dot={{ r: 3 }}
+                connectNulls
+              />
+              <recharts.Line
+                type="monotone"
+                dataKey="avgHr"
+                name={t("reports.trend.avg")}
+                stroke="var(--color-primary-500)"
+                strokeWidth={3}
+                dot={{ r: 4, strokeWidth: 2 }}
+                connectNulls
+              />
+              <recharts.Line
+                type="monotone"
+                dataKey="minHr"
+                name={t("reports.trend.min")}
+                stroke="var(--color-slate-400)"
+                strokeWidth={2}
+                dot={{ r: 3 }}
+                connectNulls
+              />
+            </recharts.LineChart>
+          </recharts.ResponsiveContainer>
+        )}
+      </CardContent>
+    </Card>
+  )
 }
 
 export default function ReportsPage() {
@@ -235,66 +299,7 @@ export default function ReportsPage() {
         )}
 
         {/* Xu hướng nhịp tim theo ngày */}
-        <Card className="rounded-2xl border-0 shadow-sm bg-white">
-          <CardHeader>
-            <CardTitle>{t("reports.trend.title")}</CardTitle>
-            <CardDescription>
-              {t("reports.trend.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="h-[400px]">
-            {loading ? (
-              <div className="h-full flex items-center justify-center text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin" />
-              </div>
-            ) : trend.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-muted-foreground gap-2">
-                <HeartPulse className="h-10 w-10 opacity-30" />
-                <p className="text-sm">{t("reports.trend.empty")}</p>
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trend} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" stroke="var(--color-slate-400)" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--color-slate-400)" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: "12px", border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
-                    formatter={(value, name) => [`${String(value ?? "--")} BPM`, name]}
-                    labelFormatter={(label) => t("reports.trend.tooltipDate", { date: String(label ?? "") })}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="maxHr"
-                    name={t("reports.trend.max")}
-                    stroke="var(--color-danger-500)"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                    connectNulls
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="avgHr"
-                    name={t("reports.trend.avg")}
-                    stroke="var(--color-primary-500)"
-                    strokeWidth={3}
-                    dot={{ r: 4, strokeWidth: 2 }}
-                    connectNulls
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="minHr"
-                    name={t("reports.trend.min")}
-                    stroke="var(--color-slate-400)"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                    connectNulls
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
+        <HeartRateTrendCard loading={loading} trend={trend} />
       </PageBody>
     </Page>
   )

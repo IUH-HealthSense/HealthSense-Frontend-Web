@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge"
-import { TableCell, TableRow } from "@/components/ui/table"
 import i18n, { currentIntlLocale } from "@/lib/i18n"
 
 const dateFormatters = new Map<string, Intl.DateTimeFormat>()
@@ -107,16 +106,6 @@ export function statusBadge(status: string) {
   }
 
   return <Badge variant={variant} className={className || undefined}>{label}</Badge>
-}
-
-export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
-  return (
-    <TableRow>
-      <TableCell colSpan={colSpan} className="h-24 text-center text-sm text-slate-500">
-        {text}
-      </TableCell>
-    </TableRow>
-  )
 }
 
 export const DAYS_OF_WEEK_VN: Record<string, string> = {

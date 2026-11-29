@@ -1,18 +1,8 @@
 import type { TFunction } from "i18next"
 import { Trans, useTranslation } from "react-i18next"
 import { Activity, Droplets, Gauge, HeartPulse, ShieldAlert, ShieldCheck, Wind } from "lucide-react"
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  Scatter,
-  ScatterChart,
-  XAxis,
-  YAxis,
-} from "recharts"
 
+import { useRecharts } from "@/hooks/use-recharts"
 import type { HRVFeatures } from "@/types/health-record"
 
 function asNumberArray(value: unknown): number[] {
@@ -120,6 +110,7 @@ function buildExtraTiles(features: HRVFeatures, t: TFunction): MetricTile[] {
  */
 export function MeasurementVisuals({ features }: { features: HRVFeatures }) {
   const { t } = useTranslation("health")
+  const recharts = useRecharts()
   const wave = asNumberArray(features.chartData)
   const nn = asNumberArray(features.nnIntervals)
   const extraTiles = buildExtraTiles(features, t)
@@ -150,27 +141,31 @@ export function MeasurementVisuals({ features }: { features: HRVFeatures }) {
             <SqiBadge features={features} />
           </div>
           <div className="h-36">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={waveData} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-                <defs>
-                  <linearGradient id="ppgWaveFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-primary-500)" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="var(--color-primary-500)" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="i" hide />
-                <YAxis hide domain={[0, 100]} />
-                <Area
-                  type="monotone"
-                  dataKey="v"
-                  stroke="var(--color-primary-500)"
-                  strokeWidth={1.6}
-                  fill="url(#ppgWaveFill)"
-                  isAnimationActive={false}
-                  dot={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            {!recharts ? (
+              <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
+            ) : (
+              <recharts.ResponsiveContainer width="100%" height="100%">
+                <recharts.AreaChart data={waveData} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+                  <defs>
+                    <linearGradient id="ppgWaveFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--color-primary-500)" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="var(--color-primary-500)" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <recharts.XAxis dataKey="i" hide />
+                  <recharts.YAxis hide domain={[0, 100]} />
+                  <recharts.Area
+                    type="monotone"
+                    dataKey="v"
+                    stroke="var(--color-primary-500)"
+                    strokeWidth={1.6}
+                    fill="url(#ppgWaveFill)"
+                    isAnimationActive={false}
+                    dot={false}
+                  />
+                </recharts.AreaChart>
+              </recharts.ResponsiveContainer>
+            )}
           </div>
           <p className="text-[11px] text-muted-foreground mt-1">
             {t("measurementVisuals.wave.hint")}
@@ -210,39 +205,43 @@ export function MeasurementVisuals({ features }: { features: HRVFeatures }) {
               {t("measurementVisuals.poincare.title")}
             </span>
             <div className="h-52">
-              <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 6, right: 10, bottom: 14, left: 2 }}>
-                  <CartesianGrid strokeOpacity={0.15} />
-                  <XAxis
-                    type="number"
-                    dataKey="x"
-                    domain={domain}
-                    tick={{ fontSize: 10 }}
-                    label={{ value: "NN(n) — ms", position: "insideBottom", offset: -8, fontSize: 10 }}
-                  />
-                  <YAxis
-                    type="number"
-                    dataKey="y"
-                    domain={domain}
-                    tick={{ fontSize: 10 }}
-                    width={42}
-                  />
-                  <ReferenceLine
-                    segment={[
-                      { x: domain[0], y: domain[0] },
-                      { x: domain[1], y: domain[1] },
-                    ]}
-                    stroke="var(--color-slate-400)"
-                    strokeDasharray="4 4"
-                  />
-                  <Scatter
-                    data={poincareData}
-                    fill="var(--color-primary-700)"
-                    fillOpacity={0.65}
-                    isAnimationActive={false}
-                  />
-                </ScatterChart>
-              </ResponsiveContainer>
+              {!recharts ? (
+                <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
+              ) : (
+                <recharts.ResponsiveContainer width="100%" height="100%">
+                  <recharts.ScatterChart margin={{ top: 6, right: 10, bottom: 14, left: 2 }}>
+                    <recharts.CartesianGrid strokeOpacity={0.15} />
+                    <recharts.XAxis
+                      type="number"
+                      dataKey="x"
+                      domain={domain}
+                      tick={{ fontSize: 10 }}
+                      label={{ value: "NN(n) — ms", position: "insideBottom", offset: -8, fontSize: 10 }}
+                    />
+                    <recharts.YAxis
+                      type="number"
+                      dataKey="y"
+                      domain={domain}
+                      tick={{ fontSize: 10 }}
+                      width={42}
+                    />
+                    <recharts.ReferenceLine
+                      segment={[
+                        { x: domain[0], y: domain[0] },
+                        { x: domain[1], y: domain[1] },
+                      ]}
+                      stroke="var(--color-slate-400)"
+                      strokeDasharray="4 4"
+                    />
+                    <recharts.Scatter
+                      data={poincareData}
+                      fill="var(--color-primary-700)"
+                      fillOpacity={0.65}
+                      isAnimationActive={false}
+                    />
+                  </recharts.ScatterChart>
+                </recharts.ResponsiveContainer>
+              )}
             </div>
           </div>
 

@@ -28,11 +28,13 @@ export const ChatComposer = memo(function ChatComposer({
   const { t } = useTranslation("consultation")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const [localDraft, setLocalDraft] = useState(messageDraft)
+  const [prevMessageDraft, setPrevMessageDraft] = useState(messageDraft)
 
-  // Synchronize when parent resets messageDraft (e.g. after message sent or session switched)
-  useEffect(() => {
+  // Synchronize during render when parent resets messageDraft (e.g. after message sent or session switched)
+  if (prevMessageDraft !== messageDraft) {
+    setPrevMessageDraft(messageDraft)
     setLocalDraft(messageDraft)
-  }, [messageDraft])
+  }
 
   // Auto-resize textarea
   const resizeTextarea = useCallback(() => {

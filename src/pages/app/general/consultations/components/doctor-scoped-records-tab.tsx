@@ -100,9 +100,18 @@ export function DoctorScopedRecordsTab({ sessionId }: DoctorScopedRecordsTabProp
             return (
               <div
                 key={item.record.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   setSelectedRecordId(item.record.id)
                   setIsDetailOpen(true)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    setSelectedRecordId(item.record.id)
+                    setIsDetailOpen(true)
+                  }
                 }}
                 className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-4 transition-colors hover:bg-slate-50 ${
                   hasAttention ? "border-warning-200 bg-warning-50/30" : ""

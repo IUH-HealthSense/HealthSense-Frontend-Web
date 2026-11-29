@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts"
+import { useRecharts } from "@/hooks/use-recharts"
 import type {
   PaymentRevenueBySourceItem,
   PaymentRevenueSource,
@@ -19,6 +19,7 @@ export function PaymentRevenueBySourceChart({
   data,
 }: PaymentRevenueBySourceChartProps) {
   const { t } = useTranslation("management")
+  const recharts = useRecharts()
 
   // Exclude DIRECT_CARE per user requirement
   const filteredData = data.filter((item) => item.key !== "DIRECT_CARE")
@@ -59,10 +60,12 @@ export function PaymentRevenueBySourceChart({
             <div className="flex h-full w-full items-center justify-center rounded-full border-4 border-dashed border-slate-200 text-xs text-slate-400">
               0 ₫
             </div>
+          ) : !recharts ? (
+            <div className="h-full w-full rounded-full bg-slate-100/70 animate-pulse" />
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
+            <recharts.ResponsiveContainer width="100%" height="100%">
+              <recharts.PieChart>
+                <recharts.Pie
                   data={chartData}
                   cx="50%"
                   cy="50%"
@@ -72,10 +75,10 @@ export function PaymentRevenueBySourceChart({
                   dataKey="value"
                 >
                   {chartData.map((entry) => (
-                    <Cell key={entry.key} fill={entry.color} />
+                    <recharts.Cell key={entry.key} fill={entry.color} />
                   ))}
-                </Pie>
-                <Tooltip
+                </recharts.Pie>
+                <recharts.Tooltip
                   content={({ active, payload }) => {
                     if (!active || !payload || payload.length === 0) return null
                     const item = payload[0].payload as {
@@ -95,8 +98,8 @@ export function PaymentRevenueBySourceChart({
                     )
                   }}
                 />
-              </PieChart>
-            </ResponsiveContainer>
+              </recharts.PieChart>
+            </recharts.ResponsiveContainer>
           )}
         </div>
 

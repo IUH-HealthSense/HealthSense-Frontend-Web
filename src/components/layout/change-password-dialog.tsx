@@ -1,4 +1,4 @@
-import { useState, useRef, type FormEvent } from "react"
+import { useState, useRef, type FormEvent, type RefObject } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useQueryClient } from "@tanstack/react-query"
@@ -22,6 +22,266 @@ interface ChangePasswordDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
+interface FieldErrors {
+  currentPassword?: string
+  newPassword?: string
+  confirmPassword?: string
+}
+
+interface PasswordChecks {
+  hasMinLength: boolean
+  hasLettersAndNumbers: boolean
+  isDifferentFromCurrent: boolean
+  isMatching: boolean
+}
+
+type ValidationFailure =
+  | { field: "currentPassword"; messageKey: "changePassword.errCurrentRequired"; focus: "current" }
+  | {
+      field: "newPassword"
+      messageKey:
+        | "changePassword.errMinLength"
+        | "changePassword.errLettersNumbers"
+        | "changePassword.errSameAsCurrent"
+      focus: "new"
+    }
+  | { field: "confirmPassword"; messageKey: "changePassword.errMismatch"; focus: null }
+
+type ClassifiedError =
+  | { kind: "current_incorrect"; message?: string }
+  | { kind: "same_as_current"; message?: string }
+  | { kind: "session_expired" }
+  | { kind: "general"; message?: string }
+
+function computePasswordChecks(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword: string
+): PasswordChecks {
+  return {
+    hasMinLength: newPassword.length >= 8,
+    hasLettersAndNumbers: /[a-zA-Z]/.test(newPassword) && /\d/.test(newPassword),
+    isDifferentFromCurrent:
+      currentPassword.length > 0 && newPassword.length > 0 && newPassword !== currentPassword,
+    isMatching: confirmPassword.length > 0 && newPassword === confirmPassword,
+  }
+}
+
+function validatePasswordFields(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword: string,
+  checks: PasswordChecks
+): ValidationFailure | null {
+  if (!currentPassword) {
+    return { field: "currentPassword", messageKey: "changePassword.errCurrentRequired", focus: "current" }
+  }
+  if (!checks.hasMinLength || !checks.hasLettersAndNumbers) {
+    return {
+      field: "newPassword",
+      messageKey: !checks.hasMinLength
+        ? "changePassword.errMinLength"
+        : "changePassword.errLettersNumbers",
+      focus: "new",
+    }
+  }
+  if (currentPassword === newPassword) {
+    return { field: "newPassword", messageKey: "changePassword.errSameAsCurrent", focus: "new" }
+  }
+  if (newPassword !== confirmPassword) {
+    return { field: "confirmPassword", messageKey: "changePassword.errMismatch", focus: null }
+  }
+  return null
+}
+
+function classifyChangePasswordError(error: unknown): ClassifiedError {
+  const anyErr = error as {
+    response?: { status?: number; data?: { code?: number; message?: string } }
+    message?: string
+  }
+  const status = anyErr?.response?.status
+  const code = anyErr?.response?.data?.code
+  const backendMsg = anyErr?.response?.data?.message
+
+  if (code === 1008) return { kind: "current_incorrect", message: backendMsg }
+  if (code === 1009) return { kind: "same_as_current", message: backendMsg }
+  if (status === 401 || status === 403 || status === 404) return { kind: "session_expired" }
+  return { kind: "general", message: backendMsg || anyErr?.message }
+}
+
+function buildLoginRedirectUrl(email?: string) {
+  return email ? `/login?email=${encodeURIComponent(email)}` : "/login"
+}
+
+function applyChangePasswordError(
+  classified: ClassifiedError,
+  handlers: {
+    setFieldErrors: (errors: FieldErrors) => void
+    setCurrentPassword: (value: string) => void
+    setNewPassword: (value: string) => void
+    setConfirmPassword: (value: string) => void
+    setGeneralError: (value: string) => void
+    focusCurrent: () => void
+    focusNew: () => void
+    onSessionExpired: () => void
+    messages: {
+      incorrectCurrent: string
+      sameAsCurrent: string
+      general: string
+    }
+  }
+) {
+  if (classified.kind === "current_incorrect") {
+    handlers.setFieldErrors({ currentPassword: classified.message || handlers.messages.incorrectCurrent })
+    handlers.setCurrentPassword("")
+    handlers.focusCurrent()
+    return
+  }
+  if (classified.kind === "same_as_current") {
+    handlers.setFieldErrors({ newPassword: classified.message || handlers.messages.sameAsCurrent })
+    handlers.setNewPassword("")
+    handlers.setConfirmPassword("")
+    handlers.focusNew()
+    return
+  }
+  if (classified.kind === "session_expired") {
+    handlers.onSessionExpired()
+    return
+  }
+  handlers.setGeneralError(classified.message || handlers.messages.general)
+}
+
+interface PasswordFieldProps {
+  id: string
+  label: string
+  placeholder: string
+  autoComplete: string
+  value: string
+  show: boolean
+  disabled: boolean
+  error?: string
+  inputRef?: RefObject<HTMLInputElement | null>
+  onChange: (value: string) => void
+  onToggleShow: () => void
+}
+
+function PasswordField({
+  id,
+  label,
+  placeholder,
+  autoComplete,
+  value,
+  show,
+  disabled,
+  error,
+  inputRef,
+  onChange,
+  onToggleShow,
+}: PasswordFieldProps) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id} className="text-xs font-bold text-slate-700">
+        {label} <span className="text-danger-500">*</span>
+      </Label>
+      <div className="relative">
+        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Input
+          ref={inputRef}
+          id={id}
+          type={show ? "text" : "password"}
+          autoComplete={autoComplete}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          placeholder={placeholder}
+          className={`w-full pl-10 pr-11 rounded-xl h-10 bg-white border ${
+            error ? "border-danger-400 focus-visible:ring-danger-400" : "border-slate-200"
+          } text-slate-900 placeholder:text-slate-400 text-xs focus-visible:ring-2 focus-visible:ring-primary shadow-2xs`}
+        />
+        <button
+          type="button"
+          aria-label={label}
+          onClick={onToggleShow}
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
+        >
+          {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
+      </div>
+      {error && <p className="text-[11px] font-bold text-danger-600 pl-1">{error}</p>}
+    </div>
+  )
+}
+
+function PasswordRequirementsChecklist({ checks }: { checks: PasswordChecks }) {
+  const { t } = useTranslation("auth")
+  const items = [
+    { key: "minLength", passed: checks.hasMinLength, label: t("changePassword.reqMinLength") },
+    { key: "lettersNumbers", passed: checks.hasLettersAndNumbers, label: t("changePassword.reqLettersNumbers") },
+    { key: "different", passed: checks.isDifferentFromCurrent, label: t("changePassword.reqDifferent") },
+    { key: "match", passed: checks.isMatching, label: t("changePassword.reqMatch") },
+  ]
+
+  return (
+    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600 space-y-1.5">
+      <div className="font-bold text-slate-800 mb-1">{t("changePassword.requirementsTitle")}</div>
+      {items.map((item) => (
+        <div key={item.key} className={`flex items-center gap-2 ${item.passed ? "text-success-600 font-semibold" : ""}`}>
+          <span
+            className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+              item.passed ? "bg-success-100 text-success-600" : "bg-slate-200 text-slate-400"
+            }`}
+          >
+            <Check className="w-2.5 h-2.5" />
+          </span>
+          <span>{item.label}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ChangePasswordActions({
+  isSubmitting,
+  canSubmit,
+  onCancel,
+}: {
+  isSubmitting: boolean
+  canSubmit: boolean
+  onCancel: () => void
+}) {
+  const { t } = useTranslation("auth")
+  return (
+    <div className="flex items-center justify-end gap-2.5 pt-2">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={isSubmitting}
+        onClick={onCancel}
+        className="rounded-xl h-10 px-4 text-xs font-bold border-slate-200 hover:bg-slate-100 cursor-pointer"
+      >
+        {t("changePassword.cancel")}
+      </Button>
+      <Button
+        type="submit"
+        disabled={!canSubmit}
+        className="rounded-xl h-10 px-5 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 transition cursor-pointer flex items-center gap-2"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <span>{t("changePassword.submitting")}</span>
+          </>
+        ) : (
+          <>
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>{t("changePassword.submit")}</span>
+          </>
+        )}
+      </Button>
+    </div>
+  )
+}
+
 export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialogProps) {
   const { t } = useTranslation("auth")
   const navigate = useNavigate()
@@ -35,48 +295,41 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
-
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [fieldErrors, setFieldErrors] = useState<{
-    currentPassword?: string
-    newPassword?: string
-    confirmPassword?: string
-  }>({})
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [generalError, setGeneralError] = useState("")
 
-  // Realtime checklist rules (do not trim passwords!)
-  const hasMinLength = newPassword.length >= 8
-  const hasLettersAndNumbers = /[a-zA-Z]/.test(newPassword) && /\d/.test(newPassword)
-  const isDifferentFromCurrent =
-    currentPassword.length > 0 && newPassword.length > 0 && newPassword !== currentPassword
-  const isMatching = confirmPassword.length > 0 && newPassword === confirmPassword
-
+  const checks = computePasswordChecks(currentPassword, newPassword, confirmPassword)
   const canSubmit =
     currentPassword.length > 0 &&
-    hasMinLength &&
-    hasLettersAndNumbers &&
-    isDifferentFromCurrent &&
-    isMatching &&
+    checks.hasMinLength &&
+    checks.hasLettersAndNumbers &&
+    checks.isDifferentFromCurrent &&
+    checks.isMatching &&
     !isSubmitting
 
+  const resetSensitiveState = () => {
+    setCurrentPassword("")
+    setNewPassword("")
+    setConfirmPassword("")
+    setFieldErrors({})
+    setGeneralError("")
+    setShowCurrentPassword(false)
+    setShowNewPassword(false)
+    setShowConfirmPassword(false)
+  }
+
   const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen && isSubmitting) return // Prevent closing while in-flight
-    if (!nextOpen) {
-      // Clear sensitive form state on close
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-      setFieldErrors({})
-      setGeneralError("")
-      setShowCurrentPassword(false)
-      setShowNewPassword(false)
-      setShowConfirmPassword(false)
-    }
+    if (!nextOpen && isSubmitting) return
+    if (!nextOpen) resetSensitiveState()
     onOpenChange(nextOpen)
+  }
+
+  const clearFieldError = (field: keyof FieldErrors) => {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -84,99 +337,47 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
     setFieldErrors({})
     setGeneralError("")
 
-    // Local validations
-    if (!currentPassword) {
-      setFieldErrors((prev) => ({ ...prev, currentPassword: t("changePassword.errCurrentRequired") }))
-      currentPasswordRef.current?.focus()
-      return
-    }
-
-    if (!hasMinLength || !hasLettersAndNumbers) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        newPassword: !hasMinLength
-          ? t("changePassword.errMinLength")
-          : t("changePassword.errLettersNumbers"),
-      }))
-      newPasswordRef.current?.focus()
-      return
-    }
-
-    if (currentPassword === newPassword) {
-      setFieldErrors((prev) => ({ ...prev, newPassword: t("changePassword.errSameAsCurrent") }))
-      newPasswordRef.current?.focus()
-      return
-    }
-
-    if (newPassword !== confirmPassword) {
-      setFieldErrors((prev) => ({ ...prev, confirmPassword: t("changePassword.errMismatch") }))
+    const failure = validatePasswordFields(currentPassword, newPassword, confirmPassword, checks)
+    if (failure) {
+      setFieldErrors({ [failure.field]: t(failure.messageKey) })
+      if (failure.focus === "current") currentPasswordRef.current?.focus()
+      if (failure.focus === "new") newPasswordRef.current?.focus()
       return
     }
 
     setIsSubmitting(true)
     try {
       await authApi.changePassword({ currentPassword, newPassword })
-
-      // Successful change password sequence:
-      // 1. Cancel in-flight queries & clear cache
       await queryClient.cancelQueries()
       queryClient.clear()
 
-      // 2. Clear authentication session
       const userEmail = userSession?.email
       clearAuth()
-
-      // 3. Close dialog
       onOpenChange(false)
-
-      // 4. Redirect to login with message and prefilled email
-      const loginUrl = userEmail ? `/login?email=${encodeURIComponent(userEmail)}` : "/login"
-      navigate(loginUrl, {
+      navigate(buildLoginRedirectUrl(userEmail), {
         replace: true,
-        state: {
-          email: userEmail,
-          successMessage: t("changePassword.successNotice"),
-        },
+        state: { email: userEmail, successMessage: t("changePassword.successNotice") },
       })
     } catch (error: unknown) {
-      const anyErr = error as {
-        response?: {
-          status?: number
-          data?: { code?: number; message?: string }
-        }
-        message?: string
-      }
-      const status = anyErr?.response?.status
-      const code = anyErr?.response?.data?.code
-      const backendMsg = anyErr?.response?.data?.message
-
-      // 1008: CURRENT_PASSWORD_INCORRECT
-      if (code === 1008) {
-        setFieldErrors({ currentPassword: backendMsg || t("changePassword.errIncorrectCurrent") })
-        setCurrentPassword("")
-        currentPasswordRef.current?.focus()
-        return
-      }
-
-      // 1009: NEW_PASSWORD_SAME_AS_CURRENT
-      if (code === 1009) {
-        setFieldErrors({ newPassword: backendMsg || t("changePassword.errSameAsCurrent") })
-        setNewPassword("")
-        setConfirmPassword("")
-        newPasswordRef.current?.focus()
-        return
-      }
-
-      // 401 / 403 / 404: Session expired or account disabled
-      if (status === 401 || status === 403 || status === 404) {
-        clearAuth()
-        onOpenChange(false)
-        navigate("/login", { replace: true })
-        return
-      }
-
-      // 1200 or 429 or 500 or fallback general error
-      setGeneralError(backendMsg || anyErr?.message || t("changePassword.errGeneral"))
+      applyChangePasswordError(classifyChangePasswordError(error), {
+        setFieldErrors,
+        setCurrentPassword,
+        setNewPassword,
+        setConfirmPassword,
+        setGeneralError,
+        focusCurrent: () => currentPasswordRef.current?.focus(),
+        focusNew: () => newPasswordRef.current?.focus(),
+        onSessionExpired: () => {
+          clearAuth()
+          onOpenChange(false)
+          navigate("/login", { replace: true })
+        },
+        messages: {
+          incorrectCurrent: t("changePassword.errIncorrectCurrent"),
+          sameAsCurrent: t("changePassword.errSameAsCurrent"),
+          general: t("changePassword.errGeneral"),
+        },
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -197,7 +398,6 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
           </DialogDescription>
         </DialogHeader>
 
-        {/* Security Notice */}
         <div className="p-3 rounded-xl bg-warning-50/80 border border-warning-200/70 text-warning-900 text-xs font-medium flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
           <span className="leading-relaxed">{t("changePassword.securityNotice")}</span>
@@ -211,196 +411,63 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
-          {/* Current Password Field */}
-          <div className="space-y-1.5">
-            <Label htmlFor="current-password" className="text-xs font-bold text-slate-700">
-              {t("changePassword.currentPasswordLabel")} <span className="text-danger-500">*</span>
-            </Label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                ref={currentPasswordRef}
-                id="current-password"
-                type={showCurrentPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(e) => {
-                  setCurrentPassword(e.target.value)
-                  if (fieldErrors.currentPassword) {
-                    setFieldErrors((prev) => ({ ...prev, currentPassword: undefined }))
-                  }
-                }}
-                disabled={isSubmitting}
-                placeholder={t("changePassword.currentPasswordPlaceholder")}
-                className={`w-full pl-10 pr-11 rounded-xl h-10 bg-white border ${
-                  fieldErrors.currentPassword ? "border-danger-400 focus-visible:ring-danger-400" : "border-slate-200"
-                } text-slate-900 placeholder:text-slate-400 text-xs focus-visible:ring-2 focus-visible:ring-primary shadow-2xs`}
-              />
-              <button
-                type="button"
-                aria-label={t("changePassword.currentPasswordLabel")}
-                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
-              >
-                {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {fieldErrors.currentPassword && (
-              <p className="text-[11px] font-bold text-danger-600 pl-1">{fieldErrors.currentPassword}</p>
-            )}
-          </div>
+          <PasswordField
+            id="current-password"
+            inputRef={currentPasswordRef}
+            label={t("changePassword.currentPasswordLabel")}
+            placeholder={t("changePassword.currentPasswordPlaceholder")}
+            autoComplete="current-password"
+            value={currentPassword}
+            show={showCurrentPassword}
+            disabled={isSubmitting}
+            error={fieldErrors.currentPassword}
+            onChange={(value) => {
+              setCurrentPassword(value)
+              clearFieldError("currentPassword")
+            }}
+            onToggleShow={() => setShowCurrentPassword((prev) => !prev)}
+          />
 
-          {/* New Password Field */}
-          <div className="space-y-1.5">
-            <Label htmlFor="new-password" className="text-xs font-bold text-slate-700">
-              {t("changePassword.newPasswordLabel")} <span className="text-danger-500">*</span>
-            </Label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                ref={newPasswordRef}
-                id="new-password"
-                type={showNewPassword ? "text" : "password"}
-                autoComplete="new-password"
-                value={newPassword}
-                onChange={(e) => {
-                  setNewPassword(e.target.value)
-                  if (fieldErrors.newPassword) {
-                    setFieldErrors((prev) => ({ ...prev, newPassword: undefined }))
-                  }
-                }}
-                disabled={isSubmitting}
-                placeholder={t("changePassword.newPasswordPlaceholder")}
-                className={`w-full pl-10 pr-11 rounded-xl h-10 bg-white border ${
-                  fieldErrors.newPassword ? "border-danger-400 focus-visible:ring-danger-400" : "border-slate-200"
-                } text-slate-900 placeholder:text-slate-400 text-xs focus-visible:ring-2 focus-visible:ring-primary shadow-2xs`}
-              />
-              <button
-                type="button"
-                aria-label={t("changePassword.newPasswordLabel")}
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
-              >
-                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {fieldErrors.newPassword && (
-              <p className="text-[11px] font-bold text-danger-600 pl-1">{fieldErrors.newPassword}</p>
-            )}
-          </div>
+          <PasswordField
+            id="new-password"
+            inputRef={newPasswordRef}
+            label={t("changePassword.newPasswordLabel")}
+            placeholder={t("changePassword.newPasswordPlaceholder")}
+            autoComplete="new-password"
+            value={newPassword}
+            show={showNewPassword}
+            disabled={isSubmitting}
+            error={fieldErrors.newPassword}
+            onChange={(value) => {
+              setNewPassword(value)
+              clearFieldError("newPassword")
+            }}
+            onToggleShow={() => setShowNewPassword((prev) => !prev)}
+          />
 
-          {/* Confirm New Password Field */}
-          <div className="space-y-1.5">
-            <Label htmlFor="confirm-password" className="text-xs font-bold text-slate-700">
-              {t("changePassword.confirmPasswordLabel")} <span className="text-danger-500">*</span>
-            </Label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                id="confirm-password"
-                type={showConfirmPassword ? "text" : "password"}
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(e) => {
-                  setConfirmPassword(e.target.value)
-                  if (fieldErrors.confirmPassword) {
-                    setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }))
-                  }
-                }}
-                disabled={isSubmitting}
-                placeholder={t("changePassword.confirmPasswordPlaceholder")}
-                className={`w-full pl-10 pr-11 rounded-xl h-10 bg-white border ${
-                  fieldErrors.confirmPassword ? "border-danger-400 focus-visible:ring-danger-400" : "border-slate-200"
-                } text-slate-900 placeholder:text-slate-400 text-xs focus-visible:ring-2 focus-visible:ring-primary shadow-2xs`}
-              />
-              <button
-                type="button"
-                aria-label={t("changePassword.confirmPasswordLabel")}
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
-              >
-                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {fieldErrors.confirmPassword && (
-              <p className="text-[11px] font-bold text-danger-600 pl-1">{fieldErrors.confirmPassword}</p>
-            )}
-          </div>
+          <PasswordField
+            id="confirm-password"
+            label={t("changePassword.confirmPasswordLabel")}
+            placeholder={t("changePassword.confirmPasswordPlaceholder")}
+            autoComplete="new-password"
+            value={confirmPassword}
+            show={showConfirmPassword}
+            disabled={isSubmitting}
+            error={fieldErrors.confirmPassword}
+            onChange={(value) => {
+              setConfirmPassword(value)
+              clearFieldError("confirmPassword")
+            }}
+            onToggleShow={() => setShowConfirmPassword((prev) => !prev)}
+          />
 
-          {/* Realtime Checklist */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-slate-600 space-y-1.5">
-            <div className="font-bold text-slate-800 mb-1">{t("changePassword.requirementsTitle")}</div>
-            <div className={`flex items-center gap-2 ${hasMinLength ? "text-success-600 font-semibold" : ""}`}>
-              <span
-                className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                  hasMinLength ? "bg-success-100 text-success-600" : "bg-slate-200 text-slate-400"
-                }`}
-              >
-                <Check className="w-2.5 h-2.5" />
-              </span>
-              <span>{t("changePassword.reqMinLength")}</span>
-            </div>
-            <div className={`flex items-center gap-2 ${hasLettersAndNumbers ? "text-success-600 font-semibold" : ""}`}>
-              <span
-                className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                  hasLettersAndNumbers ? "bg-success-100 text-success-600" : "bg-slate-200 text-slate-400"
-                }`}
-              >
-                <Check className="w-2.5 h-2.5" />
-              </span>
-              <span>{t("changePassword.reqLettersNumbers")}</span>
-            </div>
-            <div className={`flex items-center gap-2 ${isDifferentFromCurrent ? "text-success-600 font-semibold" : ""}`}>
-              <span
-                className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                  isDifferentFromCurrent ? "bg-success-100 text-success-600" : "bg-slate-200 text-slate-400"
-                }`}
-              >
-                <Check className="w-2.5 h-2.5" />
-              </span>
-              <span>{t("changePassword.reqDifferent")}</span>
-            </div>
-            <div className={`flex items-center gap-2 ${isMatching ? "text-success-600 font-semibold" : ""}`}>
-              <span
-                className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                  isMatching ? "bg-success-100 text-success-600" : "bg-slate-200 text-slate-400"
-                }`}
-              >
-                <Check className="w-2.5 h-2.5" />
-              </span>
-              <span>{t("changePassword.reqMatch")}</span>
-            </div>
-          </div>
+          <PasswordRequirementsChecklist checks={checks} />
 
-          {/* Form Action Buttons */}
-          <div className="flex items-center justify-end gap-2.5 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={() => handleOpenChange(false)}
-              className="rounded-xl h-10 px-4 text-xs font-bold border-slate-200 hover:bg-slate-100 cursor-pointer"
-            >
-              {t("changePassword.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={!canSubmit}
-              className="rounded-xl h-10 px-5 text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 transition cursor-pointer flex items-center gap-2"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>{t("changePassword.submitting")}</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{t("changePassword.submit")}</span>
-                </>
-              )}
-            </Button>
-          </div>
+          <ChangePasswordActions
+            isSubmitting={isSubmitting}
+            canSubmit={canSubmit}
+            onCancel={() => handleOpenChange(false)}
+          />
         </form>
       </DialogContent>
     </Dialog>

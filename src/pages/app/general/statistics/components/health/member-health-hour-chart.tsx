@@ -1,13 +1,5 @@
 import { useTranslation } from "react-i18next"
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-} from "recharts"
+import { useRecharts } from "@/hooks/use-recharts"
 import type { HourCount } from "@/types/statistics"
 
 interface MemberHealthHourChartProps {
@@ -18,6 +10,7 @@ export function MemberHealthHourChart({
   data,
 }: MemberHealthHourChartProps) {
   const { t } = useTranslation("health")
+  const recharts = useRecharts()
 
   // Ensure all 24 hours are present
   const fullHourData = Array.from({ length: 24 }).map((_, hour) => {
@@ -49,31 +42,33 @@ export function MemberHealthHourChart({
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
             {t("memberStatistics.health.hourDistribution.empty")}
           </div>
+        ) : !recharts ? (
+          <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
+          <recharts.ResponsiveContainer width="100%" height="100%">
+            <recharts.BarChart
               data={fullHourData}
               margin={{ top: 10, right: 12, left: -20, bottom: 0 }}
             >
-              <CartesianGrid
+              <recharts.CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
                 stroke="#f1f5f9"
               />
-              <XAxis
+              <recharts.XAxis
                 dataKey="hourLabel"
                 tickLine={false}
                 axisLine={{ stroke: "#e2e8f0" }}
                 tick={{ fill: "#64748b", fontSize: 11 }}
                 interval={1}
               />
-              <YAxis
+              <recharts.YAxis
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: "#64748b", fontSize: 12 }}
               />
-              <Tooltip
+              <recharts.Tooltip
                 contentStyle={{
                   backgroundColor: "#ffffff",
                   borderRadius: "12px",
@@ -87,14 +82,14 @@ export function MemberHealthHourChart({
                 ]}
                 labelFormatter={(label) => `${label} - ${Number(String(label).replace("h", "")) + 1}h`}
               />
-              <Bar
+              <recharts.Bar
                 dataKey="count"
                 fill="#3b82f6"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={28}
               />
-            </BarChart>
-          </ResponsiveContainer>
+            </recharts.BarChart>
+          </recharts.ResponsiveContainer>
         )}
       </div>
     </div>

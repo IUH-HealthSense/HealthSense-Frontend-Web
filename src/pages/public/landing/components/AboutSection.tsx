@@ -49,7 +49,7 @@ export function AboutSection() {
           {steps.map(({ key, icon: Icon, tone, badge }) => (
             <li
               key={key}
-              className="relative flex flex-col rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg"
+              className="relative flex flex-col rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg"
             >
               <div className="flex items-center justify-between">
                 <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${tone}`}>

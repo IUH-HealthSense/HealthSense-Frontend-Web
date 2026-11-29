@@ -207,7 +207,23 @@ export function DoctorDietPrescriptionTab({ sessionId, readOnly }: DoctorDietPre
   }
 
   useEffect(() => {
-    void load()
+    let cancelled = false
+    setLoading(true)
+    setErrorMsg(null)
+    nutritionApi
+      .getSessionDietPrescription(sessionId)
+      .then((res) => {
+        if (!cancelled) apply(res.data)
+      })
+      .catch((err) => {
+        if (!cancelled) setErrorMsg(readError(err, t("dietPrescriptionTab.errors.loadFailed")))
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId])
 

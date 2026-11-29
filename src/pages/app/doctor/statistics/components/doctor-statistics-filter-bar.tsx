@@ -18,6 +18,72 @@ interface DoctorStatisticsFilterBarProps {
   onRefresh: () => void
 }
 
+const PRESET_OPTIONS: { id: StatisticsPreset; labelKey: string }[] = [
+  { id: "7d", labelKey: "doctorStatistics.filter.presets.7d" },
+  { id: "30d", labelKey: "doctorStatistics.filter.presets.30d" },
+  { id: "90d", labelKey: "doctorStatistics.filter.presets.90d" },
+  { id: "custom", labelKey: "doctorStatistics.filter.presets.custom" },
+]
+
+function validateDateRange(newStart: string, newEnd: string): string | null {
+  if (!newStart || !newEnd) return null
+  if (newStart > newEnd) return "doctorStatistics.filter.rangeInvalid"
+  if (getDaysDifference(newStart, newEnd) > 366) return "doctorStatistics.filter.rangeExceeded"
+  return null
+}
+
+function PresetButtonGroup({
+  activePreset,
+  onSelect,
+}: {
+  activePreset: StatisticsPreset
+  onSelect: (preset: StatisticsPreset) => void
+}) {
+  const { t } = useTranslation("health")
+  return (
+    <div className="flex items-center rounded-xl bg-slate-100 p-1">
+      {PRESET_OPTIONS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => onSelect(item.id)}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            activePreset === item.id
+              ? "bg-white text-slate-900 shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          }`}
+        >
+          {t(item.labelKey)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function CustomDateInput({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
+      <Calendar className="w-3.5 h-3.5 text-slate-400" />
+      <span className="text-slate-400 text-[11px]">{label}:</span>
+      <input
+        type="date"
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="bg-transparent text-xs font-medium text-slate-800 outline-none"
+      />
+    </div>
+  )
+}
+
 export function DoctorStatisticsFilterBar({
   preset,
   startDateStr,
@@ -46,14 +112,9 @@ export function DoctorStatisticsFilterBar({
   const handleApplyCustomDates = (newStart: string, newEnd: string) => {
     if (!newStart || !newEnd) return
 
-    if (newStart > newEnd) {
-      setValidationError(t("doctorStatistics.filter.rangeInvalid"))
-      return
-    }
-
-    const diff = getDaysDifference(newStart, newEnd)
-    if (diff > 366) {
-      setValidationError(t("doctorStatistics.filter.rangeExceeded"))
+    const errorKey = validateDateRange(newStart, newEnd)
+    if (errorKey) {
+      setValidationError(t(errorKey))
       return
     }
 
@@ -61,74 +122,32 @@ export function DoctorStatisticsFilterBar({
     onCustomRangeChange(newStart, newEnd)
   }
 
-  const presets: { id: StatisticsPreset; label: string }[] = [
-    { id: "7d", label: t("doctorStatistics.filter.presets.7d") },
-    { id: "30d", label: t("doctorStatistics.filter.presets.30d") },
-    { id: "90d", label: t("doctorStatistics.filter.presets.90d") },
-    { id: "custom", label: t("doctorStatistics.filter.presets.custom") },
-  ]
-
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
         {/* Left: Presets & Custom Date Pickers */}
         <div className="flex flex-wrap items-center gap-3">
-          {/* Preset Buttons */}
-          <div className="flex items-center rounded-xl bg-slate-100 p-1">
-            {presets.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectPreset(item.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  preset === item.id
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <PresetButtonGroup activePreset={preset} onSelect={handleSelectPreset} />
 
-          {/* Custom Date Range Pickers */}
           {preset === "custom" && (
             <div className="flex items-center gap-2 text-xs">
-              <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-slate-400 text-[11px]">
-                  {t("doctorStatistics.filter.from")}:
-                </span>
-                <input
-                  type="date"
-                  aria-label={t("doctorStatistics.filter.from")}
-                  value={tempStart}
-                  onChange={(e) => {
-                    setTempStart(e.target.value)
-                    handleApplyCustomDates(e.target.value, tempEnd)
-                  }}
-                  className="bg-transparent text-xs font-medium text-slate-800 outline-none"
-                />
-              </div>
-
+              <CustomDateInput
+                label={t("doctorStatistics.filter.from")}
+                value={tempStart}
+                onChange={(val) => {
+                  setTempStart(val)
+                  handleApplyCustomDates(val, tempEnd)
+                }}
+              />
               <span className="text-slate-300">-</span>
-
-              <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                <span className="text-slate-400 text-[11px]">
-                  {t("doctorStatistics.filter.to")}:
-                </span>
-                <input
-                  type="date"
-                  aria-label={t("doctorStatistics.filter.to")}
-                  value={tempEnd}
-                  onChange={(e) => {
-                    setTempEnd(e.target.value)
-                    handleApplyCustomDates(tempStart, e.target.value)
-                  }}
-                  className="bg-transparent text-xs font-medium text-slate-800 outline-none"
-                />
-              </div>
+              <CustomDateInput
+                label={t("doctorStatistics.filter.to")}
+                value={tempEnd}
+                onChange={(val) => {
+                  setTempEnd(val)
+                  handleApplyCustomDates(tempStart, val)
+                }}
+              />
             </div>
           )}
         </div>

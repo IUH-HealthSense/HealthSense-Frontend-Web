@@ -1,26 +1,7 @@
 import { useTranslation } from "react-i18next"
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts"
+import { useRecharts } from "@/hooks/use-recharts"
 import type { StatisticsCountBucket, StatisticsGroupBy } from "@/types/statistics"
-import { Info } from "lucide-react"
-import {
-  Tooltip as UiTooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-
-interface PaymentTransactionTrendChartProps {
-  data: StatisticsCountBucket[]
-  groupBy: StatisticsGroupBy
-}
+import { PaymentTrendCardHeader } from "./payment-revenue-trend-chart"
 
 function formatBucketLabel(
   bucketStart: string,
@@ -44,11 +25,17 @@ function formatBucketLabel(
   return `${day}/${month}`
 }
 
+interface PaymentTransactionTrendChartProps {
+  data: StatisticsCountBucket[]
+  groupBy: StatisticsGroupBy
+}
+
 export function PaymentTransactionTrendChart({
   data,
   groupBy,
 }: PaymentTransactionTrendChartProps) {
   const { t } = useTranslation("management")
+  const recharts = useRecharts()
 
   const totalInPeriod = data.reduce((sum, item) => sum + item.count, 0)
   const chartData = data.map((item) => ({
@@ -61,55 +48,26 @@ export function PaymentTransactionTrendChart({
   }))
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs flex flex-col justify-between">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-base font-bold text-slate-900">
-              {t("statistics.payments.transactionTrend.title")}
-            </h3>
-            <TooltipProvider delayDuration={200}>
-              <UiTooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={t("statistics.payments.transactionTrend.tooltip")}
-                    className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                  >
-                    <Info className="w-3.5 h-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs text-xs">
-                  {t("statistics.payments.transactionTrend.tooltip")}
-                </TooltipContent>
-              </UiTooltip>
-            </TooltipProvider>
-          </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {t("statistics.payments.transactionTrend.description")}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="text-right">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              {t("statistics.payments.transactionTrend.countLabel")}
-            </span>
-            <div className="text-lg font-bold text-cyan-600">
-              {totalInPeriod.toLocaleString("vi-VN")}
-            </div>
-          </div>
-        </div>
-      </div>
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs flex flex-col justify-between">
+      <PaymentTrendCardHeader
+        title={t("statistics.payments.transactionTrend.title")}
+        description={t("statistics.payments.transactionTrend.description")}
+        tooltipText={t("statistics.payments.transactionTrend.tooltip")}
+        summaryLabel={t("statistics.payments.transactionTrend.countLabel")}
+        summaryValue={totalInPeriod.toLocaleString("vi-VN")}
+        summaryValueClassName="text-cyan-600"
+      />
 
       <div className="h-72 w-full mt-6">
         {data.length === 0 ? (
           <div className="flex h-full items-center justify-center text-xs text-slate-400">
             {t("statistics.payments.transactionTrend.empty")}
           </div>
+        ) : !recharts ? (
+          <div className="h-full w-full rounded-xl bg-slate-100/70 animate-pulse" />
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
+          <recharts.ResponsiveContainer width="100%" height="100%">
+            <recharts.AreaChart
               data={chartData}
               margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
             >
@@ -119,25 +77,25 @@ export function PaymentTransactionTrendChart({
                   <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid
+              <recharts.CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
                 stroke="#f1f5f9"
               />
-              <XAxis
+              <recharts.XAxis
                 dataKey="formattedLabel"
                 tickLine={false}
                 axisLine={{ stroke: "#e2e8f0" }}
                 tick={{ fill: "#64748b", fontSize: 11 }}
                 dy={8}
               />
-              <YAxis
+              <recharts.YAxis
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: "#64748b", fontSize: 11 }}
               />
-              <Tooltip
+              <recharts.Tooltip
                 content={({ active, payload }) => {
                   if (!active || !payload || payload.length === 0) return null
                   const item = payload[0].payload as StatisticsCountBucket & {
@@ -159,7 +117,7 @@ export function PaymentTransactionTrendChart({
                   )
                 }}
               />
-              <Area
+              <recharts.Area
                 type="monotone"
                 dataKey="count"
                 stroke="#0284c7"
@@ -167,10 +125,10 @@ export function PaymentTransactionTrendChart({
                 fillOpacity={1}
                 fill="url(#txGradient)"
               />
-            </AreaChart>
-          </ResponsiveContainer>
+            </recharts.AreaChart>
+          </recharts.ResponsiveContainer>
         )}
       </div>
-    </div>
+    </section>
   )
 }

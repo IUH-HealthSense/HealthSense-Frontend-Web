@@ -1,3 +1,4 @@
+import type { ComponentType } from "react"
 import { useTranslation } from "react-i18next"
 import {
   MessagesSquare,
@@ -20,6 +21,70 @@ interface MemberConsultationSummaryCardsProps {
   endDateStr: string
 }
 
+interface ConsultationSummaryCardData {
+  id: string
+  title: string
+  value: string
+  description: string
+  icon: ComponentType<{ className?: string }>
+  iconColor: string
+  accentBorder: string
+  tooltip: string | null
+}
+
+function SummaryHelpTooltip({ label, content }: { label: string; content: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className="text-slate-400 hover:text-slate-600 shrink-0"
+          aria-label={label}
+        >
+          <HelpCircle className="w-3.5 h-3.5" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="top" className="max-w-xs text-xs font-normal">
+        {content}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+function ConsultationSummaryCard({ card }: { card: ConsultationSummaryCardData }) {
+  const Icon = card.icon
+  return (
+    <article
+      className={`rounded-2xl border ${card.accentBorder} bg-white p-5 shadow-xs flex flex-col justify-between transition hover:shadow-sm`}
+    >
+      <header className="flex items-center justify-between gap-1">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">
+            {card.title}
+          </span>
+          {card.tooltip && (
+            <SummaryHelpTooltip label={card.title} content={card.tooltip} />
+          )}
+        </div>
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${card.iconColor}`}
+        >
+          <Icon className="w-4 h-4" />
+        </span>
+      </header>
+
+      <div className="mt-4">
+        <p className="text-2xl font-bold tracking-tight text-slate-900">
+          {card.value}
+        </p>
+        <p className="text-xs text-slate-500 mt-1 line-clamp-1">
+          {card.description}
+        </p>
+      </div>
+    </article>
+  )
+}
+
 export function MemberConsultationSummaryCards({
   summary,
   startDateStr,
@@ -27,7 +92,7 @@ export function MemberConsultationSummaryCards({
 }: MemberConsultationSummaryCardsProps) {
   const { t } = useTranslation("health")
 
-  const cards = [
+  const cards: ConsultationSummaryCardData[] = [
     {
       id: "totalConsultations",
       title: t("memberStatistics.consultations.summary.totalConsultations"),
@@ -78,58 +143,11 @@ export function MemberConsultationSummaryCards({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {cards.map((card) => {
-          const Icon = card.icon
-          return (
-            <div
-              key={card.id}
-              className={`rounded-2xl border ${card.accentBorder} bg-white p-5 shadow-xs flex flex-col justify-between transition hover:shadow-sm`}
-            >
-              <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">
-                    {card.title}
-                  </span>
-                  {card.tooltip && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          className="text-slate-400 hover:text-slate-600 shrink-0"
-                          aria-label={card.title}
-                        >
-                          <HelpCircle className="w-3.5 h-3.5" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent
-                        side="top"
-                        className="max-w-xs text-xs font-normal"
-                      >
-                        {card.tooltip}
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
-                </div>
-                <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${card.iconColor}`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <div className="text-2xl font-bold tracking-tight text-slate-900">
-                  {card.value}
-                </div>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-1">
-                  {card.description}
-                </p>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {cards.map((card) => (
+          <ConsultationSummaryCard key={card.id} card={card} />
+        ))}
+      </section>
     </TooltipProvider>
   )
 }

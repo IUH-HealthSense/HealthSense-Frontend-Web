@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { ArrowUpRight } from "lucide-react"
 
 import { EcgLine } from "@/components/illustrations"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 
 /** Lời mời cuối trang: nền pastel sáng hài hòa tranh minh họa, hai khung ảnh gia đình hai bên, một nút rõ ràng. */
 export function CtaSection({ signedIn, dashboardTo }: { signedIn: boolean; dashboardTo: string }) {
@@ -30,7 +30,7 @@ export function CtaSection({ signedIn, dashboardTo }: { signedIn: boolean; dashb
             <p className="mt-3 text-base leading-relaxed text-slate-600">{t("cta.subtitle")}</p>
             <Link
               to={signedIn ? dashboardTo : "/register"}
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-brand px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-success-600/25 transition-all hover:opacity-95 hover:-translate-y-0.5"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-brand px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-success-600/25 transition-[transform,opacity] hover:opacity-95 hover:-translate-y-0.5"
             >
               {signedIn ? t("cta.buttonSignedIn") : t("cta.button")}
               <ArrowUpRight className="h-4 w-4" />

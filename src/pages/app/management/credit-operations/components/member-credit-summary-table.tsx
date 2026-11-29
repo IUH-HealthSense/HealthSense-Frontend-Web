@@ -26,10 +26,296 @@ import type { AdminMemberCreditSummary, MemberAccountStatus } from "@/types/cred
 import { MemberTransactionsDialog } from "./member-transactions-dialog"
 import { Trans, useTranslation } from "react-i18next"
 import i18n, { currentIntlLocale } from "@/lib/i18n"
+import { buildPaginationItems, getMemberAccountStatusMeta } from "./credit-admin-helpers"
 
 interface MemberCreditSummaryTableProps {
   onSelectMemberForOrders?: (memberId: string) => void
   activeMemberId?: string
+}
+
+const SUMMARY_PAGE_SIZES = [5, 10, 20, 50] as const
+
+function AccountStatusBadge({ status }: { status: MemberAccountStatus }) {
+  const { t } = useTranslation("credits")
+  const meta = getMemberAccountStatusMeta(status)
+
+  return (
+    <Badge variant="outline" className={meta.className}>
+      {t(meta.labelKey)}
+    </Badge>
+  )
+}
+
+function MemberSummaryHeader({
+  totalElements,
+  keywordInput,
+  onKeywordChange,
+  statusFilter,
+  onStatusFilterChange,
+  loading,
+  onRefresh,
+}: {
+  totalElements: number
+  keywordInput: string
+  onKeywordChange: (val: string) => void
+  statusFilter: string
+  onStatusFilterChange: (val: string) => void
+  loading: boolean
+  onRefresh: () => void
+}) {
+  const { t } = useTranslation("credits")
+
+  return (
+    <CardHeader className="pb-4 border-b">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base font-bold flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-primary" />
+              {t("admin.memberSummary.title")}
+            </CardTitle>
+            <Badge variant="secondary" className="text-xs font-mono">
+              {t("admin.memberSummary.count", { count: totalElements })}
+            </Badge>
+          </div>
+          <CardDescription className="text-xs mt-0.5 flex items-center gap-1.5 text-muted-foreground">
+            <span>{t("admin.memberSummary.description")}</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-primary/90 bg-primary/10 px-1.5 py-0.5 rounded text-[10px]">
+              <Info className="w-3 h-3" />
+              {t("admin.memberSummary.lifetimeBadge")}
+            </span>
+          </CardDescription>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="relative w-full sm:w-60">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Input
+              placeholder={t("admin.memberSummary.searchPlaceholder")}
+              value={keywordInput}
+              onChange={(e) => onKeywordChange(e.target.value)}
+              className="pl-8 h-8 rounded-xl text-xs"
+            />
+          </div>
+
+          <div className="flex items-center gap-1">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <Select value={statusFilter} onValueChange={onStatusFilterChange}>
+              <SelectTrigger className="w-[140px] h-8 rounded-xl text-xs">
+                <SelectValue placeholder={t("admin.memberSummary.statusPlaceholder")} />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl text-xs">
+                <SelectItem value="ALL">{t("filters.allStatuses")}</SelectItem>
+                <SelectItem value="ACTIVE">{t("admin.accountStatus.active")}</SelectItem>
+                <SelectItem value="PENDING_VERIFY">{t("admin.accountStatus.pendingVerify")}</SelectItem>
+                <SelectItem value="INACTIVE">{t("admin.accountStatus.inactive")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onRefresh}
+            disabled={loading}
+            className="h-8 rounded-xl text-xs px-2.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          </Button>
+        </div>
+      </div>
+    </CardHeader>
+  )
+}
+
+function MemberSummaryRow({
+  member,
+  isActive,
+  onOpenTransactions,
+}: {
+  member: AdminMemberCreditSummary
+  isActive: boolean
+  onOpenTransactions: (member: AdminMemberCreditSummary) => void
+}) {
+  const { t } = useTranslation("credits")
+
+  return (
+    <TableRow
+      className={`hover:bg-muted/20 transition-colors ${
+        isActive ? "bg-primary/5 border-l-4 border-l-primary" : ""
+      }`}
+    >
+      <TableCell>
+        <div className="flex items-center gap-2.5">
+          <Avatar className="h-8 w-8 shrink-0">
+            {member.avatarUrl && (
+              <AvatarImage src={member.avatarUrl} alt={member.displayName} />
+            )}
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-[11px]">
+              {member.displayName?.slice(0, 2).toUpperCase() || "MB"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <div className="font-semibold text-xs text-foreground truncate max-w-[150px]">
+              {member.displayName}
+            </div>
+            <div className="font-mono text-[11px] text-muted-foreground">
+              #{member.memberId}
+            </div>
+          </div>
+        </div>
+      </TableCell>
+
+      <TableCell>
+        <div className="text-xs text-foreground truncate max-w-[170px]">{member.email}</div>
+        <div className="text-[11px] text-muted-foreground font-mono">{member.phone || "—"}</div>
+      </TableCell>
+
+      <TableCell className="text-center">
+        <AccountStatusBadge status={member.accountStatus} />
+      </TableCell>
+
+      <TableCell className="text-center font-mono font-bold text-xs">
+        <span className={member.available > 0 ? "text-success-600" : "text-muted-foreground"}>
+          {t("quantity.credits", { count: member.available, value: member.available })}
+        </span>
+      </TableCell>
+
+      <TableCell className="text-right font-mono font-bold text-xs whitespace-nowrap text-success-600">
+        {formatVnd(member.totalPaidVnd || 0)}
+      </TableCell>
+
+      <TableCell className="text-center font-mono font-bold text-xs whitespace-nowrap text-primary">
+        +{formatCreditQuantity(member.totalPurchasedCredits || 0)}
+      </TableCell>
+
+      <TableCell className="text-center font-mono font-semibold text-xs">
+        {(member.successfulOrderCount || 0).toLocaleString(currentIntlLocale())}
+      </TableCell>
+
+      <TableCell className="text-right">
+        <Button
+          variant={isActive ? "default" : "outline"}
+          size="sm"
+          onClick={() => onOpenTransactions(member)}
+          className="h-8 px-2.5 text-xs gap-1.5 rounded-lg shadow-3xs hover:bg-primary hover:text-primary-foreground transition-colors"
+          title={t("admin.memberSummary.viewTransactionsTitle")}
+        >
+          <CreditCard className="w-3.5 h-3.5" />
+          <span>{t("admin.memberSummary.viewTransactions")}</span>
+          <ArrowRight className="w-3 h-3 ml-0.5 opacity-70" />
+        </Button>
+      </TableCell>
+    </TableRow>
+  )
+}
+
+function MemberSummaryPagination({
+  page,
+  pageSize,
+  totalPages,
+  totalElements,
+  loading,
+  onPageChange,
+  onPageSizeChange,
+}: {
+  page: number
+  pageSize: number
+  totalPages: number
+  totalElements: number
+  loading: boolean
+  onPageChange: (newPage: number) => void
+  onPageSizeChange: (newSize: number) => void
+}) {
+  const { t } = useTranslation("credits")
+  const pageItems = buildPaginationItems(page, totalPages)
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs">{t("admin.pagination.show")}</span>
+        <Select
+          value={String(pageSize)}
+          onValueChange={(val) => onPageSizeChange(Number(val))}
+        >
+          <SelectTrigger className="w-[110px] h-8 rounded-xl text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="rounded-xl text-xs">
+            {SUMMARY_PAGE_SIZES.map((sizeOpt) => (
+              <SelectItem key={sizeOpt} value={String(sizeOpt)}>
+                {t("admin.pagination.perPage", { count: sizeOpt })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="text-xs text-muted-foreground">
+          {t("admin.memberSummary.range", {
+            from: (page - 1) * pageSize + 1,
+            to: Math.min(page * pageSize, totalElements),
+            total: totalElements,
+          })}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <span className="text-xs mr-1 hidden md:inline">
+          <Trans
+            t={t}
+            i18nKey="admin.pagination.pageOf"
+            values={{ page, totalPages: Math.max(1, totalPages) }}
+            components={{ strong: <strong className="text-foreground font-semibold" /> }}
+          />
+        </span>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onPageChange(page - 1)}
+          disabled={page <= 1 || loading}
+          className="h-8 px-2.5 rounded-xl text-xs gap-1"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+          <span>{t("shared.prev")}</span>
+        </Button>
+
+        <div className="flex items-center gap-1">
+          {pageItems.map((item) =>
+            item.value === "..." ? (
+              <span key={item.key} className="px-1.5 text-muted-foreground">
+                ...
+              </span>
+            ) : (
+              <Button
+                key={item.key}
+                variant={item.value === page ? "default" : "outline"}
+                size="sm"
+                onClick={() => onPageChange(item.value as number)}
+                disabled={loading}
+                className={`h-8 w-8 p-0 rounded-xl text-xs font-mono ${
+                  item.value === page ? "pointer-events-none" : ""
+                }`}
+              >
+                {item.value}
+              </Button>
+            )
+          )}
+        </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onPageChange(page + 1)}
+          disabled={page >= totalPages || loading}
+          className="h-8 px-2.5 rounded-xl text-xs gap-1"
+        >
+          <span>{t("shared.next")}</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </Button>
+      </div>
+    </div>
+  )
 }
 
 export function MemberCreditSummaryTable({
@@ -49,7 +335,6 @@ export function MemberCreditSummaryTable({
   const [totalPages, setTotalPages] = useState(1)
   const [totalElements, setTotalElements] = useState(0)
 
-  // Transactions Modal state
   const [selectedMemberForModal, setSelectedMemberForModal] = useState<AdminMemberCreditSummary | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
@@ -58,18 +343,21 @@ export function MemberCreditSummaryTable({
     setIsModalOpen(true)
   }
 
-  // Debounce search keyword
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedKeyword(keywordInput.trim())
+      const trimmed = keywordInput.trim()
+      setDebouncedKeyword(trimmed)
+      setPage(1)
     }, 400)
     return () => clearTimeout(timer)
   }, [keywordInput])
 
-  // Reset to page 1 on search or filter or pageSize change
-  useEffect(() => {
+  const [prevFilterKey, setPrevFilterKey] = useState(`${statusFilter}-${pageSize}`)
+  const currentFilterKey = `${statusFilter}-${pageSize}`
+  if (currentFilterKey !== prevFilterKey) {
+    setPrevFilterKey(currentFilterKey)
     setPage(1)
-  }, [debouncedKeyword, statusFilter, pageSize])
+  }
 
   const loadMembers = useCallback(
     async (targetPage: number, targetSize: number) => {
@@ -113,119 +401,17 @@ export function MemberCreditSummaryTable({
     setPage(1)
   }
 
-  const getPageNumbers = () => {
-    const pages: (number | "...")[] = []
-    const total = Math.max(1, totalPages)
-    if (total <= 5) {
-      for (let i = 1; i <= total; i++) pages.push(i)
-    } else {
-      pages.push(1)
-      if (page > 3) pages.push("...")
-      const start = Math.max(2, page - 1)
-      const end = Math.min(total - 1, page + 1)
-      for (let i = start; i <= end; i++) pages.push(i)
-      if (page < total - 2) pages.push("...")
-      pages.push(total)
-    }
-    return pages
-  }
-
-  const renderAccountStatusBadge = (status: MemberAccountStatus) => {
-    switch (status) {
-      case "ACTIVE":
-        return (
-          <Badge
-            variant="outline"
-            className="text-[11px] font-semibold bg-success-500/10 text-success-600 border-success-500/30"
-          >
-            {t("admin.accountStatus.active")}
-          </Badge>
-        )
-      case "PENDING_VERIFY":
-        return (
-          <Badge
-            variant="outline"
-            className="text-[11px] font-semibold bg-warning-500/10 text-warning-600 border-warning-500/30"
-          >
-            {t("admin.accountStatus.pendingVerify")}
-          </Badge>
-        )
-      case "INACTIVE":
-      default:
-        return (
-          <Badge
-            variant="outline"
-            className="text-[11px] font-semibold bg-muted text-muted-foreground border-border"
-          >
-            {t("admin.accountStatus.inactive")}
-          </Badge>
-        )
-    }
-  }
-
   return (
     <Card className="rounded-2xl border shadow-xs">
-      <CardHeader className="pb-4 border-b">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-bold flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-primary" />
-                {t("admin.memberSummary.title")}
-              </CardTitle>
-              <Badge variant="secondary" className="text-xs font-mono">
-                {t("admin.memberSummary.count", { count: totalElements })}
-              </Badge>
-            </div>
-            <CardDescription className="text-xs mt-0.5 flex items-center gap-1.5 text-muted-foreground">
-              <span>{t("admin.memberSummary.description")}</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-primary/90 bg-primary/10 px-1.5 py-0.5 rounded text-[10px]">
-                <Info className="w-3 h-3" />
-                {t("admin.memberSummary.lifetimeBadge")}
-              </span>
-            </CardDescription>
-          </div>
-
-          {/* Search & Filter */}
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <div className="relative w-full sm:w-60">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input
-                placeholder={t("admin.memberSummary.searchPlaceholder")}
-                value={keywordInput}
-                onChange={(e) => setKeywordInput(e.target.value)}
-                className="pl-8 h-8 rounded-xl text-xs"
-              />
-            </div>
-
-            <div className="flex items-center gap-1">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[140px] h-8 rounded-xl text-xs">
-                  <SelectValue placeholder={t("admin.memberSummary.statusPlaceholder")} />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl text-xs">
-                  <SelectItem value="ALL">{t("filters.allStatuses")}</SelectItem>
-                  <SelectItem value="ACTIVE">{t("admin.accountStatus.active")}</SelectItem>
-                  <SelectItem value="PENDING_VERIFY">{t("admin.accountStatus.pendingVerify")}</SelectItem>
-                  <SelectItem value="INACTIVE">{t("admin.accountStatus.inactive")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void loadMembers(page, pageSize)}
-              disabled={loading}
-              className="h-8 rounded-xl text-xs px-2.5"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
+      <MemberSummaryHeader
+        totalElements={totalElements}
+        keywordInput={keywordInput}
+        onKeywordChange={setKeywordInput}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        loading={loading}
+        onRefresh={() => void loadMembers(page, pageSize)}
+      />
 
       <CardContent className="p-0">
         <div className="overflow-x-auto">
@@ -266,187 +452,32 @@ export function MemberCreditSummaryTable({
                   </TableCell>
                 </TableRow>
               ) : (
-                members.map((member) => {
-                  const isActive = activeMemberId === member.memberId
-
-                  return (
-                    <TableRow
-                      key={member.memberId}
-                      className={`hover:bg-muted/20 transition-colors ${
-                        isActive ? "bg-primary/5 border-l-4 border-l-primary" : ""
-                      }`}
-                    >
-                      {/* Member Info */}
-                      <TableCell>
-                        <div className="flex items-center gap-2.5">
-                          <Avatar className="h-8 w-8 shrink-0">
-                            {member.avatarUrl && (
-                              <AvatarImage src={member.avatarUrl} alt={member.displayName} />
-                            )}
-                            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-[11px]">
-                              {member.displayName?.slice(0, 2).toUpperCase() || "MB"}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="min-w-0">
-                            <div className="font-semibold text-xs text-foreground truncate max-w-[150px]">
-                              {member.displayName}
-                            </div>
-                            <div className="font-mono text-[11px] text-muted-foreground">
-                              #{member.memberId}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Contact */}
-                      <TableCell>
-                        <div className="text-xs text-foreground truncate max-w-[170px]">
-                          {member.email}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground font-mono">
-                          {member.phone || "—"}
-                        </div>
-                      </TableCell>
-
-                      {/* Account Status */}
-                      <TableCell className="text-center">
-                        {renderAccountStatusBadge(member.accountStatus)}
-                      </TableCell>
-
-                      {/* Available Token */}
-                      <TableCell className="text-center font-mono font-bold text-xs">
-                        <span
-                          className={
-                            member.available > 0
-                              ? "text-success-600"
-                              : "text-muted-foreground"
-                          }
-                        >
-                          {t("quantity.credits", { count: member.available, value: member.available })}
-                        </span>
-                      </TableCell>
-
-                      {/* Lifetime Total Paid VND */}
-                      <TableCell className="text-right font-mono font-bold text-xs whitespace-nowrap text-success-600">
-                        {formatVnd(member.totalPaidVnd || 0)}
-                      </TableCell>
-
-                      {/* Lifetime Total Purchased Credits */}
-                      <TableCell className="text-center font-mono font-bold text-xs whitespace-nowrap text-primary">
-                        +{formatCreditQuantity(member.totalPurchasedCredits || 0)}
-                      </TableCell>
-
-                      {/* Lifetime Successful Order Count */}
-                      <TableCell className="text-center font-mono font-semibold text-xs">
-                        {(member.successfulOrderCount || 0).toLocaleString(currentIntlLocale())}
-                      </TableCell>
-
-                      {/* Action */}
-                      <TableCell className="text-right">
-                        <Button
-                          variant={isActive ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => handleOpenTransactionsModal(member)}
-                          className="h-8 px-2.5 text-xs gap-1.5 rounded-lg shadow-3xs hover:bg-primary hover:text-primary-foreground transition-colors"
-                          title={t("admin.memberSummary.viewTransactionsTitle")}
-                        >
-                          <CreditCard className="w-3.5 h-3.5" />
-                          <span>{t("admin.memberSummary.viewTransactions")}</span>
-                          <ArrowRight className="w-3 h-3 ml-0.5 opacity-70" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })
+                members.map((member) => (
+                  <MemberSummaryRow
+                    key={member.memberId}
+                    member={member}
+                    isActive={activeMemberId === member.memberId}
+                    onOpenTransactions={handleOpenTransactionsModal}
+                  />
+                ))
               )}
             </TableBody>
           </Table>
         </div>
 
-        {/* Pagination Footer */}
         {totalElements > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t text-xs text-muted-foreground">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs">{t("admin.pagination.show")}</span>
-              <Select
-                value={String(pageSize)}
-                onValueChange={(val) => handlePageSizeChange(Number(val))}
-              >
-                <SelectTrigger className="w-[110px] h-8 rounded-xl text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl text-xs">
-                  <SelectItem value="5">{t("admin.pagination.perPage", { count: 5 })}</SelectItem>
-                  <SelectItem value="10">{t("admin.pagination.perPage", { count: 10 })}</SelectItem>
-                  <SelectItem value="20">{t("admin.pagination.perPage", { count: 20 })}</SelectItem>
-                  <SelectItem value="50">{t("admin.pagination.perPage", { count: 50 })}</SelectItem>
-                </SelectContent>
-              </Select>
-              <span className="text-xs text-muted-foreground">
-                {t("admin.memberSummary.range", { from: ((page - 1) * pageSize) + 1, to: Math.min(page * pageSize, totalElements), total: totalElements })}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs mr-1 hidden md:inline">
-                <Trans
-                  t={t}
-                  i18nKey="admin.pagination.pageOf"
-                  values={{ page, totalPages: Math.max(1, totalPages) }}
-                  components={{ strong: <strong className="text-foreground font-semibold" /> }}
-                />
-              </span>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page <= 1 || loading}
-                className="h-8 px-2.5 rounded-xl text-xs gap-1"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>{t("shared.prev")}</span>
-              </Button>
-
-              <div className="flex items-center gap-1">
-                {getPageNumbers().map((p, idx) =>
-                  p === "..." ? (
-                    <span key={`dots-${idx}`} className="px-1.5 text-muted-foreground">
-                      ...
-                    </span>
-                  ) : (
-                    <Button
-                      key={p}
-                      variant={p === page ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handlePageChange(p)}
-                      disabled={loading}
-                      className={`h-8 w-8 p-0 rounded-xl text-xs font-mono ${
-                        p === page ? "pointer-events-none" : ""
-                      }`}
-                    >
-                      {p}
-                    </Button>
-                  )
-                )}
-              </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= totalPages || loading}
-                className="h-8 px-2.5 rounded-xl text-xs gap-1"
-              >
-                <span>{t("shared.next")}</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Button>
-            </div>
-          </div>
+          <MemberSummaryPagination
+            page={page}
+            pageSize={pageSize}
+            totalPages={totalPages}
+            totalElements={totalElements}
+            loading={loading}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+          />
         )}
       </CardContent>
 
-      {/* Modal Lịch sử giao dịch của hội viên */}
       <MemberTransactionsDialog
         open={isModalOpen}
         onOpenChange={setIsModalOpen}

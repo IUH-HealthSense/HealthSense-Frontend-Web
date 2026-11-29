@@ -6,7 +6,7 @@ import { RequestOtpForm } from "@/pages/public/forgot-password/components/reques
 import { VerifyOtpForm } from "@/pages/public/forgot-password/components/verify-otp-form"
 import { ResetPasswordForm } from "@/pages/public/forgot-password/components/reset-password-form"
 import { BrandSlogan } from "@/components/custom/BrandSlogan"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 
 type Step = "request" | "verify" | "reset" | "success"
 
@@ -79,9 +79,10 @@ export default function ForgotPasswordPage() {
       {/* Header Navigation — đồng bộ giao diện sáng cùng trang Đăng nhập */}
       <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 pb-4 z-50 relative">
         <nav className="relative w-full px-5 py-3 flex items-center justify-between max-w-7xl mx-auto bg-white/90 rounded-full shadow-xs border border-border/90 backdrop-blur-md">
-          <div
+          <button
+            type="button"
             onClick={() => navigate("/", { replace: false })}
-            className="flex items-center gap-2.5 cursor-pointer group transition-opacity hover:opacity-90"
+            className="flex items-center gap-2.5 cursor-pointer group transition-opacity hover:opacity-90 text-left"
           >
             <img
               src="/logo.png"
@@ -92,7 +93,7 @@ export default function ForgotPasswordPage() {
               <span className="text-xl font-black font-heading text-slate-900 tracking-tight">HealthSense</span>
               <BrandSlogan className="text-[11px] text-slate-500 font-medium hidden sm:block -mt-0.5" />
             </div>
-          </div>
+          </button>
 
           <div className="flex items-center gap-4 text-sm font-semibold">
             <button

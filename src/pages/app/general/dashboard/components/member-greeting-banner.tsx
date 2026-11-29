@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { CaraMascot } from "@/components/assistant/cara-mascot"
 import { HsConsultationChatIcon, HsHeartPulseIcon } from "@/components/icons/health-icons"
 import { EcgLine } from "@/components/illustrations"
-import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle"
+import { LIFESTYLE_ART } from "@/components/illustrations/lifestyle-art"
 import { useAuthStore } from "@/stores/auth-store"
 
 /** Băng-rôn chào theo giờ trong ngày: nền pastel sáng hài hòa tranh minh họa gia đình, điện tim nhẹ và Cara. */
@@ -68,14 +68,14 @@ export function MemberGreetingBanner() {
           <div className="flex flex-wrap gap-2.5 pt-1">
             <Link
               to="/app/general/afib-history"
-              className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold shadow-sm transition-all hover:-translate-y-0.5 ${greeting.theme.primaryBtn}`}
+              className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold shadow-sm transition-[transform,opacity] hover:-translate-y-0.5 ${greeting.theme.primaryBtn}`}
             >
               <HsHeartPulseIcon className="h-4 w-4 text-white" />
               {t("greeting.cta.history")}
             </Link>
             <Link
               to="/app/general/consultations"
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-2xs transition-all hover:border-primary-200 hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-2xs transition-colors hover:border-primary-200 hover:bg-slate-50"
             >
               <HsConsultationChatIcon className="h-4 w-4 text-primary-600" />
               {t("greeting.cta.consult")}

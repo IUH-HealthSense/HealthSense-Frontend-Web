@@ -48,6 +48,188 @@ interface OrderDetailDialogProps {
   onWalletUpdated?: (wallet: CreditOrderDetail["wallet"]) => void
 }
 
+function getResumeEligibility(detail: CreditOrderDetail | null, loadedAt: number) {
+  const isExpired = detail?.payment?.expiresAt
+    ? new Date(detail.payment.expiresAt).getTime() <= loadedAt
+    : false
+  const hasHttpsCheckout = Boolean(
+    detail?.payment?.checkoutUrl && detail.payment.checkoutUrl.startsWith("https://")
+  )
+  const canResumePayment =
+    detail?.order?.status === "PENDING_PAYMENT" &&
+    detail?.payment?.provider === "PAYOS" &&
+    detail?.payment?.status === "PENDING" &&
+    hasHttpsCheckout &&
+    !isExpired
+  return { isExpired, canResumePayment }
+}
+
+function persistPendingPayment(userId: string, detail: CreditOrderDetail): void {
+  if (!userId) return
+  saveStoredPendingPayment({
+    userId,
+    orderId: String(detail.order.id),
+    attemptId: String(detail.payment.attemptId),
+    packageId: String(detail.order.packageId),
+    orderCode: detail.payment.orderCode,
+    checkoutUrl: detail.payment.checkoutUrl,
+    expiresAt: detail.payment.expiresAt,
+    createdAt: detail.order.createdAt,
+  })
+}
+
+function DetailRow({
+  label,
+  value,
+  valueClassName = "text-foreground",
+}: {
+  label: string
+  value: string
+  valueClassName?: string
+}) {
+  return (
+    <div className="flex items-center justify-between text-xs">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={valueClassName}>{value}</span>
+    </div>
+  )
+}
+
+function OrderSnapshotSection({ detail }: { detail: CreditOrderDetail }) {
+  const { t } = useTranslation("credits")
+  const orderStatusCfg = detail.order.status
+    ? getCreditOrderStatusConfig(detail.order.status)
+    : null
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
+      <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
+        <span className="font-semibold text-foreground flex items-center gap-1.5">
+          <CreditCard className="h-4 w-4 text-primary" /> {t("orderDetail.orderInfo")}
+        </span>
+        <Badge className={`text-[11px] font-semibold ${orderStatusCfg?.className}`}>
+          {orderStatusCfg?.label}
+        </Badge>
+      </div>
+      <DetailRow
+        label={t("orderDetail.packageName")}
+        value={detail.order.packageName}
+        valueClassName="font-semibold text-foreground"
+      />
+      {detail.order.packageCode && (
+        <DetailRow
+          label={t("orderDetail.packageCode")}
+          value={detail.order.packageCode}
+          valueClassName="font-mono text-muted-foreground"
+        />
+      )}
+      <DetailRow
+        label={t("orderDetail.creditsGranted")}
+        value={`+${formatCreditQuantity(detail.order.creditQuantity)}`}
+        valueClassName="font-bold text-success-600"
+      />
+      <DetailRow
+        label={t("orderDetail.totalAmount")}
+        value={formatVnd(detail.order.amountVnd)}
+        valueClassName="font-extrabold text-foreground"
+      />
+      <DetailRow
+        label={t("orderDetail.createdAt")}
+        value={formatRecordDate(detail.order.createdAt)}
+      />
+      {detail.order.paidAt && (
+        <DetailRow
+          label={t("orderDetail.paidAt")}
+          value={formatRecordDate(detail.order.paidAt)}
+        />
+      )}
+    </div>
+  )
+}
+
+function PaymentSummarySection({
+  detail,
+  isExpired,
+}: {
+  detail: CreditOrderDetail
+  isExpired: boolean
+}) {
+  const { t } = useTranslation("credits")
+  const paymentStatusCfg = detail.payment?.status
+    ? getCreditPaymentStatusConfig(detail.payment.status)
+    : null
+  const providerCfg = detail.payment?.provider
+    ? getCreditPaymentProviderConfig(detail.payment.provider)
+    : null
+
+  return (
+    <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2.5">
+      <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
+        <span className="font-semibold text-foreground flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-primary-600" /> {t("orderDetail.payment")}
+        </span>
+        <Badge variant="outline" className={`text-[11px] font-medium ${paymentStatusCfg?.className}`}>
+          {paymentStatusCfg?.label}
+        </Badge>
+      </div>
+      <DetailRow
+        label={t("orderDetail.gateway")}
+        value={providerCfg?.label || detail.payment.provider}
+        valueClassName="font-medium text-foreground"
+      />
+      {detail.payment.orderCode && (
+        <DetailRow
+          label={t("orderDetail.payosOrderCode")}
+          value={`#${detail.payment.orderCode}`}
+          valueClassName="font-mono text-foreground font-semibold"
+        />
+      )}
+      {detail.payment.expiresAt && (
+        <DetailRow
+          label={t("orderDetail.expiresAt")}
+          value={formatRecordDate(detail.payment.expiresAt)}
+        />
+      )}
+      <DetailRow
+        label={t("orderDetail.attemptId")}
+        value={`#${detail.payment.attemptId}`}
+        valueClassName="font-mono text-muted-foreground text-[11px]"
+      />
+      {detail.order.status === "PENDING_PAYMENT" && isExpired && (
+        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-warning-500/10 text-warning-800 text-xs border border-warning-500/20 mt-2">
+          <Clock className="h-4 w-4 shrink-0 text-warning-600" />
+          <span>{t("orderDetail.linkExpired")}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function WalletSnapshotSection({ wallet }: { wallet: NonNullable<CreditOrderDetail["wallet"]> }) {
+  const { t } = useTranslation("credits")
+  return (
+    <div className="rounded-xl border border-success-200 bg-success-50/40 p-3.5 flex items-center justify-between">
+      <div className="flex items-center gap-2.5">
+        <Coins className="h-5 w-5 text-success-600" />
+        <div>
+          <div className="text-xs font-semibold text-success-950">
+            {t("orderDetail.currentBalance")}
+          </div>
+          <div className="text-[11px] text-success-700/80">
+            {t("orderDetail.walletBreakdown", { balance: wallet.balance, reserved: wallet.reserved })}
+          </div>
+        </div>
+      </div>
+      <div className="text-base font-extrabold text-success-700">
+        {t("quantity.credits", {
+          count: wallet.available,
+          value: wallet.available.toLocaleString(currentIntlLocale()),
+        })}
+      </div>
+    </div>
+  )
+}
+
 export function OrderDetailDialog({
   orderId,
   open,
@@ -65,9 +247,57 @@ export function OrderDetailDialog({
   const [error, setError] = useState<string | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
   const onWalletUpdatedRef = useRef(onWalletUpdated)
+
   useEffect(() => {
     onWalletUpdatedRef.current = onWalletUpdated
   }, [onWalletUpdated])
+
+  useEffect(() => {
+    if (!open || !orderId) {
+      setDetail(null)
+      setError(null)
+      return
+    }
+    let isMounted = true
+    const fetchDetail = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        const res = await creditsApi.getOrderById(orderId)
+        if (!isMounted) return
+        setDetail(res.data)
+        setLoadedAt(Date.now())
+        if (res.data?.wallet && onWalletUpdatedRef.current) {
+          onWalletUpdatedRef.current(res.data.wallet)
+        }
+      } catch (err) {
+        if (!isMounted) return
+        const parsed = parseApiError(err)
+        setError(
+          parsed.statusCode === 404
+            ? i18n.t("credits:purchase.errors.orderNotFound")
+            : parsed.userMessage || i18n.t("credits:orderDetail.loadError")
+        )
+      } finally {
+        if (isMounted) setLoading(false)
+      }
+    }
+    void fetchDetail()
+    return () => {
+      isMounted = false
+    }
+  }, [open, orderId])
+
+  const handleRetry = () => {
+    if (!orderId) return
+    setLoading(true)
+    setError(null)
+    creditsApi
+      .getOrderById(orderId)
+      .then((res) => setDetail(res.data))
+      .catch((err) => setError(parseApiError(err).userMessage))
+      .finally(() => setLoading(false))
+  }
 
   const handleCancel = async () => {
     if (!orderId || isCancelling) return
@@ -76,17 +306,15 @@ export function OrderDetailDialog({
       const res = await creditsApi.cancelOrder(orderId)
       const updated = res.data
       setDetail(updated)
-      if (updated.order.status === "PAID") {
+      const status = updated.order.status
+      if (status === "PAID" || status === "CANCELLED") {
         toast({
-          title: t("orderDetail.toast.paidTitle"),
-          description: t("ordersTable.toast.alreadyPaidDescription"),
-        })
-        if (userId) clearStoredPendingPayment(userId)
-        window.dispatchEvent(new CustomEvent("credits:refresh"))
-      } else if (updated.order.status === "CANCELLED") {
-        toast({
-          title: t("orderDetail.toast.cancelledTitle"),
-          description: t("orderDetail.toast.cancelledDescription"),
+          title: t(status === "PAID" ? "orderDetail.toast.paidTitle" : "orderDetail.toast.cancelledTitle"),
+          description: t(
+            status === "PAID"
+              ? "ordersTable.toast.alreadyPaidDescription"
+              : "orderDetail.toast.cancelledDescription"
+          ),
         })
         if (userId) clearStoredPendingPayment(userId)
         window.dispatchEvent(new CustomEvent("credits:refresh"))
@@ -112,87 +340,11 @@ export function OrderDetailDialog({
       })
       return
     }
-
-    if (userId) {
-      saveStoredPendingPayment({
-        userId,
-        orderId: String(detail.order.id),
-        attemptId: String(detail.payment.attemptId),
-        packageId: String(detail.order.packageId),
-        orderCode: detail.payment.orderCode,
-        checkoutUrl: detail.payment.checkoutUrl,
-        expiresAt: detail.payment.expiresAt,
-        createdAt: detail.order.createdAt,
-      })
-    }
-
+    persistPendingPayment(userId, detail)
     window.open(detail.payment.checkoutUrl, "_blank", "noopener,noreferrer")
   }
 
-  useEffect(() => {
-    if (!open || !orderId) {
-      setDetail(null)
-      setError(null)
-      return
-    }
-
-    let isMounted = true
-
-    const fetchDetail = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        const res = await creditsApi.getOrderById(orderId)
-        if (isMounted) {
-          setDetail(res.data)
-          setLoadedAt(Date.now())
-          if (res.data?.wallet && onWalletUpdatedRef.current) {
-            onWalletUpdatedRef.current(res.data.wallet)
-          }
-        }
-      } catch (err) {
-        if (isMounted) {
-          const parsed = parseApiError(err)
-          setError(
-            parsed.statusCode === 404
-              ? i18n.t("credits:purchase.errors.orderNotFound")
-              : parsed.userMessage || i18n.t("credits:orderDetail.loadError")
-          )
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false)
-        }
-      }
-    }
-
-    void fetchDetail()
-
-    return () => {
-      isMounted = false
-    }
-  }, [open, orderId])
-
-  const orderStatusCfg = detail?.order?.status
-    ? getCreditOrderStatusConfig(detail.order.status)
-    : null
-  const paymentStatusCfg = detail?.payment?.status
-    ? getCreditPaymentStatusConfig(detail.payment.status)
-    : null
-  const providerCfg = detail?.payment?.provider
-    ? getCreditPaymentProviderConfig(detail.payment.provider)
-    : null
-
-  const isExpired = detail?.payment?.expiresAt
-    ? new Date(detail.payment.expiresAt).getTime() <= loadedAt
-    : false
-
-  const canResumePayment =
-    detail?.order?.status === "PENDING_PAYMENT" &&
-    detail?.payment?.provider === "PAYOS" &&
-    detail?.payment?.status === "PENDING" &&
-    Boolean(detail?.payment?.checkoutUrl && detail.payment.checkoutUrl.startsWith("https://")) &&
-    !isExpired
+  const { isExpired, canResumePayment } = getResumeEligibility(detail, loadedAt)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -221,22 +373,7 @@ export function OrderDetailDialog({
           <div className="rounded-xl border border-danger-200 bg-danger-50/60 p-4 space-y-3 text-center my-2">
             <AlertCircle className="h-8 w-8 text-danger-600 mx-auto" />
             <p className="text-xs text-danger-700">{error}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (orderId) {
-                  setLoading(true)
-                  setError(null)
-                  creditsApi
-                    .getOrderById(orderId)
-                    .then((res) => setDetail(res.data))
-                    .catch((err) => setError(parseApiError(err).userMessage))
-                    .finally(() => setLoading(false))
-                }
-              }}
-              className="gap-1.5"
-            >
+            <Button variant="outline" size="sm" onClick={handleRetry} className="gap-1.5">
               <RefreshCw className="h-3.5 w-3.5" /> {t("shared.retry")}
             </Button>
           </div>
@@ -244,117 +381,9 @@ export function OrderDetailDialog({
 
         {detail && !loading && (
           <div className="space-y-4 py-1">
-            {/* 1. Snapshot Đơn hàng */}
-            <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
-                <span className="font-semibold text-foreground flex items-center gap-1.5">
-                  <CreditCard className="h-4 w-4 text-primary" /> {t("orderDetail.orderInfo")}
-                </span>
-                <Badge className={`text-[11px] font-semibold ${orderStatusCfg?.className}`}>
-                  {orderStatusCfg?.label}
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{t("orderDetail.packageName")}</span>
-                <span className="font-semibold text-foreground">{detail.order.packageName}</span>
-              </div>
-              {detail.order.packageCode && (
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{t("orderDetail.packageCode")}</span>
-                  <span className="font-mono text-muted-foreground">{detail.order.packageCode}</span>
-                </div>
-              )}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{t("orderDetail.creditsGranted")}</span>
-                <span className="font-bold text-success-600">
-                  +{formatCreditQuantity(detail.order.creditQuantity)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{t("orderDetail.totalAmount")}</span>
-                <span className="font-extrabold text-foreground">
-                  {formatVnd(detail.order.amountVnd)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{t("orderDetail.createdAt")}</span>
-                <span className="text-foreground">{formatRecordDate(detail.order.createdAt)}</span>
-              </div>
-              {detail.order.paidAt && (
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{t("orderDetail.paidAt")}</span>
-                  <span className="text-foreground">{formatRecordDate(detail.order.paidAt)}</span>
-                </div>
-              )}
-            </div>
-
-            {/* 2. Thông tin Thanh toán (Payment Summary) */}
-            <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
-                <span className="font-semibold text-foreground flex items-center gap-1.5">
-                  <Sparkles className="h-4 w-4 text-primary-600" /> {t("orderDetail.payment")}
-                </span>
-                <Badge variant="outline" className={`text-[11px] font-medium ${paymentStatusCfg?.className}`}>
-                  {paymentStatusCfg?.label}
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{t("orderDetail.gateway")}</span>
-                <span className="font-medium text-foreground">
-                  {providerCfg?.label || detail.payment.provider}
-                </span>
-              </div>
-              {detail.payment.orderCode && (
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{t("orderDetail.payosOrderCode")}</span>
-                  <span className="font-mono text-foreground font-semibold">
-                    #{detail.payment.orderCode}
-                  </span>
-                </div>
-              )}
-              {detail.payment.expiresAt && (
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{t("orderDetail.expiresAt")}</span>
-                  <span className="text-foreground">
-                    {formatRecordDate(detail.payment.expiresAt)}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{t("orderDetail.attemptId")}</span>
-                <span className="font-mono text-muted-foreground text-[11px]">
-                  #{detail.payment.attemptId}
-                </span>
-              </div>
-
-              {/* Expired note for PENDING_PAYMENT */}
-              {detail.order.status === "PENDING_PAYMENT" && isExpired && (
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-warning-500/10 text-warning-800 text-xs border border-warning-500/20 mt-2">
-                  <Clock className="h-4 w-4 shrink-0 text-warning-600" />
-                  <span>{t("orderDetail.linkExpired")}</span>
-                </div>
-              )}
-            </div>
-
-            {/* 3. Snapshot số dư ví hiện tại */}
-            {detail.wallet && (
-              <div className="rounded-xl border border-success-200 bg-success-50/40 p-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Coins className="h-5 w-5 text-success-600" />
-                  <div>
-                    <div className="text-xs font-semibold text-success-950">
-                      {t("orderDetail.currentBalance")}
-                    </div>
-                    <div className="text-[11px] text-success-700/80">
-                      {t("orderDetail.walletBreakdown", { balance: detail.wallet.balance, reserved: detail.wallet.reserved })}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-base font-extrabold text-success-700">
-                  {t("quantity.credits", { count: detail.wallet.available, value: detail.wallet.available.toLocaleString(currentIntlLocale()) })}
-                </div>
-              </div>
-            )}
+            <OrderSnapshotSection detail={detail} />
+            <PaymentSummarySection detail={detail} isExpired={isExpired} />
+            {detail.wallet && <WalletSnapshotSection wallet={detail.wallet} />}
           </div>
         )}
 
@@ -362,10 +391,7 @@ export function OrderDetailDialog({
           {detail?.order.status === "PENDING_PAYMENT" && (
             <>
               {canResumePayment && (
-                <Button
-                  onClick={handleResume}
-                  className="gap-1.5 font-semibold w-full sm:w-auto"
-                >
+                <Button onClick={handleResume} className="gap-1.5 font-semibold w-full sm:w-auto">
                   <ExternalLink className="h-4 w-4" /> {t("ordersTable.resumePayment")}
                 </Button>
               )}
