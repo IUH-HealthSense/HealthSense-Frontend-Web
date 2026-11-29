@@ -38,7 +38,14 @@ export function RequestsPanel({
     fromDate: string
     toDate: string
   }
-  onAdminFilterChange?: (filters: any) => void
+  onAdminFilterChange?: (filters: {
+    status: string
+    memberId: string
+    preferredDoctorId: string
+    assignedDoctorId: string
+    fromDate: string
+    toDate: string
+  }) => void
   onSearchAdminFilters?: () => void
   onInitiatePayment?: (requestId: string | number) => void
 }) {

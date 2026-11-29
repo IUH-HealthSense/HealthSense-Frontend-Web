@@ -208,11 +208,12 @@ export function DoctorCareProfileDialog({
       })
       onSuccess?.()
       onOpenChange(false)
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const apiErr = error as { response?: { data?: { message?: string } } }
       toast({
         variant: "destructive",
         title: t("careProfileDialog.toast.errorTitle"),
-        description: error.response?.data?.message || t("careProfileDialog.toast.updateError"),
+        description: apiErr.response?.data?.message || t("careProfileDialog.toast.updateError"),
       })
     } finally {
       setLoading(false)

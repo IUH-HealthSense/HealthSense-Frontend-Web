@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { History, FileText, AlertCircle, RefreshCw, CheckCircle2, Stethoscope, Package, Calendar, ChevronDown, ChevronUp } from "lucide-react"
 
@@ -36,7 +36,7 @@ export function DoctorContinuityTab({ sessionId }: DoctorContinuityTabProps) {
     }))
   }
 
-  const fetchContinuity = () => {
+  const fetchContinuity = useCallback(() => {
     setLoading(true)
     setErrorMsg(null)
     consultationApi
@@ -51,11 +51,11 @@ export function DoctorContinuityTab({ sessionId }: DoctorContinuityTabProps) {
       .finally(() => {
         setLoading(false)
       })
-  }
+  }, [sessionId, t])
 
   useEffect(() => {
     fetchContinuity()
-  }, [sessionId])
+  }, [fetchContinuity])
 
   if (loading) {
     return (

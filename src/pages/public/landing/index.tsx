@@ -87,12 +87,6 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen app-canvas text-slate-900 font-sans overflow-x-hidden flex flex-col relative selection:bg-primary-500/20">
 
-      {/* Subtle Sapphire-Cyan Hero Spotlight (không rối, tạo chiều sâu sân khấu trên máy chiếu) */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(ellipse_68%_50%_at_72%_18%,rgba(14,165,233,0.14),transparent_65%),radial-gradient(ellipse_55%_45%_at_18%_12%,rgba(29,78,216,0.10),transparent_62%)]"
-        aria-hidden="true"
-      />
-
       {/* Fixed Minimal Navigation Header */}
       <header className={`fixed top-0 left-0 right-0 w-full px-4 sm:px-6 lg:px-8 z-50 transition duration-300 ${isScrolled ? "pt-2.5 pb-2" : "pt-4 sm:pt-5 pb-2"
         }`}>
@@ -267,12 +261,6 @@ export default function LandingPage() {
 
           {/* Right Hero (Clean, Focused Product Video Mockup Showcase) */}
           <div className="col-span-1 lg:col-span-7 relative flex flex-col items-center justify-center order-1 lg:order-2 w-full max-w-[800px] mx-auto">
-
-            {/* Subtle Sapphire-Cyan Aura behind Mockup */}
-            <div
-              className="pointer-events-none absolute -inset-3 rounded-[2.6rem] bg-gradient-to-tr from-primary-600/20 via-cyan-400/15 to-success-400/15 blur-2xl"
-              aria-hidden="true"
-            />
 
             {/* Dark Modern Device Mockup */}
             <div className="relative w-full bg-[#0b162c] rounded-[2rem] sm:rounded-[2.25rem] shadow-[0_28px_70px_-18px_rgba(15,40,100,0.38)] p-3 sm:p-4 overflow-hidden border-[6px] sm:border-8 border-slate-800/95 ring-1 ring-primary-400/30">

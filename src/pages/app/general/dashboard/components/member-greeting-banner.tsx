@@ -27,39 +27,21 @@ export function MemberGreetingBanner() {
         ? {
             main: LIFESTYLE_ART.familyPark,
             side: LIFESTYLE_ART.seniorsMorning,
-            bg: "from-success-50 via-white to-warning-50/90 border-success-200/80",
-            orb1: "bg-success-200/50",
-            orb2: "bg-warning-200/45",
-            pill: "border-success-200 bg-white/90 text-success-700",
             nameText: "text-success-700",
-            primaryBtn: "bg-success-600 hover:bg-success-700 text-white shadow-success-600/20",
-            artBorder: "border-success-200/80",
-            ecgText: "text-success-400/25",
+            primaryBtn: "bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/20",
           }
         : slot === "afternoon"
           ? {
               main: LIFESTYLE_ART.kidsActive,
               side: LIFESTYLE_ART.friendsJogging,
-              bg: "from-primary-50 via-white to-cyan-50/90 border-primary-200/80",
-              orb1: "bg-primary-200/45",
-              orb2: "bg-cyan-200/45",
-              pill: "border-primary-200 bg-white/90 text-primary-700",
               nameText: "text-primary-700",
               primaryBtn: "bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/20",
-              artBorder: "border-primary-200/80",
-              ecgText: "text-primary-400/25",
             }
           : {
               main: LIFESTYLE_ART.familySleepPeace,
               side: LIFESTYLE_ART.familyMeal,
-              bg: "from-lavender-50 via-white to-primary-50/80 border-lavender-200/80",
-              orb1: "bg-lavender-200/45",
-              orb2: "bg-primary-200/40",
-              pill: "border-lavender-200 bg-white/90 text-lavender-700",
-              nameText: "text-lavender-700",
-              primaryBtn: "bg-lavender-600 hover:bg-lavender-700 text-white shadow-lavender-500/20",
-              artBorder: "border-lavender-200/80",
-              ecgText: "text-lavender-400/25",
+              nameText: "text-primary-700",
+              primaryBtn: "bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/20",
             }
     return {
       text: t(`greeting.${slot}.text`),
@@ -70,17 +52,9 @@ export function MemberGreetingBanner() {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border bg-gradient-to-br ${greeting.theme.bg} p-5 shadow-card sm:p-6 lg:px-7`}
+      className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-card sm:p-6 lg:px-7"
     >
-      <div
-        className={`pointer-events-none absolute -right-12 -top-16 h-60 w-60 rounded-full ${greeting.theme.orb1} blur-3xl`}
-        aria-hidden="true"
-      />
-      <div
-        className={`pointer-events-none absolute bottom-0 left-1/3 h-40 w-72 rounded-full ${greeting.theme.orb2} blur-3xl`}
-        aria-hidden="true"
-      />
-      <div className={`pointer-events-none absolute inset-x-0 bottom-1 ${greeting.theme.ecgText}`} aria-hidden="true">
+      <div className="pointer-events-none absolute inset-x-0 bottom-1 text-slate-200/70" aria-hidden="true">
         <EcgLine className="h-12" animated />
       </div>
 
@@ -94,14 +68,14 @@ export function MemberGreetingBanner() {
           <div className="flex flex-wrap gap-2.5 pt-1">
             <Link
               to="/app/general/afib-history"
-              className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold shadow-md transition-all hover:-translate-y-0.5 ${greeting.theme.primaryBtn}`}
+              className={`inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-bold shadow-sm transition-all hover:-translate-y-0.5 ${greeting.theme.primaryBtn}`}
             >
               <HsHeartPulseIcon className="h-4 w-4 text-white" />
               {t("greeting.cta.history")}
             </Link>
             <Link
               to="/app/general/consultations"
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-4 text-xs font-bold text-slate-800 shadow-2xs transition-all hover:border-primary-200 hover:bg-primary-50/70"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-2xs transition-all hover:border-primary-200 hover:bg-slate-50"
             >
               <HsConsultationChatIcon className="h-4 w-4 text-primary-600" />
               {t("greeting.cta.consult")}
@@ -112,7 +86,7 @@ export function MemberGreetingBanner() {
         {/* Bộ tranh minh hoạ gia đình ấm áp + Cara mascot ở phía phải banner */}
         <div className="relative hidden shrink-0 items-center md:flex">
           <div
-            className={`hidden -mr-5 -rotate-3 overflow-hidden rounded-2xl border-2 bg-white p-1.5 shadow-lg lg:block ${greeting.theme.artBorder}`}
+            className="hidden -mr-5 -rotate-3 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-md lg:block"
           >
             <img
               src={greeting.theme.side}
@@ -121,7 +95,7 @@ export function MemberGreetingBanner() {
             />
           </div>
           <div
-            className={`relative z-10 rotate-1 overflow-hidden rounded-2xl border-2 bg-white p-1.5 shadow-xl ${greeting.theme.artBorder}`}
+            className="relative z-10 rotate-1 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-lg"
           >
             <img
               src={greeting.theme.main}
@@ -129,7 +103,7 @@ export function MemberGreetingBanner() {
               className="h-28 w-36 rounded-xl object-cover lg:h-32 lg:w-44"
             />
           </div>
-          <div className="relative z-20 -ml-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-white bg-white/95 shadow-lg ring-1 ring-success-200/70">
+          <div className="relative z-20 -ml-4 flex h-16 w-16 items-center justify-center rounded-full border border-slate-200 bg-white shadow-md">
             <CaraMascot size={50} />
           </div>
         </div>

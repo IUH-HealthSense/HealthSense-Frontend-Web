@@ -147,8 +147,8 @@ export function SessionContinuationBanner({
           description: t("chat.continuation.continueChosenToast"),
         })
       }
-    } catch (error: any) {
-      const code = error?.response?.data?.code
+    } catch (error: unknown) {
+      const code = (error as { response?: { data?: { code?: number | string } } })?.response?.data?.code
       if (code === 4031) {
         toast({ variant: "destructive", description: t("chat.continuation.errors.blockNotEnded") })
       } else if (code === 4032) {

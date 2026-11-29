@@ -108,7 +108,7 @@ export default function ForgotPasswordPage() {
       {/* Main Content Card Container */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pb-16 pt-4">
         <div className="w-full max-w-[460px] bg-white rounded-[2rem] shadow-card border border-border/90 p-6 sm:p-8 relative overflow-hidden">
-          <div className="mb-5 overflow-hidden rounded-2xl border border-lavender-200/80 bg-lavender-50/70 p-2">
+          <div className="mb-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 p-2">
             <img
               src={LIFESTYLE_ART.familySleepPeace}
               alt="HealthSense"

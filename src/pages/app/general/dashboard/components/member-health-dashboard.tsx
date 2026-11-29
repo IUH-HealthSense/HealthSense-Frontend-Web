@@ -82,33 +82,33 @@ export function MemberHealthDashboard() {
       {/* Top Greeting Banner */}
       <MemberGreetingBanner />
 
-      {/* 4 Overview Stat Cards — nền pastel màu riêng đồng bộ Mobile, gọn nhẹ ít chữ */}
+      {/* 4 Overview Stat Cards — nền trắng sạch, chỉ giữ icon nhấn màu nhẹ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Latest Heart Rate — Warm Coral Peach */}
-        <Card className="relative overflow-hidden rounded-3xl border border-danger-200/90 bg-gradient-to-br from-[#ffe7e2] to-[#fff4f1] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+        {/* Latest Heart Rate */}
+        <Card className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center gap-3 pb-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-danger-600 shadow-2xs ring-1 ring-danger-200/70">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-50 text-danger-600 ring-1 ring-danger-200/60">
               <HsHeartPulseIcon className="h-5 w-5" />
             </div>
-            <span className="text-xs font-extrabold uppercase tracking-wide text-danger-800 truncate">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-slate-600 truncate">
               {t("memberDashboard.latestMeasurement")}
             </span>
           </CardHeader>
           <CardContent className="pt-0">
             <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
               {latestHr ? `${latestHr} ` : "-- "}
-              <span className="text-xs font-bold text-danger-700">BPM</span>
+              <span className="text-xs font-bold text-slate-500">BPM</span>
             </div>
           </CardContent>
         </Card>
 
-        {/* Latest AFib Risk Assessment — Soft Sky Blue */}
-        <Card className="relative overflow-hidden rounded-3xl border border-primary-200/90 bg-gradient-to-br from-[#e1efff] to-[#f1f7ff] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+        {/* Latest AFib Risk Assessment */}
+        <Card className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center gap-3 pb-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-primary-600 shadow-2xs ring-1 ring-primary-200/70">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-200/60">
               <HsAfibRadarIcon className="h-5 w-5" />
             </div>
-            <span className="text-xs font-extrabold uppercase tracking-wide text-primary-800 truncate">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-slate-600 truncate">
               {t("memberDashboard.afibProbability")}
             </span>
           </CardHeader>
@@ -119,45 +119,45 @@ export function MemberHealthDashboard() {
                 : "--"}
             </div>
             {latestMeta ? (
-              <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold border bg-white/90 ${latestMeta.badgeClass}`}>
+              <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold border bg-white ${latestMeta.badgeClass}`}>
                 {latestMeta.badgeText}
               </span>
             ) : null}
           </CardContent>
         </Card>
 
-        {/* HRV Metrics (RMSSD) — Soft Lavender */}
-        <Card className="relative overflow-hidden rounded-3xl border border-lavender-200/90 bg-gradient-to-br from-[#ede7ff] to-[#f6f3ff] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+        {/* HRV Metrics (RMSSD) */}
+        <Card className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center gap-3 pb-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-lavender-600 shadow-2xs ring-1 ring-lavender-200/70">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lavender-50 text-lavender-600 ring-1 ring-lavender-200/60">
               <HsHrvWaveIcon className="h-5 w-5" />
             </div>
-            <span className="text-xs font-extrabold uppercase tracking-wide text-lavender-700 truncate">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-slate-600 truncate">
               {t("memberDashboard.hrvRmssd")}
             </span>
           </CardHeader>
           <CardContent className="pt-0">
             <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
               {latestRmssd ? `${formatHrvNumber(latestRmssd, 1)} ` : "-- "}
-              <span className="text-xs font-bold text-lavender-700">ms</span>
+              <span className="text-xs font-bold text-slate-500">ms</span>
             </div>
           </CardContent>
         </Card>
 
-        {/* Total Screenings Summary — Fresh Mint */}
-        <Card className="relative overflow-hidden rounded-3xl border border-success-200/90 bg-gradient-to-br from-[#def8ec] to-[#effbf6] shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
+        {/* Total Screenings Summary */}
+        <Card className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="flex flex-row items-center gap-3 pb-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 text-success-700 shadow-2xs ring-1 ring-success-200/70">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-50 text-success-700 ring-1 ring-success-200/60">
               <HsScreeningCheckIcon className="h-5 w-5" />
             </div>
-            <span className="text-xs font-extrabold uppercase tracking-wide text-success-800 truncate">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-slate-600 truncate">
               {t("memberDashboard.totalScreenings")}
             </span>
           </CardHeader>
           <CardContent className="pt-0">
             <div className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
               <AnimatedNumber value={totalScreenings} />{" "}
-              <span className="text-xs font-bold text-success-700">{t("memberDashboard.timesUnit")}</span>
+              <span className="text-xs font-bold text-slate-500">{t("memberDashboard.timesUnit")}</span>
             </div>
           </CardContent>
         </Card>

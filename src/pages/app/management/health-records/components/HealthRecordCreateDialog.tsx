@@ -94,9 +94,10 @@ export function HealthRecordCreateDialog({ open, onOpenChange, onSuccess }: Heal
       await adminHealthRecordApi.createHealthRecord(payload)
       onSuccess()
       onOpenChange(false)
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err)
-      setError(err.response?.data?.message || t("healthRecords.create.errors.createFailed"))
+      const apiErr = err as { response?: { data?: { message?: string } } }
+      setError(apiErr.response?.data?.message || t("healthRecords.create.errors.createFailed"))
     } finally {
       setIsSubmitting(false)
     }

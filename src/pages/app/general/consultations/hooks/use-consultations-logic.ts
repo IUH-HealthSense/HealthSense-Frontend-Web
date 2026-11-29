@@ -22,6 +22,7 @@ import type {
   CareTerminationReason,
   CurrentQueueStateResponse,
   ConsultationQueueStatisticsResponse,
+  DoctorCareProfileResponse,
   DoctorDispatchStatusResponse,
   DoctorConsultationOfferResponse,
 } from "@/types/consultation"
@@ -69,13 +70,26 @@ function makeClientMessageId() {
     : `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
+type ApiErrorShape = {
+  message?: string
+  response?: {
+    status?: number
+    data?: {
+      code?: number | string
+      errorCode?: number | string
+      message?: string
+      detail?: string
+    }
+  }
+}
+
 function checkOutsideSupportHours(session: ConsultationSessionItem | null, isMember: boolean): boolean {
   if (!isMember || !session || session.status !== "ACTIVE") return false
-  const jsonStr = (session as any).supportScheduleSnapshotJson
+  const jsonStr = (session as ConsultationSessionItem & { supportScheduleSnapshotJson?: string }).supportScheduleSnapshotJson
   if (!jsonStr) return false
   
   try {
-    const schedule = JSON.parse(jsonStr)
+    const schedule = JSON.parse(jsonStr) as { weekly?: Array<{ dayOfWeek?: string; start: string; end: string }> }
     if (!schedule.weekly || !Array.isArray(schedule.weekly) || schedule.weekly.length === 0) {
       return false
     }
@@ -87,7 +101,7 @@ function checkOutsideSupportHours(session: ConsultationSessionItem | null, isMem
     const currentMinute = now.getMinutes()
     const currentTimeStr = `${currentHour.toString().padStart(2, "0")}:${currentMinute.toString().padStart(2, "0")}`
 
-    const todaySlots = schedule.weekly.filter((s: any) => s.dayOfWeek === currentDay)
+    const todaySlots = schedule.weekly.filter((s) => s.dayOfWeek === currentDay)
     if (todaySlots.length === 0) return true
 
     for (const slot of todaySlots) {
@@ -124,7 +138,7 @@ export function useConsultationsLogic() {
   const confirmLockRef = useRef(false)
   const [doctorDispatchStatus, setDoctorDispatchStatus] = useState<DoctorDispatchStatusResponse | null>(null)
   const [doctorCurrentOffer, setDoctorCurrentOffer] = useState<DoctorConsultationOfferResponse | null>(null)
-  const [doctorCareProfile, setDoctorCareProfile] = useState<any | null>(null)
+  const [doctorCareProfile, setDoctorCareProfile] = useState<DoctorCareProfileResponse | null>(null)
   const [doctorProfileLoading, setDoctorProfileLoading] = useState(false)
   const [hasDoctorProfile, setHasDoctorProfile] = useState(false)
   const [isDoctorScheduleOpen, setIsDoctorScheduleOpen] = useState(false)
@@ -240,9 +254,10 @@ export function useConsultationsLogic() {
         })
       }
       return data
-    } catch (err: any) {
-      const code = err?.response?.data?.code
-      const status = err?.response?.status
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorShape
+      const code = apiErr?.response?.data?.code
+      const status = apiErr?.response?.status
       if (status === 404 || code === 4001) {
         setCurrentQueueState(null)
       }
@@ -257,9 +272,10 @@ export function useConsultationsLogic() {
       const res = await consultationApi.getMyDoctorCareProfile()
       setDoctorCareProfile(res.data)
       setHasDoctorProfile(true)
-    } catch (err: any) {
-      const code = err?.response?.data?.code
-      if (code === 4013 || err?.response?.status === 404) {
+    } catch (err: unknown) {
+      const apiErr = err as ApiErrorShape
+      const code = apiErr?.response?.data?.code
+      if (code === 4013 || apiErr?.response?.status === 404) {
         setDoctorCareProfile(null)
         setHasDoctorProfile(false)
         setDoctorDispatchStatus(null)
@@ -287,13 +303,13 @@ export function useConsultationsLogic() {
       try {
         const offerRes = await consultationApi.getDoctorCurrentOffer()
         setDoctorCurrentOffer(offerRes.data)
-      } catch (err: any) {
-        if (err?.response?.status === 404) {
+      } catch (err: unknown) {
+        if ((err as ApiErrorShape)?.response?.status === 404) {
           setDoctorCurrentOffer(null)
         }
       }
-    } catch (err: any) {
-      if (err?.response?.data?.code === 4013) {
+    } catch (err: unknown) {
+      if ((err as ApiErrorShape)?.response?.data?.code === 4013) {
         setHasDoctorProfile(false)
         setDoctorDispatchStatus(null)
         setDoctorCurrentOffer(null)
@@ -632,6 +648,7 @@ export function useConsultationsLogic() {
     return () => {
       mounted = false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSession?.id, selectedSession?.status, isAdmin, userSession?.userId, isMember, isDoctor, t])
 
   const lastMarkedMessageIdRef = useRef<string | number | null>(null)
@@ -642,6 +659,7 @@ export function useConsultationsLogic() {
       lastMarkedMessageIdRef.current = lastMessage.id
       void consultationApi.markRead(selectedSession.id, lastMessage.id).catch(() => undefined)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSession?.id, selectedSession?.status, sortedMessages.length, isAdmin])
 
   const handleLoadMoreMessages = useCallback(async () => {
@@ -672,7 +690,7 @@ export function useConsultationsLogic() {
     } finally {
       setLoadingMoreMessages(false)
     }
-  }, [selectedSession, loadingMoreMessages, hasMoreMessages, messages.length, sortedMessages, t])
+  }, [isAdmin, selectedSession, loadingMoreMessages, hasMoreMessages, messages.length, sortedMessages, t])
   async function handleCreateRequest(event: FormEvent<HTMLFormElement>, onSuccess?: () => void) {
     event.preventDefault()
     setActionLoading(true)
@@ -758,10 +776,11 @@ export function useConsultationsLogic() {
       if (onSuccess) {
         onSuccess()
       }
-    } catch (error: any) {
-      const status = error?.response?.status
-      const errorCode = error?.response?.data?.code || error?.response?.data?.errorCode
-      const errorMsg = error?.response?.data?.message || error?.response?.data?.detail || ""
+    } catch (error: unknown) {
+      const apiErr = error as ApiErrorShape
+      const status = apiErr?.response?.status
+      const errorCode = apiErr?.response?.data?.code || apiErr?.response?.data?.errorCode
+      const errorMsg = apiErr?.response?.data?.message || apiErr?.response?.data?.detail || ""
 
       const isPendingConflict =
         status === 409 &&
@@ -818,11 +837,12 @@ export function useConsultationsLogic() {
       await fetchCurrentQueueState()
       await loadData()
       setSelectedSession(session)
-    } catch (error: any) {
-      const status = error?.response?.status
-      const rawCode = error?.response?.data?.code || error?.response?.data?.errorCode
+    } catch (error: unknown) {
+      const apiErr = error as ApiErrorShape
+      const status = apiErr?.response?.status
+      const rawCode = apiErr?.response?.data?.code || apiErr?.response?.data?.errorCode
       const code = Number(rawCode)
-      const errorMsg = error?.response?.data?.message || ""
+      const errorMsg = apiErr?.response?.data?.message || ""
 
       // So khớp thông báo từ backend chứa chữ "lượt" (viết bằng mã unicode)
       if (code === 4100 || (status === 409 && String(errorMsg).toLowerCase().includes("l\u01b0\u1ee3t"))) {
@@ -1144,9 +1164,10 @@ export function useConsultationsLogic() {
       handleIncomingMessage(response.data)
       setMessageDraft("")
       setAttachmentUrl("")
-    } catch (error: any) {
-      const errStr = String(error?.response?.data?.message || error.message || "")
-      if (error?.response?.status === 409 || error?.response?.data?.code === 4003) {
+    } catch (error: unknown) {
+      const apiErr = error as ApiErrorShape
+      const errStr = String(apiErr?.response?.data?.message || apiErr?.message || "")
+      if (apiErr?.response?.status === 409 || apiErr?.response?.data?.code === 4003) {
         setAlert({ type: "error", text: t("logic.alerts.sessionInactive") })
         setSelectedSession(null)
       } else if (errStr.toLowerCase().includes("support hours") || errStr.toLowerCase().includes("support_hours")) {

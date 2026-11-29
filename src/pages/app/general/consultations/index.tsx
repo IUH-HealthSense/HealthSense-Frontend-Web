@@ -68,13 +68,15 @@ export default function ConsultationsPage() {
         ? "sessions"
         : (tabParam || defaultTab)
 
+  const { isMember, setRequestForm } = logic
+
   useEffect(() => {
     const pkgId = searchParams.get("packageId")
-    if (pkgId && logic.isMember) {
-      logic.setRequestForm((prev) => (prev.packageId === pkgId ? prev : { ...prev, packageId: pkgId }))
+    if (pkgId && isMember) {
+      setRequestForm((prev) => (prev.packageId === pkgId ? prev : { ...prev, packageId: pkgId }))
       setShowRegisterForm(true)
     }
-  }, [searchParams, logic.isMember, logic.setRequestForm])
+  }, [searchParams, isMember, setRequestForm])
 
   useEffect(() => {
     if (tabParam === "create-request") {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { EmptyState } from "@/components/custom/EmptyState"
 import { useTranslation } from "react-i18next"
 import { AlertCircle, AlertTriangle, FileText, CheckCircle2 } from "lucide-react"
@@ -33,7 +33,7 @@ export function DoctorScopedRecordsTab({ sessionId }: DoctorScopedRecordsTabProp
   const [selectedRecordId, setSelectedRecordId] = useState<string | number | null>(null)
   const [isDetailOpen, setIsDetailOpen] = useState(false)
 
-  const fetchRecords = () => {
+  const fetchRecords = useCallback(() => {
     setLoading(true)
     setErrorMsg(null)
     consultationApi
@@ -47,11 +47,11 @@ export function DoctorScopedRecordsTab({ sessionId }: DoctorScopedRecordsTabProp
       .finally(() => {
         setLoading(false)
       })
-  }
+  }, [sessionId, t])
 
   useEffect(() => {
     fetchRecords()
-  }, [sessionId])
+  }, [fetchRecords])
 
   const handleRecordReviewed = (recordId: string | number) => {
     setRecords((prev) =>

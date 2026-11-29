@@ -24,6 +24,7 @@ import { useAuthStore } from "@/stores/auth-store"
 import { consultationApi } from "@/services"
 import type {
   ConsultationMessageItem,
+  ConsultationSessionItem,
   DoctorConsultationDetailResponse,
   SendConsultationMessagePayload,
 } from "@/types/consultation"
@@ -447,7 +448,7 @@ export default function DoctorSessionWorkspacePage() {
             <div className="h-full flex flex-col bg-white">
               {session && (
                 <SessionContinuationBanner
-                  session={session as any}
+                  session={session as unknown as ConsultationSessionItem}
                   isDoctor={true}
                   isMember={false}
                   onSessionRefreshed={refreshDetail}

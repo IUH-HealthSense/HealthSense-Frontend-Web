@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useTranslation, Trans } from "react-i18next"
 import { RefreshCw, Clock, AlertTriangle, ShieldCheck, CheckCircle2, XCircle, CreditCard, FileText, ArrowRight, History } from "lucide-react"
 
@@ -76,7 +76,7 @@ export function RenewalDialog({
 
   const isSessionActive = session.status === "ACTIVE"
 
-  const fetchData = () => {
+  const fetchData = useCallback(() => {
     if (!open) return
     setLoading(true)
     Promise.allSettled([
@@ -101,13 +101,13 @@ export function RenewalDialog({
       .finally(() => {
         setLoading(false)
       })
-  }
+  }, [open, session.id, t, toast])
 
   useEffect(() => {
     if (open) {
       fetchData()
     }
-  }, [open, session.id])
+  }, [open, fetchData])
 
   // Check if there is an active unresolved renewal
   const unresolvedRenewal = renewals.find((r) =>

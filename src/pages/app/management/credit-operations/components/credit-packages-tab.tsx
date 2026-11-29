@@ -251,10 +251,11 @@ export function CreditPackagesTab() {
       })
       setEditingPackage(null)
       await loadPackages(true)
-    } catch (err: any) {
+    } catch (err: unknown) {
       const parsed = parseApiError(err)
-      const status = err?.response?.status
-      const code = err?.response?.data?.code || err?.response?.data?.errorCode
+      const apiErr = err as { response?: { status?: number; data?: { code?: number | string; errorCode?: number | string } } }
+      const status = apiErr?.response?.status
+      const code = apiErr?.response?.data?.code || apiErr?.response?.data?.errorCode
 
       if (status === 409 || code === 4110) {
         toast({

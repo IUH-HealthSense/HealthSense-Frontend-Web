@@ -11,11 +11,7 @@ export function CaraSection() {
 
   return (
     <section className="relative w-full px-4 py-16 sm:px-8 lg:px-14">
-      <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-3xl border border-primary-100 bg-gradient-to-br from-white via-primary-50/40 to-cyan-50/50 p-8 shadow-card sm:p-12">
-        <div
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl"
-          aria-hidden="true"
-        />
+      <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-8 shadow-card sm:p-12">
         <div className="relative z-10 grid items-center gap-10 md:grid-cols-12">
           <div className="order-2 md:order-1 md:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-primary-700">

@@ -57,11 +57,11 @@ function readError(error: unknown, fallback: string) {
 
 function checkOutsideSupportHours(session: ConsultationSessionItem | null): boolean {
   if (!session || session.status !== "ACTIVE") return false
-  const jsonStr = (session as any).supportScheduleSnapshotJson
+  const jsonStr = (session as ConsultationSessionItem & { supportScheduleSnapshotJson?: string }).supportScheduleSnapshotJson
   if (!jsonStr) return false
 
   try {
-    const schedule = JSON.parse(jsonStr)
+    const schedule = JSON.parse(jsonStr) as { weekly?: Array<{ dayOfWeek?: string; start: string; end: string }> }
     if (!schedule.weekly || !Array.isArray(schedule.weekly) || schedule.weekly.length === 0) {
       return false
     }
@@ -73,7 +73,7 @@ function checkOutsideSupportHours(session: ConsultationSessionItem | null): bool
     const currentMinute = now.getMinutes()
     const currentTimeStr = `${currentHour.toString().padStart(2, "0")}:${currentMinute.toString().padStart(2, "0")}`
 
-    const todaySlots = schedule.weekly.filter((s: any) => s.dayOfWeek === currentDay)
+    const todaySlots = schedule.weekly.filter((s) => s.dayOfWeek === currentDay)
     if (todaySlots.length === 0) return true
 
     for (const slot of todaySlots) {
@@ -322,7 +322,7 @@ export default function MemberSessionWorkspacePage() {
 
   const doctorDisplayName =
     session?.doctorDisplayName ||
-    (session as any)?.doctorName ||
+    (session as (ConsultationSessionItem & { doctorName?: string }) | null)?.doctorName ||
     (session?.doctorId ? t("workspace.doctorFallback", { id: session.doctorId }) : t("workspace.doctorInCharge"))
 
   const isCompleted = session?.status === "COMPLETED"

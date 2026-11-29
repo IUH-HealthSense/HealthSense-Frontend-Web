@@ -21,8 +21,6 @@ export default function NotFoundPage() {
 
   return (
     <div className="app-canvas relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-12">
-      <div className="pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-primary-200/50 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-danger-200/40 blur-3xl" aria-hidden="true" />
 
       <div className="relative z-10 grid w-full max-w-4xl items-center gap-10 md:grid-cols-2">
         <div className="order-2 md:order-1">

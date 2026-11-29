@@ -12,7 +12,7 @@ interface ChatComposerProps {
   readOnlyMode?: boolean
   readOnlyReason?: string
   onMessageChange: (value: string) => void
-  onSubmit: (e?: any, contentOverride?: string) => void
+  onSubmit: (e?: FormEvent<HTMLFormElement>, contentOverride?: string) => void
 }
 
 export const ChatComposer = memo(function ChatComposer({
@@ -68,7 +68,7 @@ export const ChatComposer = memo(function ChatComposer({
         const textToSend = localDraft
         setLocalDraft("")
         onMessageChange("")
-        onSubmit(e as any, textToSend)
+        onSubmit(undefined, textToSend)
       }
     }
   }

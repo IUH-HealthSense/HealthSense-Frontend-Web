@@ -10,7 +10,7 @@
  * Nền làm việc kem bạc hà (#f5fbf8) kết hợp khung điều hướng sáng trong trẻo giúp bộ tranh minh họa nổi bật tự nhiên.
  */
 :root {
-  --background: #f5fbf8;
+  --background: #f8fafc;
   --foreground: #132a42;
   --card: var(--color-white);
   --card-foreground: #132a42;
@@ -19,27 +19,27 @@
 
   --primary: var(--color-primary-600);
   --primary-foreground: var(--color-white);
-  --secondary: #edf7f3;
+  --secondary: #f1f5f9;
   --secondary-foreground: #132a42;
-  --muted: #edf7f3;
+  --muted: #f1f5f9;
   --muted-foreground: #52697d;
-  --accent: var(--color-success-50);
-  --accent-foreground: var(--color-success-800);
+  --accent: var(--color-primary-50);
+  --accent-foreground: var(--color-primary-800);
   --success: var(--color-success-600);
   --success-foreground: var(--color-white);
   --warning: var(--color-warning-500);
   --warning-foreground: #132a42;
   --destructive: var(--color-danger-500);
   --destructive-foreground: var(--color-white);
-  --border: #dcebe5;
-  --input: #dcebe5;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
   --ring: var(--color-primary-500);
   --radius: 0.875rem;
 
-  /* Khung ứng dụng sáng hài hòa bảng màu tranh minh họa */
+  /* Khung ứng dụng trắng sạch, trung tính */
   --shell: #ffffff;
   --shell-foreground: #334e68;
-  --shell-border: #dcebe5;
+  --shell-border: #e2e8f0;
 }
 
 @theme {
@@ -207,20 +207,16 @@
   }
 }
 
-/* Bóng thẻ ấm áp, mềm mại đồng bộ tranh minh họa */
+/* Bóng thẻ trung tính, nhẹ nhàng */
 @utility shadow-card {
   box-shadow:
-    0 1px 2px rgb(19 42 66 / 0.04),
-    0 10px 26px -10px rgb(22 163 122 / 0.10);
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 8px 24px -12px rgb(15 23 42 / 0.08);
 }
 
-/* Nền khu vực ứng dụng: kem bạc hà ấm áp với vệt sáng bạc hà - nắng cúc - trời xanh nhẹ */
+/* Nền khu vực ứng dụng: trung tính, sạch sẽ, không pha nhiều vệt màu */
 @utility app-canvas {
   background-color: var(--background);
-  background-image:
-    radial-gradient(ellipse 68% 42% at 88% 0%, rgb(204 244 229 / 0.45), transparent 68%),
-    radial-gradient(ellipse 52% 36% at 14% 2%, rgb(253 232 178 / 0.36), transparent 65%),
-    radial-gradient(ellipse 45% 32% at 50% 96%, rgb(255 218 213 / 0.25), transparent 68%);
 }
 
 /* Chữ nhấn thương hiệu chuyển sắc Xanh trời → Xanh ngọc → Bạc hà */
@@ -236,9 +232,9 @@
   background-image: linear-gradient(120deg, var(--color-primary-600) 0%, var(--color-cyan-500) 58%, var(--color-success-500) 100%);
 }
 
-/* Nền pastel ánh sáng ban ngày đồng bộ tranh minh họa (Hero chào, CTA, Showcase) */
+/* Nền sáng tối giản cho khối Hero / Showcase */
 @utility bg-flagship-navy {
-  background-image: linear-gradient(130deg, #e6faf1 0%, #ffffff 48%, #fff6e3 100%);
+  background-color: #ffffff;
 }
 
 @layer components {

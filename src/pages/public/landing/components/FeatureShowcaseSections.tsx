@@ -23,8 +23,6 @@ interface FeatureBlockConfig {
   pillClass: string
   iconClass: string
   checkClass: string
-  artGlow: string
-  artFrame: string
   highlightKeys: readonly [string, string, string]
   badgeMetricKey: string
   showMobileCta?: boolean
@@ -37,12 +35,10 @@ const FEATURE_BLOCKS: readonly FeatureBlockConfig[] = [
     icon: HsBellHeartIcon,
     art: "fallDetectionSos",
     reverse: false,
-    sectionBg: "bg-white/80",
+    sectionBg: "bg-white",
     pillClass: "border-danger-200 bg-danger-50 text-danger-700",
     iconClass: "text-danger-600",
     checkClass: "text-danger-500",
-    artGlow: "from-danger-400/20 via-warning-300/15 to-primary-300/15",
-    artFrame: "border-danger-200/80 bg-danger-50/45",
     highlightKeys: ["sensor", "countdown", "alert"],
     badgeMetricKey: "metric",
   },
@@ -53,12 +49,10 @@ const FEATURE_BLOCKS: readonly FeatureBlockConfig[] = [
     art: "friendsJogging",
     accentArt: "familyCycling",
     reverse: true,
-    sectionBg: "bg-transparent",
+    sectionBg: "bg-slate-50",
     pillClass: "border-cyan-200 bg-cyan-50 text-cyan-700",
     iconClass: "text-cyan-600",
     checkClass: "text-cyan-600",
-    artGlow: "from-cyan-400/20 via-success-300/15 to-primary-300/15",
-    artFrame: "border-cyan-200/80 bg-cyan-50/45",
     highlightKeys: ["steps", "exercises", "heartZone"],
     badgeMetricKey: "metric",
     showMobileCta: true,
@@ -69,12 +63,10 @@ const FEATURE_BLOCKS: readonly FeatureBlockConfig[] = [
     icon: HsNutritionBowlIcon,
     art: "familyMeal",
     reverse: false,
-    sectionBg: "bg-white/80",
+    sectionBg: "bg-white",
     pillClass: "border-success-200 bg-success-50 text-success-700",
     iconClass: "text-success-600",
     checkClass: "text-success-600",
-    artGlow: "from-success-400/20 via-warning-300/15 to-cyan-300/15",
-    artFrame: "border-success-200/80 bg-success-50/45",
     highlightKeys: ["catalog", "afibRating", "aiScan"],
     badgeMetricKey: "metric",
   },
@@ -85,12 +77,10 @@ const FEATURE_BLOCKS: readonly FeatureBlockConfig[] = [
     art: "doctorFamilyCare",
     accentArt: "doctorTeamCare",
     reverse: true,
-    sectionBg: "bg-transparent",
+    sectionBg: "bg-slate-50",
     pillClass: "border-lavender-200 bg-lavender-50 text-lavender-700",
     iconClass: "text-lavender-600",
     checkClass: "text-lavender-600",
-    artGlow: "from-lavender-400/20 via-primary-300/15 to-cyan-300/15",
-    artFrame: "border-lavender-200/80 bg-lavender-50/45",
     highlightKeys: ["queue", "records", "prescription"],
     badgeMetricKey: "metric",
   },
@@ -117,12 +107,8 @@ export function FeatureShowcaseSections({ signedIn }: { signedIn: boolean }) {
                   block.reverse ? "lg:order-2" : "lg:order-1"
                 }`}
               >
-                <div
-                  className={`pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr blur-2xl ${block.artGlow}`}
-                  aria-hidden="true"
-                />
-                <div className={`relative overflow-hidden rounded-[2rem] border p-3 shadow-lg ${block.artFrame}`}>
-                  <div className="overflow-hidden rounded-[1.4rem] bg-white p-2 shadow-2xs">
+                <div className="relative overflow-hidden rounded-[2rem] border border-slate-200/90 bg-white p-3 shadow-card">
+                  <div className="overflow-hidden rounded-[1.4rem] bg-slate-50/60 p-2">
                     <img
                       src={LIFESTYLE_ART[block.art]}
                       alt={t(`showcase.${block.i18nKey}.title`)}

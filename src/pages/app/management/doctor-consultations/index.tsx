@@ -13,6 +13,7 @@ import { useAppShell } from "@/components/layout/app-shell-context"
 
 import { consultationApi } from "@/services"
 import type {
+  ConsultationSessionItem,
   DoctorConsultationSessionResponse,
   DoctorDispatchStatusResponse,
   DoctorConsultationOfferResponse,
@@ -70,7 +71,7 @@ export default function DoctorSessionsPage() {
         consultationApi.listMySessions({ page: pageNum, size: pageSize }),
       ])
 
-      const mySessionsMap = new Map<string, any>()
+      const mySessionsMap = new Map<string, ConsultationSessionItem & { packageNameSnapshot?: string | null }>()
       if (mySessionsRes.status === "fulfilled" && mySessionsRes.value.data?.content) {
         for (const s of mySessionsRes.value.data.content) {
           mySessionsMap.set(String(s.id), s)
@@ -90,7 +91,7 @@ export default function DoctorSessionsPage() {
           memberDisplayName:
             session.member?.displayName || session.memberDisplayName || mySession?.memberDisplayName || null,
           packageNameSnapshot: session.packageNameSnapshot || mySession?.packageNameSnapshot || null,
-          flowType: session.flowType || mySession?.flowType || null,
+          flowType: session.flowType || mySession?.flowType || undefined,
           meaningfulCareOccurred: session.meaningfulCareOccurred ?? mySession?.meaningfulCareOccurred ?? null,
         }
       })
@@ -116,7 +117,7 @@ export default function DoctorSessionsPage() {
             if (summary.status === "FINALIZED" || Boolean(summary.finalizedAt)) {
               target.summaryClosureStatus = "SUMMARY_FINALIZED"
             } else if (summary.status === "DRAFT" || summary.summary) {
-              ;(target as any).hasDraft = true
+              ;(target as DoctorConsultationSessionResponse & { hasDraft?: boolean }).hasDraft = true
             }
           }
         })

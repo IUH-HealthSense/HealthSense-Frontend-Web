@@ -225,9 +225,7 @@ export default function TermsAndConditionsPage() {
       </header>
 
       {/* Hero Banner Section (Hidden in print) */}
-      <section className="w-full bg-gradient-to-b from-slate-950 to-slate-900 text-white py-10 px-4 sm:px-6 relative overflow-hidden border-b border-white/10 print:hidden">
-        <div className="absolute -right-10 -top-10 w-96 h-96 bg-primary-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-10 bottom-0 w-80 h-80 bg-primary-500/15 rounded-full blur-3xl pointer-events-none" />
+      <section className="w-full bg-slate-900 text-white py-10 px-4 sm:px-6 relative overflow-hidden border-b border-white/10 print:hidden">
 
         <div className="w-full text-center relative z-10 space-y-3">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-heading tracking-tight text-white">

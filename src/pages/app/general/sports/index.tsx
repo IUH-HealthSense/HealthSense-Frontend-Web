@@ -23,70 +23,49 @@ const SPORTS_FEATURES: ReadonlyArray<{
   key: "steps" | "gps" | "heartRate" | "catalog" | "recovery" | "sync"
   art: LifestyleArtKey
   icon: typeof Footprints
-  bar: string
-  artBg: string
   pill: string
-  border: string
   iconTone: string
 }> = [
   {
     key: "steps",
     art: "friendsJogging",
     icon: Footprints,
-    bar: "from-cyan-500 to-success-400",
-    artBg: "bg-cyan-50/75",
     pill: "border-cyan-200 bg-cyan-50 text-cyan-700",
-    border: "border-cyan-200/80",
     iconTone: "bg-cyan-50 text-cyan-700",
   },
   {
     key: "gps",
     art: "communityRun",
     icon: MapPin,
-    bar: "from-success-500 to-cyan-400",
-    artBg: "bg-success-50/75",
     pill: "border-success-200 bg-success-50 text-success-700",
-    border: "border-success-200/80",
     iconTone: "bg-success-50 text-success-700",
   },
   {
     key: "heartRate",
     art: "familyCycling",
     icon: HeartPulse,
-    bar: "from-danger-400 to-warning-400",
-    artBg: "bg-danger-50/75",
     pill: "border-danger-200 bg-danger-50 text-danger-700",
-    border: "border-danger-200/80",
     iconTone: "bg-danger-50 text-danger-600",
   },
   {
     key: "catalog",
     art: "kidsActive",
     icon: Activity,
-    bar: "from-warning-400 to-danger-400",
-    artBg: "bg-warning-50/80",
     pill: "border-warning-200 bg-warning-50 text-warning-700",
-    border: "border-warning-200/80",
     iconTone: "bg-warning-50 text-warning-700",
   },
   {
     key: "recovery",
     art: "friendsYoga",
     icon: ShieldCheck,
-    bar: "from-lavender-500 to-primary-400",
-    artBg: "bg-lavender-50/75",
     pill: "border-lavender-200 bg-lavender-50 text-lavender-700",
-    border: "border-lavender-200/80",
     iconTone: "bg-lavender-50 text-lavender-700",
   },
   {
     key: "sync",
     art: "familyPark",
     icon: Sparkles,
-    bar: "from-primary-500 to-cyan-400",
-    artBg: "bg-primary-50/75",
     pill: "border-primary-200 bg-primary-50 text-primary-700",
-    border: "border-primary-200/80",
     iconTone: "bg-primary-50 text-primary-700",
   },
 ]
@@ -94,29 +73,21 @@ const SPORTS_FEATURES: ReadonlyArray<{
 const QUICK_STEPS: ReadonlyArray<{
   key: "install" | "pair" | "train"
   icon: typeof Smartphone
-  bg: string
-  border: string
   badgeBg: string
 }> = [
   {
     key: "install",
     icon: Smartphone,
-    bg: "from-[#ddf7eb] to-[#eefbf5]",
-    border: "border-success-200/90",
     badgeBg: "bg-success-600",
   },
   {
     key: "pair",
     icon: Bluetooth,
-    bg: "from-[#dfeeff] to-[#eff6ff]",
-    border: "border-primary-200/90",
     badgeBg: "bg-primary-600",
   },
   {
     key: "train",
     icon: HeartPulse,
-    bg: "from-[#ffe6e1] to-[#fff3f0]",
-    border: "border-danger-200/90",
     badgeBg: "bg-danger-500",
   },
 ]
@@ -134,19 +105,10 @@ export default function SportsShowcasePage() {
 
       <PageBody className="gap-6 pb-8">
         {/* Top-Center Hero: QR code + nút tải bản phát hành Mobile ở chính giữa trên cùng */}
-        <section className="relative overflow-hidden rounded-3xl border border-success-200/85 bg-gradient-to-br from-success-50 via-white to-warning-50/85 px-6 py-8 shadow-card sm:px-10 sm:py-10">
-          <div
-            className="pointer-events-none absolute -left-16 -top-16 h-60 w-60 rounded-full bg-success-200/45 blur-3xl"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-warning-200/45 blur-3xl"
-            aria-hidden="true"
-          />
-
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white px-6 py-8 shadow-card sm:px-10 sm:py-10">
           <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[220px_1fr_220px]">
             {/* Left Framed Illustration */}
-            <div className="hidden -rotate-3 overflow-hidden rounded-3xl border-2 border-success-200/80 bg-white p-2 shadow-lg lg:block">
+            <div className="hidden -rotate-3 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2 shadow-md lg:block">
               <img
                 src={LIFESTYLE_ART.communityRun}
                 alt={t("sportsPage.heroTitle")}
@@ -208,7 +170,7 @@ export default function SportsShowcasePage() {
             </div>
 
             {/* Right Framed Illustration */}
-            <div className="hidden rotate-3 overflow-hidden rounded-3xl border-2 border-warning-200/80 bg-white p-2 shadow-lg lg:block">
+            <div className="hidden rotate-3 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2 shadow-md lg:block">
               <img
                 src={LIFESTYLE_ART.familyCycling}
                 alt={t("sportsPage.features.heartRate.title")}
@@ -225,14 +187,13 @@ export default function SportsShowcasePage() {
           </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {SPORTS_FEATURES.map(({ key, art, icon: Icon, bar, artBg, pill, border, iconTone }) => (
+            {SPORTS_FEATURES.map(({ key, art, icon: Icon, pill, iconTone }) => (
               <article
                 key={key}
-                className={`group flex flex-col overflow-hidden rounded-3xl border bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${border}`}
+                className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
               >
-                <div className={`h-1.5 w-full bg-gradient-to-r ${bar}`} aria-hidden="true" />
-                <div className={`p-3.5 pb-2 ${artBg}`}>
-                  <div className="overflow-hidden rounded-2xl border border-white bg-white p-1 shadow-2xs">
+                <div className="bg-slate-50/70 p-3.5 pb-2">
+                  <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-1">
                     <img
                       src={LIFESTYLE_ART[art]}
                       alt={t(`sportsPage.features.${key}.title`)}
@@ -269,10 +230,10 @@ export default function SportsShowcasePage() {
           </h2>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {QUICK_STEPS.map(({ key, icon: Icon, bg, border, badgeBg }, index) => (
+            {QUICK_STEPS.map(({ key, icon: Icon, badgeBg }, index) => (
               <div
                 key={key}
-                className={`flex items-start gap-3.5 rounded-3xl border bg-gradient-to-br p-5 shadow-card ${bg} ${border}`}
+                className="flex items-start gap-3.5 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-card"
               >
                 <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm ${badgeBg}`}>
                   <Icon className="h-5 w-5" />

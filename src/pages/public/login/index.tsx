@@ -185,10 +185,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen app-canvas text-slate-900 font-sans flex flex-col justify-between relative overflow-hidden selection:bg-primary-500/20">
-      
-      {/* Dynamic Ambient Glows */}
-      <div className="absolute -top-32 -left-32 w-[520px] h-[520px] rounded-full bg-gradient-to-br from-primary-500/18 via-cyan-400/12 to-transparent blur-[130px] pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] rounded-full bg-gradient-to-tl from-cyan-400/14 via-primary-400/10 to-transparent blur-[130px] pointer-events-none" />
 
       {/* Top Header Bar */}
       <header className="relative top-0 left-0 right-0 p-4 sm:p-6 z-20 flex items-center justify-between max-w-7xl mx-auto w-full">

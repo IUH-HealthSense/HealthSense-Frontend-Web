@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react"
+import { useCallback, useEffect, useState, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { AlertCircle, CheckCircle2, Save, Info, PlusCircle, FileText, Activity, Clock } from "lucide-react"
 
@@ -91,7 +91,7 @@ export function DoctorFinalSummaryTab({
   const { toast } = useToast()
   const { t } = useTranslation("consultation")
 
-  const fetchSummary = () => {
+  const fetchSummary = useCallback(() => {
     setLoading(true)
     setErrorMsg(null)
 
@@ -132,11 +132,11 @@ export function DoctorFinalSummaryTab({
       .finally(() => {
         setLoading(false)
       })
-  }
+  }, [sessionId, t])
 
   useEffect(() => {
     fetchSummary()
-  }, [sessionId])
+  }, [fetchSummary])
 
   // Local ticker for countdown
   useEffect(() => {
@@ -200,8 +200,8 @@ export function DoctorFinalSummaryTab({
       const res = await consultationApi.updateDoctorFinalSummary(sessionId, payload)
       setSummary(res.data)
       toast({ description: t("finalSummaryTab.toast.draftSaved") })
-    } catch (error: any) {
-      const errCode = error?.response?.data?.code
+    } catch (error: unknown) {
+      const errCode = (error as { response?: { data?: { code?: number | string } } })?.response?.data?.code
       if (errCode === 4002 || errCode === "4002") {
         setSelectedRecordIds([])
         toast({
@@ -263,8 +263,8 @@ export function DoctorFinalSummaryTab({
       }
 
       onFinalized?.()
-    } catch (error: any) {
-      const errCode = error?.response?.data?.code
+    } catch (error: unknown) {
+      const errCode = (error as { response?: { data?: { code?: number | string } } })?.response?.data?.code
       if (errCode === 4002 || errCode === "4002") {
         setSelectedRecordIds([])
         toast({

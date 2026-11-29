@@ -286,9 +286,10 @@ export function useCreditsData() {
     orderStatus,
   ])
 
-  // Tải dữ liệu ban đầu
+  // Tải dữ liệu ban đầu một lần khi mount (các thay đổi filter đã có effect riêng)
   useEffect(() => {
     void refreshAll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Lắng nghe sự kiện toàn cục khi phiên tư vấn thay đổi trạng thái hoặc giữ/trả lượt

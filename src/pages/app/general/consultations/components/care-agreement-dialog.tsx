@@ -78,8 +78,9 @@ export function CareAgreementDialog({
       })
       onOpenChange(false)
       onAgreementAccepted()
-    } catch (err: any) {
-      const msg = err.response?.data?.message || t("careAgreementDialog.toast.acceptErrorDescription")
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string } } }
+      const msg = apiErr.response?.data?.message || t("careAgreementDialog.toast.acceptErrorDescription")
       toast({
         variant: "destructive",
         title: t("careAgreementDialog.toast.acceptErrorTitle"),

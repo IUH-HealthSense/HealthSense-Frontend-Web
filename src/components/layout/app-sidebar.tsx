@@ -20,7 +20,7 @@ export function AppSidebar() {
   const roleBadgeLabel = t(`rolesShort.${effectiveRole}`, { defaultValue: effectiveRole })
 
   return (
-    <aside className="fixed left-0 top-0 z-40 flex h-screen w-[92px] flex-col select-none border-r border-shell-border bg-gradient-to-b from-white via-[#f7fdf9] to-[#eefaf4] text-shell-foreground shadow-[4px_0_24px_-10px_rgba(22,163,122,0.12)]">
+    <aside className="fixed left-0 top-0 z-40 flex h-screen w-[92px] flex-col select-none border-r border-shell-border bg-white text-shell-foreground shadow-[2px_0_16px_-10px_rgba(15,23,42,0.08)]">
       {/* Logo + vai trò */}
       <div className="flex flex-col items-center justify-center py-3.5 border-b border-shell-border">
         <Link

@@ -14,10 +14,6 @@ export function LandingFooter() {
 
   return (
     <footer className="w-full bg-slate-950 text-slate-300 relative overflow-hidden border-t border-white/10 pt-16 sm:pt-20 pb-12">
-      
-      {/* Dynamic Ambient Background Glow */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-600/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-primary-600/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         
