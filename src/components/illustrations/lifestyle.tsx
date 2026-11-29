@@ -21,6 +21,7 @@ export const LIFESTYLE_ART = {
   familyGardening: "/illustrations/family-gardening.jpg",
   babyParentsLove: "/illustrations/baby-parents-love.jpg",
   friendsParkTea: "/illustrations/friends-park-tea.jpg",
+  fallDetectionSos: "/illustrations/fall-detection-sos.jpg",
 } as const
 
 export type LifestyleArtKey = keyof typeof LIFESTYLE_ART

@@ -54,34 +54,34 @@ export function LandingFooter() {
             <ul className="space-y-2.5 text-xs sm:text-sm font-sans text-slate-400">
               <li>
                 <button 
-                  onClick={() => scrollToSection("features")} 
+                  onClick={() => scrollToSection("fall-detection")} 
                   className="hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  {t("footer.tech.hrv")}
+                  {t("footer.tech.fallDetection")}
                 </button>
               </li>
               <li>
                 <button 
-                  onClick={() => scrollToSection("features")} 
+                  onClick={() => scrollToSection("workout")} 
                   className="hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  {t("footer.tech.stacking")}
+                  {t("footer.tech.workout")}
                 </button>
               </li>
               <li>
                 <button 
-                  onClick={() => scrollToSection("features")} 
+                  onClick={() => scrollToSection("nutrition")} 
                   className="hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  {t("footer.tech.benchmark")}
+                  {t("footer.tech.nutrition")}
                 </button>
               </li>
               <li>
                 <button 
-                  onClick={() => scrollToSection("features")} 
+                  onClick={() => scrollToSection("consultation")} 
                   className="hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  {t("footer.tech.xai")}
+                  {t("footer.tech.consultation")}
                 </button>
               </li>
               <li>
@@ -111,7 +111,7 @@ export function LandingFooter() {
               </li>
               <li>
                 <button 
-                  onClick={() => scrollToSection("features")} 
+                  onClick={() => scrollToSection("fall-detection")} 
                   className="hover:text-white transition-colors cursor-pointer text-left"
                 >
                   {t("footer.about.care")}

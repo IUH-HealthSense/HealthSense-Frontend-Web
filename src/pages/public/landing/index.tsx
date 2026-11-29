@@ -11,9 +11,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { useTranslation } from "react-i18next"
 
 import { AboutSection } from "./components/AboutSection"
-import { BenefitsSection } from "./components/BenefitsSection"
-import { HowItWorksSection } from "./components/HowItWorksSection"
-import { HealthyLifeSection } from "./components/HealthyLifeSection"
+import { FeatureShowcaseSections } from "./components/FeatureShowcaseSections"
 import { CaraSection } from "./components/CaraSection"
 import { CtaSection } from "./components/CtaSection"
 import { LandingFooter } from "./components/LandingFooter"
@@ -27,8 +25,10 @@ import { getDefaultRouteForRole } from "@/constants"
 /** Nhãn của từng mục lấy từ landing:nav.<id> lúc render. */
 const navItems = [
   { id: "about" },
-  { id: "features" },
-  { id: "how" },
+  { id: "fall-detection" },
+  { id: "workout" },
+  { id: "nutrition" },
+  { id: "consultation" },
   { id: "cara" },
 ] as const
 
@@ -316,25 +316,15 @@ export default function LandingPage() {
         </div>
       </main>
 
-      {/* 01. Về HealthSense */}
+      {/* 01. Giới thiệu gọn + 3 bước hoạt động */}
       <div id="about" className="scroll-mt-20 sm:scroll-mt-24">
         <AboutSection />
       </div>
 
-      {/* 02. Bạn nhận được gì */}
-      <div id="features" className="scroll-mt-20 sm:scroll-mt-24">
-        <BenefitsSection />
-      </div>
+      {/* 02. 4 Section tính năng chuyên sâu có minh họa riêng: Té ngã SOS, Luyện tập, Dinh dưỡng, Tư vấn bác sĩ */}
+      <FeatureShowcaseSections signedIn={!!userSession} />
 
-      {/* 03. Cách hoạt động */}
-      <div id="how" className="scroll-mt-20 sm:scroll-mt-24">
-        <HowItWorksSection />
-      </div>
-
-      {/* 03b. Cuộc sống khỏe mạnh cùng gia đình, trẻ nhỏ, bạn bè */}
-      <HealthyLifeSection />
-
-      {/* 04. Trợ lý Cara */}
+      {/* 03. Trợ lý Cara */}
       <div id="cara" className="scroll-mt-20 sm:scroll-mt-24">
         <CaraSection />
       </div>

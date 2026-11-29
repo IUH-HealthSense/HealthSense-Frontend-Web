@@ -1,9 +1,11 @@
 {
   "nav": {
-    "about": "About",
-    "features": "Benefits",
-    "how": "How it works",
-    "cara": "Cara assistant",
+    "about": "Overview",
+    "fall-detection": "Fall SOS",
+    "workout": "Workouts",
+    "nutrition": "Nutrition",
+    "consultation": "Consultations",
+    "cara": "Cara AI",
     "dashboard": "Open app",
     "login": "Sign in",
     "tryIt": "Try it"
@@ -11,161 +13,136 @@
   "hero": {
     "titleLine1": "Keep an eye on your heart",
     "titleLine2": "Peace of mind every day",
-    "subtitle": "A wearable measures your heart rhythm continuously, the app nudges you when something looks off, and a cardiologist is one tap away.",
+    "subtitle": "Continuous heart-rhythm monitoring, fall detection SOS, workouts, heart-smart nutrition, and cardiologist consultations in one app.",
     "ctaDashboard": "Open app",
     "ctaJoin": "Get started",
     "ctaHowItWorks": "See how it works",
     "chips": {
-      "monitor": "Measures 24/7",
-      "alert": "Nudges you early",
-      "doctor": "Doctors on hand"
+      "monitor": "24/7 AFib screening",
+      "alert": "Fall detection SOS",
+      "doctor": "Doctors & AI on hand"
     },
     "scrollExplore": "Scroll to explore"
   },
   "scrollToTop": "Back to top",
   "about": {
-    "eyebrow": "About HealthSense",
-    "title": "A companion for your heart",
-    "p1": "Many people never know their heart is out of rhythm until a complication appears. HealthSense exists so you do not have to wait for that moment: a familiar wearable becomes the friend who listens to your heartbeat every minute.",
-    "p2": "Just wear it and live as usual. When something deserves attention, the app tells you in plain words and brings you to the right person to help.",
-    "values": {
-      "continuous": {
-        "title": "Continuous",
-        "description": "Measures day and night, nothing to switch on."
-      },
-      "accuracy": {
-        "title": "Trustworthy",
-        "description": "Only nudges when it matters, fewer false alarms."
-      },
-      "realtime": {
-        "title": "Instant",
-        "description": "A sign shows up on your phone right away."
-      },
-      "expertCare": {
-        "title": "Expert care",
-        "description": "Cardiologists review your results and advise you."
-      }
-    }
-  },
-  "benefits": {
-    "eyebrow": "What you get",
-    "title": "As simple as wearing a band",
-    "subtitle": "HealthSense takes care of the complicated parts. You only see what matters.",
-    "items": {
-      "monitor": {
-        "title": "24/7 monitoring",
-        "description": "The wearable records your heart rhythm continuously, even while you sleep, and syncs to the app."
-      },
-      "alert": {
-        "title": "Early nudges",
-        "description": "Spots signs of atrial fibrillation and tells you what to do next."
-      },
-      "doctor": {
-        "title": "Doctors on hand",
-        "description": "Share your measurements, book a consultation and chat with a cardiologist in the app."
-      },
-      "lifestyle": {
-        "title": "Food & lifestyle",
-        "description": "Heart-friendly meal and habit suggestions, personalised for you."
-      }
-    }
+    "eyebrow": "Overview & How it works",
+    "title": "Simple in three everyday steps",
+    "summary": "HealthSense combines a PPG wearable, AI atrial fibrillation screening, and proactive daily care so you stay ahead of heart risks."
   },
   "how": {
-    "eyebrow": "How it works",
-    "title": "Three steps, no tech talk",
-    "subtitle": "Wear the band, open the app, and let HealthSense and your doctor handle the rest.",
     "steps": {
       "wear": {
-        "title": "Wear the band",
-        "description": "Wear the HealthSense band like a watch and pair it with your phone once."
+        "title": "Wear & pair once",
+        "description": "Wear the HealthSense band like a watch and pair it via Bluetooth with your phone in seconds."
       },
       "watch": {
-        "title": "The app watches",
-        "description": "Your heart rhythm is monitored continuously; if something needs attention you get a notification."
+        "title": "Automatic AI screening",
+        "description": "Continuously tracks heart rate, HRV, and motion — alerting you immediately on AFib signs or sudden falls."
       },
       "care": {
-        "title": "A doctor advises",
-        "description": "When needed, book and chat with a cardiologist who already has your measurements."
+        "title": "Proactive daily care",
+        "description": "Stay active safely, track heart-friendly meals, and consult cardiologists whenever needed."
+      }
+    }
+  },
+  "showcase": {
+    "fallDetection": {
+      "eyebrow": "Emergency safety",
+      "metric": "15s cancel countdown",
+      "title": "Instant fall detection & emergency SOS alerts",
+      "subtitle": "Keep older adults protected 24/7 with wrist accelerometer sensors that recognize sudden falls automatically.",
+      "points": {
+        "sensor": {
+          "title": "Accurate impact recognition",
+          "description": "3-axis accelerometer algorithms distinguish sudden falls from everyday household movements."
+        },
+        "countdown": {
+          "title": "15-second countdown prevents false alarms",
+          "description": "Tap to cancel right on the phone if it was only a minor slip; otherwise SOS triggers automatically."
+        },
+        "alert": {
+          "title": "Immediate emergency notification",
+          "description": "Alerts loved ones with recent heart-rate context so help arrives without delay."
+        }
+      }
+    },
+    "workout": {
+      "eyebrow": "Workouts & Sports",
+      "metric": "Mobile App & Band sync",
+      "title": "Train at the right pace for your heart",
+      "subtitle": "Track daily steps, burned calories, and heart-safe workout routines tailored to your cardiovascular load.",
+      "downloadApp": "Download Android App (APK)",
+      "openSportsPage": "Open Sports hub",
+      "points": {
+        "steps": {
+          "title": "Daily step goals & weekly stats",
+          "description": "Live step tracking, active minutes, and weekly progress synced seamlessly from the mobile app."
+        },
+        "exercises": {
+          "title": "Curated exercises for every intensity",
+          "description": "Walking, cycling, yoga, stretching, and gentle routines matched to every age group."
+        },
+        "heartZone": {
+          "title": "Cardiovascular load awareness",
+          "description": "Review post-workout heart rate and HRV trends to stay active without overexerting your heart."
+        }
+      }
+    },
+    "nutrition": {
+      "eyebrow": "Food & Nutrition",
+      "metric": "629 foods + AI Vision",
+      "title": "Know how every meal supports your heart",
+      "subtitle": "Browse Vietnamese and USDA nutrition tables or snap a meal photo for instant AI calorie and sodium analysis.",
+      "points": {
+        "catalog": {
+          "title": "629 illustrated foods with 18 key nutrients",
+          "description": "Verified Vietnamese Food Composition and USDA data covering calories, sodium, potassium, magnesium, and vitamin K."
+        },
+        "afibRating": {
+          "title": "Personalized Green / Yellow / Red ratings",
+          "description": "Automatically scores foods against your doctor's AFib diet prescription and Warfarin guidelines."
+        },
+        "aiScan": {
+          "title": "Snap a meal for instant AI estimation",
+          "description": "AI Vision estimates calories, macros, and sodium against AHA daily limits and logs directly to your day."
+        }
+      }
+    },
+    "consultation": {
+      "eyebrow": "Online Consultations",
+      "metric": "Cardiology specialists",
+      "title": "Consult cardiologists with your full heart history",
+      "subtitle": "Join an online session where your doctor sees live PPG records and prescribes a tailored diet plan right away.",
+      "points": {
+        "queue": {
+          "title": "Choose your doctor with clear queue status",
+          "description": "Book an online consultation, track your queue turn, and chat securely inside HealthSense."
+        },
+        "records": {
+          "title": "One-tap PPG & HRV record sharing",
+          "description": "Your doctor reviews AFib screening history and trends directly — no manual file exports needed."
+        },
+        "prescription": {
+          "title": "Tailored diet plan & care summary",
+          "description": "Receive personalized nutrition thresholds and a saved session summary you can revisit anytime."
+        }
       }
     }
   },
   "cara": {
-    "eyebrow": "Cara assistant",
+    "eyebrow": "Cara AI Assistant",
     "title": "Ask Cara anytime",
-    "subtitle": "Cara reads your own data to answer, points you to the right page and explains everything in plain words.",
+    "subtitle": "Cara reads your own health data to explain heart metrics, review your diet prescription, and guide you to the right page.",
     "samples": {
       "latest": "How was my latest measurement?",
       "consult": "Do I have an upcoming consultation?",
-      "navigate": "Where do I change my password?"
+      "navigate": "What rules are in my doctor's diet plan?"
     },
     "note": "Available in the corner of every page in the app."
   },
   "lifestyle": {
-    "eyebrow": "Healthy life every day",
-    "title": "Cherish every moment with the people you love",
-    "subtitle": "Health technology matters most when grandparents feel safe, parents stay energized, kids play freely, and friends stay active together.",
-    "cards": {
-      "family": {
-        "tag": "Multi-gen family",
-        "title": "Peace of mind on every walk",
-        "description": "Grandparents, parents, and children enjoy sunny mornings together while HealthSense quietly watches over every heartbeat."
-      },
-      "kids": {
-        "tag": "Kids & Parents",
-        "title": "Full energy for every playtime",
-        "description": "Caring for your heart today keeps you strong and ready to run, fly kites, and laugh alongside your children every day."
-      },
-      "friends": {
-        "tag": "Active friends",
-        "title": "Move freely with your crew",
-        "description": "Jog, cycle, and stay active with friends while your wrist wearable tracks heart rate and HRV in real time."
-      },
-      "seniors": {
-        "tag": "Healthy aging",
-        "title": "Serene mornings for seniors",
-        "description": "Early detection of silent atrial fibrillation helps older adults stay active and enjoy morning routines with confidence."
-      },
-      "meal": {
-        "tag": "Family meals",
-        "title": "Heart-friendly food for everyone",
-        "description": "Browse thousands of foods and heart-smart meal tips so every family dinner is delicious, balanced, and reassuring."
-      },
-      "doctor": {
-        "tag": "Doctor by your side",
-        "title": "Cardiologists one tap away",
-        "description": "Connect smoothly with heart specialists, share measurements in one tap, and get clear advice for the whole family."
-      },
-      "picnic": {
-        "tag": "Weekend picnic",
-        "title": "Unforgettable weekends together",
-        "description": "Relax on sunny park lawns with your partner, child, and playful puppy — fresh fruit, laughter, and calm heartbeats."
-      },
-      "yoga": {
-        "tag": "Mindful balance",
-        "title": "Morning yoga with friends",
-        "description": "Ease daily stress, nurture steady heart rhythm, and boost natural HRV through calm outdoor stretching together."
-      },
-      "grandparents": {
-        "tag": "Grandparents & Kids",
-        "title": "Backyard laughter across generations",
-        "description": "Grandparents stay confident pushing swings and reading stories to grandchildren with round-the-clock heart protection."
-      },
-      "cycling": {
-        "tag": "Family cycling",
-        "title": "Weekend rides by the sunny lake",
-        "description": "Parents and kids pedaling together with colorful helmets — building strong hearts and joyful weekend memories."
-      },
-      "gardening": {
-        "tag": "Backyard garden",
-        "title": "Growing fresh food with grandparents",
-        "description": "Watering plants and harvesting crisp vegetables together turns gentle daily movement into family joy."
-      },
-      "baby": {
-        "tag": "Growing with love",
-        "title": "Strong hearts for every tiny giggle",
-        "description": "Every smile from your little one inspires proactive heart care so parents always have energy for what matters most."
-      }
-    }
+    "eyebrow": "Heart health protection for the whole family"
   },
   "cta": {
     "title": "Start listening to your heart",
@@ -174,19 +151,19 @@
     "buttonSignedIn": "Open app"
   },
   "footer": {
-    "description": "HealthSense follows your heart rhythm every day, nudges you early when something looks off and connects you with cardiologists.",
+    "description": "HealthSense monitors heart rhythm, detects falls, supports safe workouts & nutrition, and connects you with cardiologists every day.",
     "techHeading": "Features",
     "tech": {
-      "hrv": "24/7 heart monitoring",
-      "stacking": "Early nudges",
-      "benchmark": "Doctor consultations",
-      "xai": "Food & lifestyle",
+      "fallDetection": "Fall detection SOS",
+      "workout": "Workouts & Sports",
+      "nutrition": "Nutrition & AI meals",
+      "consultation": "Doctor consultations",
       "mimic": "Cara assistant"
     },
     "aboutHeading": "About",
     "about": {
-      "story": "The HealthSense story",
-      "care": "What you get",
+      "story": "Overview & How it works",
+      "care": "Core features",
       "loginPage": "Sign-in page",
       "terms": "Terms & medical disclaimer"
     },

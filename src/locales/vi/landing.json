@@ -1,8 +1,10 @@
 {
   "nav": {
-    "about": "Về chúng tôi",
-    "features": "Lợi ích",
-    "how": "Cách hoạt động",
+    "about": "Giới thiệu",
+    "fall-detection": "Té ngã SOS",
+    "workout": "Luyện tập",
+    "nutrition": "Dinh dưỡng",
+    "consultation": "Tư vấn",
     "cara": "Trợ lý Cara",
     "dashboard": "Vào ứng dụng",
     "login": "Đăng nhập",
@@ -11,161 +13,136 @@
   "hero": {
     "titleLine1": "Theo dõi nhịp tim",
     "titleLine2": "Yên tâm mỗi ngày",
-    "subtitle": "Vòng đeo đo nhịp tim liên tục, ứng dụng tự nhắc khi có dấu hiệu bất thường và kết nối bạn với bác sĩ tim mạch chỉ bằng một chạm.",
+    "subtitle": "Vòng đeo đo nhịp tim liên tục, phát hiện té ngã, quản lý tập luyện – dinh dưỡng và kết nối bác sĩ tim mạch ngay trên một ứng dụng.",
     "ctaDashboard": "Vào ứng dụng",
     "ctaJoin": "Tham gia ngay",
     "ctaHowItWorks": "Xem cách hoạt động",
     "chips": {
-      "monitor": "Đo liên tục 24/7",
-      "alert": "Nhắc ngay khi bất thường",
-      "doctor": "Bác sĩ đồng hành"
+      "monitor": "Tầm soát rung nhĩ 24/7",
+      "alert": "Phát hiện té ngã SOS",
+      "doctor": "Bác sĩ & AI đồng hành"
     },
     "scrollExplore": "Kéo xuống khám phá"
   },
   "scrollToTop": "Lên đầu trang",
   "about": {
-    "eyebrow": "Về HealthSense",
-    "title": "Người bạn đồng hành của trái tim bạn",
-    "p1": "Nhiều người không biết tim mình đang lệch nhịp cho tới khi có biến chứng. HealthSense ra đời để bạn không phải chờ tới lúc đó: chiếc vòng đeo quen thuộc trở thành người lắng nghe nhịp tim của bạn mỗi phút.",
-    "p2": "Bạn chỉ cần đeo và sống như bình thường. Khi có điều gì cần chú ý, ứng dụng nhắc bạn bằng lời dễ hiểu và đưa bạn tới đúng người có thể giúp.",
-    "values": {
-      "continuous": {
-        "title": "Liên tục",
-        "description": "Đo suốt ngày đêm, không cần bạn nhớ bật."
-      },
-      "accuracy": {
-        "title": "Đáng tin",
-        "description": "Chỉ nhắc khi thật sự cần, hạn chế báo động giả."
-      },
-      "realtime": {
-        "title": "Tức thời",
-        "description": "Có dấu hiệu là biết ngay trên điện thoại."
-      },
-      "expertCare": {
-        "title": "Có chuyên gia",
-        "description": "Bác sĩ tim mạch xem kết quả và tư vấn cho bạn."
-      }
-    }
-  },
-  "benefits": {
-    "eyebrow": "Bạn nhận được gì",
-    "title": "Đơn giản như đeo một chiếc vòng",
-    "subtitle": "Mọi thứ phức tạp để HealthSense lo. Bạn chỉ thấy những gì cần thấy.",
-    "items": {
-      "monitor": {
-        "title": "Theo dõi 24/7",
-        "description": "Vòng đeo ghi nhịp tim liên tục, kể cả khi ngủ, và tự gửi về ứng dụng."
-      },
-      "alert": {
-        "title": "Nhắc sớm khi bất thường",
-        "description": "Phát hiện dấu hiệu rung nhĩ và nhắc bạn kèm việc nên làm tiếp theo."
-      },
-      "doctor": {
-        "title": "Bác sĩ đồng hành",
-        "description": "Chia sẻ kết quả đo, đặt tư vấn và trò chuyện với bác sĩ ngay trong app."
-      },
-      "lifestyle": {
-        "title": "Ăn uống & lối sống",
-        "description": "Gợi ý thực đơn và thói quen tốt cho tim, cá nhân hoá theo bạn."
-      }
-    }
+    "eyebrow": "Giới thiệu & Cách hoạt động",
+    "title": "Đơn giản trong ba bước mỗi ngày",
+    "summary": "HealthSense kết hợp vòng đeo cảm biến PPG, AI tầm soát rung nhĩ và hệ sinh thái chăm sóc toàn diện để bạn sống khỏe chủ động."
   },
   "how": {
-    "eyebrow": "Cách hoạt động",
-    "title": "Ba bước, không cần hiểu kỹ thuật",
-    "subtitle": "Đeo vòng, mở ứng dụng, phần còn lại HealthSense và bác sĩ lo.",
     "steps": {
       "wear": {
-        "title": "Đeo vòng",
-        "description": "Đeo vòng HealthSense như một chiếc đồng hồ, kết nối với điện thoại một lần."
+        "title": "Đeo vòng & kết nối",
+        "description": "Đeo vòng tay HealthSense như đồng hồ thường và ghép nối Bluetooth với điện thoại chỉ một lần."
       },
       "watch": {
-        "title": "Ứng dụng theo dõi",
-        "description": "Nhịp tim được theo dõi liên tục; có gì cần chú ý, bạn nhận thông báo ngay."
+        "title": "AI tầm soát tự động",
+        "description": "Ghi nhận nhịp tim, HRV và chuyển động liên tục; nhắc ngay khi có dấu hiệu rung nhĩ hoặc té ngã."
       },
       "care": {
-        "title": "Bác sĩ tư vấn",
-        "description": "Khi cần, đặt lịch và trò chuyện với bác sĩ tim mạch, kết quả đo đã có sẵn."
+        "title": "Chăm sóc chủ động",
+        "description": "Kết hợp luyện tập đúng nhịp, ăn uống thân thiện tim mạch và tư vấn bác sĩ khi cần."
+      }
+    }
+  },
+  "showcase": {
+    "fallDetection": {
+      "eyebrow": "An toàn khẩn cấp",
+      "metric": "Đếm ngược hủy nhầm 15s",
+      "title": "Phát hiện té ngã tức thì & gửi cảnh báo SOS",
+      "subtitle": "Bảo vệ ông bà và người thân lớn tuổi mỗi ngày nhờ cảm biến gia tốc nhận diện cú ngã bất ngờ ngay trên cổ tay.",
+      "points": {
+        "sensor": {
+          "title": "Nhận diện va chạm chính xác",
+          "description": "Cảm biến gia tốc 3 trục phân biệt cú ngã đột ngột với vận động sinh hoạt thường ngày."
+        },
+        "countdown": {
+          "title": "Đếm ngược 15 giây chống báo giả",
+          "description": "Tự chạm hủy ngay trên điện thoại nếu chỉ trượt nhẹ; quá giờ hệ thống tự kích hoạt SOS."
+        },
+        "alert": {
+          "title": "Cảnh báo kịp thời cho người thân",
+          "description": "Gửi thông báo khẩn cấp tức thời kèm nhịp tim gần nhất để gia đình hỗ trợ nhanh."
+        }
+      }
+    },
+    "workout": {
+      "eyebrow": "Luyện tập & Thể thao",
+      "metric": "Đồng bộ App & Vòng đeo",
+      "title": "Vận động đúng nhịp, bền bỉ cho trái tim",
+      "subtitle": "Theo dõi bước chân, lượng calo tiêu hao và luyện tập các bài tập an toàn phù hợp với thể trạng tim mạch.",
+      "downloadApp": "Tải ứng dụng Android (APK)",
+      "openSportsPage": "Mở mục Thể thao",
+      "points": {
+        "steps": {
+          "title": "Đếm bước chân & mục tiêu hằng ngày",
+          "description": "Cập nhật số bước, phút vận động và thống kê theo tuần ngay trên điện thoại."
+        },
+        "exercises": {
+          "title": "Bài tập đa dạng theo cường độ",
+          "description": "Đi bộ, đạp xe, yoga, giãn cơ và dưỡng sinh với hướng dẫn thời lượng phù hợp từng nhóm tuổi."
+        },
+        "heartZone": {
+          "title": "Kiểm soát tải tim mạch khi tập",
+          "description": "Ghi nhận nhịp tim và HRV sau mỗi buổi tập để duy trì cường độ an toàn, không quá sức."
+        }
+      }
+    },
+    "nutrition": {
+      "eyebrow": "Dinh dưỡng & Thực phẩm",
+      "metric": "629 thực phẩm + AI Vision",
+      "title": "Biết rõ từng bữa ăn có tốt cho nhịp tim",
+      "subtitle": "Tra cứu bảng thành phần thực phẩm Việt Nam & quốc tế hoặc chụp ảnh đĩa ăn để AI tính calo và cảnh báo muối.",
+      "points": {
+        "catalog": {
+          "title": "629 thực phẩm có ảnh & 18 chỉ số chi tiết",
+          "description": "Đầy đủ dữ liệu từ Viện Dinh dưỡng Việt Nam và USDA: năng lượng, đạm, Natri, Kali, Magie, Vitamin K..."
+        },
+        "afibRating": {
+          "title": "Chấm màu Xanh / Vàng / Đỏ theo đơn bác sĩ",
+          "description": "Tự động đánh giá món ăn phù hợp với chế độ ăn rung nhĩ và thuốc chống đông Warfarin của riêng bạn."
+        },
+        "aiScan": {
+          "title": "Chụp ảnh món ăn, AI ước tính trong giây lát",
+          "description": "Nhận diện món ăn Việt Nam & quốc tế, ước tính calo – lượng muối (AHA) và ghi nhật ký bữa ăn trong ngày."
+        }
+      }
+    },
+    "consultation": {
+      "eyebrow": "Tư vấn trực tuyến",
+      "metric": "Bác sĩ chuyên khoa tim mạch",
+      "title": "Kết nối bác sĩ kèm trọn bộ dữ liệu sức khỏe",
+      "subtitle": "Đặt phiên tư vấn trực tuyến nhanh gọn — bác sĩ xem trực tiếp lịch sử đo PPG và kê đơn dinh dưỡng ngay trong phiên.",
+      "points": {
+        "queue": {
+          "title": "Chọn bác sĩ & vào hàng chờ minh bạch",
+          "description": "Đăng ký phiên tư vấn trực tuyến, theo dõi thứ tự và trao đổi qua khung chat bảo mật."
+        },
+        "records": {
+          "title": "Chia sẻ biểu đồ nhịp tim chỉ với một chạm",
+          "description": "Bác sĩ xem trực tiếp các lần đo rung nhĩ, HRV và xu hướng sức khỏe mà bạn không cần gửi file thủ công."
+        },
+        "prescription": {
+          "title": "Đơn ăn uống & tóm tắt chăm sóc sau phiên",
+          "description": "Bác sĩ thiết lập ngưỡng dinh dưỡng cá nhân hóa và lưu báo cáo tư vấn để bạn tra cứu bất cứ lúc nào."
+        }
       }
     }
   },
   "cara": {
-    "eyebrow": "Trợ lý Cara",
+    "eyebrow": "Trợ lý AI Cara",
     "title": "Hỏi Cara bất cứ lúc nào",
-    "subtitle": "Cara đọc dữ liệu của chính bạn để trả lời, chỉ đường tới đúng trang và giải thích mọi thứ bằng lời dễ hiểu.",
+    "subtitle": "Cara đọc dữ liệu của chính bạn để trả lời, giải thích chỉ số tim mạch, đơn ăn uống và chỉ đường tới đúng trang.",
     "samples": {
       "latest": "Lần đo gần nhất của tôi thế nào?",
       "consult": "Tôi có phiên tư vấn nào sắp tới không?",
-      "navigate": "Đổi mật khẩu ở trang nào?"
+      "navigate": "Đơn ăn uống bác sĩ kê cho tôi có lưu ý gì?"
     },
     "note": "Có sẵn ở góc màn hình trong mọi trang của ứng dụng."
   },
   "lifestyle": {
-    "eyebrow": "Nhịp sống khỏe mỗi ngày",
-    "title": "Trọn vẹn từng khoảnh khắc bên người thân yêu",
-    "subtitle": "Công nghệ y tế chỉ thật sự có ý nghĩa khi giúp ông bà an tâm, bố mẹ khỏe mạnh, trẻ nhỏ vui đùa và bạn bè tận hưởng từng ngày trọn vẹn.",
-    "cards": {
-      "family": {
-        "tag": "Gia đình 3 thế hệ",
-        "title": "Bình an trên từng bước dạo bộ",
-        "description": "Ông bà, bố mẹ và các bé cùng tận hưởng buổi sáng trong lành mà vẫn luôn có HealthSense âm thầm bảo vệ nhịp tim."
-      },
-      "kids": {
-        "tag": "Trẻ nhỏ & Bố mẹ",
-        "title": "Trọn vẹn niềm vui bên con trẻ",
-        "description": "Chăm sóc trái tim khỏe mạnh hôm nay để luôn đủ năng lượng chạy nhảy, thả diều và lớn lên cùng con mỗi ngày."
-      },
-      "friends": {
-        "tag": "Bạn bè năng động",
-        "title": "Hết mình cùng đam mê vận động",
-        "description": "Chạy bộ, đạp xe cùng hội bạn thân với thông số nhịp tim và biến thiên HRV được theo dõi liên tục trên cổ tay."
-      },
-      "seniors": {
-        "tag": "Người lớn tuổi",
-        "title": "Sống vui, sống khỏe mỗi sáng",
-        "description": "Phát hiện sớm dấu hiệu rung nhĩ thầm lặng giúp ông bà yên tâm tập dưỡng sinh và tận hưởng tuổi vàng."
-      },
-      "meal": {
-        "tag": "Bữa ăn gia đình",
-        "title": "Dinh dưỡng lành mạnh cho cả nhà",
-        "description": "Tra cứu hàng nghìn thực phẩm và thực đơn thân thiện với tim mạch để mỗi bữa cơm gia đình thêm ngon và an tâm."
-      },
-      "doctor": {
-        "tag": "Bác sĩ đồng hành",
-        "title": "Chuyên gia tim mạch luôn bên cạnh",
-        "description": "Kết nối nhanh chóng với bác sĩ tim mạch, chia sẻ trực tiếp kết quả đo và nhận lời khuyên rõ ràng cho cả gia đình."
-      },
-      "picnic": {
-        "tag": "Dã ngoại cuối tuần",
-        "title": "Hạnh phúc trọn vẹn bên gia đình nhỏ",
-        "description": "Cuối tuần thảnh thơi cùng bố mẹ, con nhỏ và thú cưng tận hưởng thiên nhiên, trái cây tươi và bầu không khí trong lành."
-      },
-      "yoga": {
-        "tag": "Thư giãn & Cân bằng",
-        "title": "Tập thở và yoga cùng hội bạn",
-        "description": "Giải tỏa căng thẳng, ổn định nhịp tim tự nhiên và cải thiện chỉ số HRV qua những buổi tập nhẹ nhàng mỗi sáng."
-      },
-      "grandparents": {
-        "tag": "Ông bà & Cháu nhỏ",
-        "title": "Tiếng cười rộn rã trong khu vườn nhà",
-        "description": "Ông bà khỏe mạnh, an tâm vui đùa đẩy xích đu và đọc truyện cùng cháu nhỏ nhờ nhịp tim luôn được bảo vệ 24/7."
-      },
-      "cycling": {
-        "tag": "Đạp xe cuối tuần",
-        "title": "Cả nhà cùng lăn bánh bên hồ xanh",
-        "description": "Bố mẹ và hai bé đội mũ bảo hiểm đạp xe rèn luyện sức bền tim mạch, gắn kết yêu thương trong nắng sớm."
-      },
-      "gardening": {
-        "tag": "Vườn rau gia đình",
-        "title": "Ông bà và cháu cùng chăm vườn xanh",
-        "description": "Tưới cây, thu hoạch cà chua và cà rốt sạch ngay sân nhà — vận động nhẹ nhàng mỗi ngày giúp tim thêm khỏe."
-      },
-      "baby": {
-        "tag": "Mầm non yêu thương",
-        "title": "Trái tim khỏe để trọn vẹn bên con",
-        "description": "Mỗi nụ cười của em bé là động lực để bố mẹ chủ động chăm sóc sức khỏe tim mạch từ những thói quen nhỏ nhất."
-      }
-    }
+    "eyebrow": "Bảo vệ sức khỏe tim mạch cho cả gia đình"
   },
   "cta": {
     "title": "Bắt đầu lắng nghe trái tim bạn",
@@ -174,19 +151,19 @@
     "buttonSignedIn": "Vào ứng dụng"
   },
   "footer": {
-    "description": "HealthSense theo dõi nhịp tim của bạn mỗi ngày, nhắc sớm khi có dấu hiệu bất thường và kết nối bạn với bác sĩ tim mạch.",
+    "description": "HealthSense theo dõi nhịp tim, phát hiện té ngã, hỗ trợ luyện tập – dinh dưỡng và kết nối bác sĩ tim mạch mỗi ngày.",
     "techHeading": "Tính năng",
     "tech": {
-      "hrv": "Theo dõi nhịp tim 24/7",
-      "stacking": "Nhắc sớm khi bất thường",
-      "benchmark": "Tư vấn bác sĩ",
-      "xai": "Ăn uống & lối sống",
+      "fallDetection": "Phát hiện té ngã SOS",
+      "workout": "Luyện tập & Thể thao",
+      "nutrition": "Dinh dưỡng & AI món ăn",
+      "consultation": "Tư vấn bác sĩ",
       "mimic": "Trợ lý Cara"
     },
     "aboutHeading": "Về chúng tôi",
     "about": {
-      "story": "Câu chuyện HealthSense",
-      "care": "Bạn nhận được gì",
+      "story": "Giới thiệu & Cách hoạt động",
+      "care": "Tính năng nổi bật",
       "loginPage": "Trang đăng nhập",
       "terms": "Điều khoản & miễn trừ y khoa"
     },
