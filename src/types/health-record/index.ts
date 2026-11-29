@@ -125,7 +125,13 @@ export interface MemberHealthRecord {
   status: RecordStatus
   predictionLabel?: PredictionLabel | null
   confidence?: number | null
+  modelVersion?: string | null
   hrvFeatures?: HRVFeatures | null
+  doctorVerifiedLabel?: PredictionLabel | null
+  doctorVerifiedBy?: string | number | null
+  doctorVerifiedAt?: string | null
+  doctorVerificationNote?: string | null
+  aiAgreed?: boolean | null
   createdAt: string
   updatedAt?: string
 }
@@ -167,9 +173,40 @@ export type HealthRecord = {
   status: HealthRecordStatus
   predictionLabel: PredictionLabel | null
   confidence: number | null
+  modelVersion?: string | null
   hrvFeatures: HrvFeatures | null
+  doctorVerifiedLabel?: PredictionLabel | null
+  doctorVerifiedBy?: string | null
+  doctorVerifiedAt?: string | null
+  doctorVerificationNote?: string | null
+  aiAgreed?: boolean | null
   createdAt: string
   updatedAt: string
+}
+
+export interface AiModelAgreementRow {
+  modelVersion: string
+  verifiedCount: number
+  agreedCount: number
+  disagreedCount: number
+  agreementRate: number | null
+}
+
+export interface AiConfusionPairRow {
+  aiLabel: PredictionLabel
+  doctorLabel: PredictionLabel
+  count: number
+}
+
+export interface AiClinicalAgreementResponse {
+  totalCompleted: number
+  totalVerified: number
+  agreedCount: number
+  disagreedCount: number
+  agreementRate: number | null
+  byModelVersion: AiModelAgreementRow[]
+  confusionMatrix: AiConfusionPairRow[]
+  recentDisagreements: HealthRecord[]
 }
 
 export type GetHealthRecordsParams = {

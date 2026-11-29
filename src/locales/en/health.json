@@ -126,6 +126,12 @@
         "Total_Power": "Total HRV spectral power"
       }
     },
+    "doctorVerification": {
+      "title": "Doctor Clinical Verification",
+      "agreed": "A cardiologist has reviewed this recording and confirmed the AI screening verdict.",
+      "corrected": "A cardiologist reviewed this recording and updated the clinical verdict to {{label}}.",
+      "verifiedAt": "Verified at: {{date}}"
+    },
     "avgHeartRate": "Avg. heart rate",
     "lfHfRatio": "LF/HF ratio",
     "hrvTitle": "Heart Rate Variability (HRV) metrics",

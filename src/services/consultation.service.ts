@@ -450,6 +450,16 @@ export const consultationApi = {
       `/api/doctor/consultation-sessions/${sessionId}/health-records/${recordId}/attention/review`
     )
   },
+  verifyDoctorScopedRecordClinically(
+    sessionId: string | number,
+    recordId: string | number,
+    payload: { verifiedLabel: "NORMAL" | "AFIB" | "AFIB_SUSPECTED" | "UNCERTAIN"; note?: string }
+  ) {
+    return axiosClient.patch<ApiResponse<DoctorScopedHealthRecordResponse>, ApiResponse<DoctorScopedHealthRecordResponse>>(
+      `/api/doctor/consultation-sessions/${sessionId}/health-records/${recordId}/clinical-verification`,
+      payload
+    )
+  },
   requestSessionTermination(sessionId: string | number, payload: RequestSessionTerminationRequest) {
     return axiosClient.post<ApiResponse<ConsultationSessionItem>, ApiResponse<ConsultationSessionItem>>(
       `/api/consultation-sessions/${sessionId}/termination-request`,

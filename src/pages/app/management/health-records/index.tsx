@@ -10,6 +10,7 @@ import { HealthRecordsFilters } from "@/pages/app/management/health-records/comp
 import { HealthRecordDetailDialog } from "@/pages/app/management/health-records/components/HealthRecordDetailDialog"
 import { HealthRecordCreateDialog } from "@/pages/app/management/health-records/components/HealthRecordCreateDialog"
 import { SystemStatisticsChart } from "@/pages/app/management/health-records/components/SystemStatisticsChart"
+import { AiClinicalAgreementCard } from "@/pages/app/management/health-records/components/AiClinicalAgreementCard"
 import { adminHealthRecordApi } from "@/services"
 import type { HealthRecord, GetHealthRecordsParams, PaginatedResponse, HealthRecordStatus, PredictionLabel } from "@/types/health-record"
 
@@ -84,6 +85,8 @@ export default function AdminHealthRecordsPage() {
         />
 
         <SystemStatisticsChart />
+
+        <AiClinicalAgreementCard onInspectRecord={setSelectedRecordForView} />
 
         <HealthRecordsFilters onFilterChange={handleFilterChange} />
 

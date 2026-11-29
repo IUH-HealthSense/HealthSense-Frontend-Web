@@ -8,6 +8,7 @@ import {
   Download,
   Loader2,
   Printer,
+  ShieldCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -150,6 +151,40 @@ export function HealthRecordDetailModal({ record, isOpen, onClose }: HealthRecor
             </div>
           )}
         </div>
+
+        {/* Doctor Clinical Verification Banner (Human-in-the-Loop) */}
+        {activeRecord.doctorVerifiedLabel && (
+          <div className="rounded-2xl border border-primary-200 bg-primary-50/60 p-4 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary-900">
+                <ShieldCheck className="w-4 h-4 text-primary-600" />
+                <span>{t("recordDetail.doctorVerification.title")}</span>
+              </div>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white border border-primary-200 text-primary-700">
+                {activeRecord.doctorVerifiedLabel}
+              </span>
+            </div>
+            <p className="text-xs text-slate-700">
+              {activeRecord.aiAgreed
+                ? t("recordDetail.doctorVerification.agreed")
+                : t("recordDetail.doctorVerification.corrected", {
+                    label: activeRecord.doctorVerifiedLabel,
+                  })}
+            </p>
+            {activeRecord.doctorVerificationNote && (
+              <p className="text-xs text-slate-600 italic bg-white/80 rounded-lg px-3 py-1.5 border border-primary-100">
+                “{activeRecord.doctorVerificationNote}”
+              </p>
+            )}
+            {activeRecord.doctorVerifiedAt && (
+              <p className="text-[11px] text-slate-500">
+                {t("recordDetail.doctorVerification.verifiedAt", {
+                  date: formatRecordDate(activeRecord.doctorVerifiedAt),
+                })}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Waveform + Poincaré + SQI */}
         <MeasurementVisuals features={features} />

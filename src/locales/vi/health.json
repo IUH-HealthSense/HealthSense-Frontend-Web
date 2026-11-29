@@ -126,6 +126,12 @@
         "Total_Power": "Tổng năng lượng phổ HRV"
       }
     },
+    "doctorVerification": {
+      "title": "Xác nhận lâm sàng của Bác sĩ",
+      "agreed": "Bác sĩ chuyên khoa đã đối soát và đồng thuận với kết luận sàng lọc của AI.",
+      "corrected": "Bác sĩ chuyên khoa đã kiểm định lại bản ghi này và hiệu chỉnh kết luận lâm sàng thành {{label}}.",
+      "verifiedAt": "Xác nhận lúc: {{date}}"
+    },
     "avgHeartRate": "Nhịp tim TB",
     "lfHfRatio": "Tỷ lệ LF/HF",
     "hrvTitle": "Các chỉ số Biến thiên Nhịp tim (HRV)",

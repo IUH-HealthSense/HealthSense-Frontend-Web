@@ -10,6 +10,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { MeasurementVisuals } from "@/pages/app/general/afib-history/components/MeasurementVisuals"
+import { XaiExplanationCard } from "@/pages/app/general/afib-history/components/XaiExplanationCard"
 import { adminHealthRecordApi } from "@/services/health-record.service"
 import type { HRVFeatures, HealthRecord } from "@/types/health-record"
 import { formatRecordDate } from "@/lib/formatters"
@@ -96,9 +97,30 @@ export function HealthRecordDetailDialog({ record, open, onOpenChange }: HealthR
             </div>
           </div>
 
+          {activeRecord.doctorVerifiedLabel && (
+            <div className="mb-6 rounded-xl border border-primary-200 bg-primary-50/50 p-3.5 text-xs space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-primary-900">Doctor Clinical Verification (HITL)</span>
+                <Badge variant={activeRecord.aiAgreed ? "secondary" : "destructive"}>
+                  {activeRecord.doctorVerifiedLabel}
+                  {activeRecord.aiAgreed ? " · Agreed AI" : " · Corrected AI"}
+                </Badge>
+              </div>
+              {activeRecord.doctorVerificationNote && (
+                <p className="text-slate-700 italic">“{activeRecord.doctorVerificationNote}”</p>
+              )}
+              {activeRecord.doctorVerifiedAt && (
+                <p className="text-[11px] text-slate-500">
+                  Verified at: {formatRecordDate(activeRecord.doctorVerifiedAt)}
+                </p>
+              )}
+            </div>
+          )}
+
           {activeRecord.hrvFeatures && (
-            <div className="mb-6">
+            <div className="mb-6 space-y-4">
               <MeasurementVisuals features={activeRecord.hrvFeatures as HRVFeatures} />
+              <XaiExplanationCard features={activeRecord.hrvFeatures as HRVFeatures} />
             </div>
           )}
 

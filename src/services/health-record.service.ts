@@ -1,6 +1,7 @@
 import axiosClient from "@/lib/axiosClient"
 import type { ApiResponse, PageResponse } from "@/types/base"
 import type {
+  AiClinicalAgreementResponse,
   CreateHealthRecordDto,
   GetHealthRecordsParams,
   HealthRecord,
@@ -183,5 +184,19 @@ export const adminHealthRecordApi = {
       ApiResponse<HealthRecord>,
       ApiResponse<HealthRecord>
     >("/api/admin/health-records", payload)
+  },
+
+  getAiClinicalAgreement() {
+    return axiosClient.get<
+      ApiResponse<AiClinicalAgreementResponse>,
+      ApiResponse<AiClinicalAgreementResponse>
+    >("/api/admin/health-records/ai-agreement")
+  },
+
+  exportActiveLearningCsv() {
+    return axiosClient.get<Blob, Blob>(
+      "/api/admin/health-records/ai-agreement/export-csv",
+      { responseType: "blob" }
+    )
   },
 }

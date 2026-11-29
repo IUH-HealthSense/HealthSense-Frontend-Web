@@ -980,7 +980,13 @@ export interface DoctorScopedHealthRecordResponse {
     fileSize?: number
     predictionLabel?: string
     confidence?: number
+    modelVersion?: string | null
     hrvFeatures?: Record<string, unknown> | null
+    doctorVerifiedLabel?: "NORMAL" | "AFIB" | "AFIB_SUSPECTED" | "UNCERTAIN" | null
+    doctorVerifiedBy?: string | number | null
+    doctorVerifiedAt?: string | null
+    doctorVerificationNote?: string | null
+    aiAgreed?: boolean | null
   }
   initialAttachedRecord: boolean
   attention?: ConsultationAttentionResponse | null
