@@ -7,7 +7,6 @@ import type {
   AvatarPresignedUrlResponse,
   IdentityCardPresignedUrlRequest,
   IdentityCardPresignedUrlResponse,
-  MemberDetailResponse,
   ProfileUpdateRequest,
   UserResponse,
 } from "@/types/profile"
@@ -21,17 +20,6 @@ export const profileApi = {
     return axiosClient.get<ApiResponse<UserResponse>, ApiResponse<UserResponse>>(
       "/api/users/me"
     )
-  },
-
-  /**
-   * Get rich member details (including record count and latest health record)
-   * GET /api/users/me/detail
-   */
-  getMeDetail() {
-    return axiosClient.get<
-      ApiResponse<MemberDetailResponse>,
-      ApiResponse<MemberDetailResponse>
-    >("/api/users/me/detail")
   },
 
   /**

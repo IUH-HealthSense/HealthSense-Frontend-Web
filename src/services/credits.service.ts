@@ -19,10 +19,7 @@ import type {
   CreditOrderDetail,
   CreditOrderSummary,
   CreditPackage,
-  CreditRecoveryResult,
-  CreditSessionRefundRequest,
   CreditWallet,
-  CreditWalletReconciliation,
   CreditLedgerEntry,
   MemberCreditPaymentOverview,
   MemberCreditPaymentOverviewParams,
@@ -304,47 +301,6 @@ export const creditsApi = {
       headers: {
         "Idempotency-Key": idempotencyKey,
       },
-    })
-  },
-
-  /**
-   * ADMIN API 9: Bồi hoàn lượt tư vấn cho phiên (Session Refund)
-   * POST /api/admin/credits/sessions/refund
-   */
-  adminRefundSession(payload: CreditSessionRefundRequest, idempotencyKey: string) {
-    return axiosClient.post<
-      ApiResponse<CreditMutationResponse>,
-      ApiResponse<CreditMutationResponse>
-    >("/api/admin/credits/sessions/refund", payload, {
-      headers: {
-        "Idempotency-Key": idempotencyKey,
-      },
-    })
-  },
-
-  /**
-   * ADMIN API 10: Báo cáo đối soát ví và ledger (Reconciliation)
-   * GET /api/admin/credits/reconciliation
-   */
-  adminGetReconciliation(memberId?: string) {
-    return axiosClient.get<
-      ApiResponse<CreditWalletReconciliation[]>,
-      ApiResponse<CreditWalletReconciliation[]>
-    >("/api/admin/credits/reconciliation", {
-      params: memberId ? { memberId } : undefined,
-    })
-  },
-
-  /**
-   * ADMIN API 11: Rà soát & thu hồi các lượt mồ côi (Recovery)
-   * POST /api/admin/credits/recovery
-   */
-  adminRunRecovery(limit: number = 50) {
-    return axiosClient.post<
-      ApiResponse<CreditRecoveryResult>,
-      ApiResponse<CreditRecoveryResult>
-    >("/api/admin/credits/recovery", undefined, {
-      params: { limit },
     })
   },
 }
