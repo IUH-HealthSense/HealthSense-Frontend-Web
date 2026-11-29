@@ -19,6 +19,7 @@ import {
 import { healthRecordApi } from "@/services"
 import type { MemberHealthRecord } from "@/types/health-record"
 import { MeasurementVisuals } from "./MeasurementVisuals"
+import { XaiExplanationCard } from "./XaiExplanationCard"
 import { printAfibReport } from "../utils/print-afib-report"
 
 interface HealthRecordDetailModalProps {
@@ -206,6 +207,9 @@ export function HealthRecordDetailModal({ record, isOpen, onClose }: HealthRecor
             <p className="text-[11px] text-muted-foreground pt-1">{t("recordDetail.temporal.note")}</p>
           </div>
         )}
+
+        {/* Giải thích quyết định AI (XAI: Đồng thuận 3 mô hình & đóng góp từng chỉ số HRV/PPG) */}
+        <XaiExplanationCard features={features} />
 
         {/* 4 Core Physiological Metrics */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

@@ -173,6 +173,31 @@ export function printAfibReport(record: MemberHealthRecord, t: TFunction): boole
     `
   }
 
+  const xai = features.xaiExplanation ?? features.windowAnalysis?.xaiExplanation
+  if (xai && ((xai.baseModels && xai.baseModels.length > 0) || (xai.topFactors && xai.topFactors.length > 0))) {
+    const modelsHtml = (xai.baseModels ?? [])
+      .map(
+        (m) =>
+          `<div class="win-chip win-neutral"><div class="win-range">${escapeHtml(m.name)}</div><div class="win-val">${(m.probability * 100).toFixed(1)}%</div></div>`
+      )
+      .join("")
+    const factorsHtml = (xai.topFactors ?? [])
+      .map((f) => {
+        const sign = f.contribution >= 0 ? "+" : ""
+        const cls = f.direction === "afib" ? "text-danger" : ""
+        return `<tr><td><strong>${escapeHtml(f.feature)}</strong></td><td>${escapeHtml(f.value.toFixed(3))}</td><td class="${cls}"><strong>${sign}${(f.contribution * 100).toFixed(1)}%</strong> (${escapeHtml(f.direction === "afib" ? t("recordDetail.xai.legendAfib") : t("recordDetail.xai.legendNormal"))})</td></tr>`
+      })
+      .join("")
+    windowSectionHtml += `
+      <section class="card">
+        <div class="section-title">${escapeHtml(t("recordDetail.xai.title"))}</div>
+        ${typeof xai.sigmaDis === "number" ? `<div class="muted small">σ_dis = ${xai.sigmaDis.toFixed(3)}</div>` : ""}
+        ${modelsHtml ? `<div class="win-grid">${modelsHtml}</div>` : ""}
+        ${factorsHtml ? `<table style="margin-top:10px"><thead><tr><th>${escapeHtml(t("recordDetail.table.metric"))}</th><th>${escapeHtml(t("recordDetail.table.value"))}</th><th>${escapeHtml(t("recordDetail.xai.factorsTitle"))}</th></tr></thead><tbody>${factorsHtml}</tbody></table>` : ""}
+      </section>
+    `
+  }
+
   const hrvRows = [
     {
       name: "Mean_NN",

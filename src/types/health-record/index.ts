@@ -37,6 +37,29 @@ export interface AnalysisWindow {
   reason?: string
 }
 
+export interface XaiBaseModel {
+  name: string
+  probability: number
+}
+
+export interface XaiFactor {
+  feature: string
+  value: number
+  contribution: number
+  direction: "afib" | "normal"
+}
+
+export interface XaiExplanation {
+  method: string
+  windowIndex?: number | null
+  windowRangeS?: [number, number] | null
+  pMeta?: number | null
+  sigmaDis?: number | null
+  consensus?: "high" | "moderate" | "low" | null
+  baseModels: XaiBaseModel[]
+  topFactors: XaiFactor[]
+}
+
 export interface WindowAnalysis {
   windowSeconds: number
   stepSeconds: number
@@ -48,10 +71,12 @@ export interface WindowAnalysis {
   alert: boolean
   alertBranch: "five_window_persistence" | "two_window_high_confidence" | null
   alertTimeS: number | null
+  xaiExplanation?: XaiExplanation
 }
 
 export interface HRVFeatures {
   windowAnalysis?: WindowAnalysis
+  xaiExplanation?: XaiExplanation
   afAlert?: boolean
   HR_mean?: number
   Mean_NN?: number
