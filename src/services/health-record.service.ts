@@ -8,7 +8,6 @@ import type {
   HealthStatisticsResponse,
   MemberHealthRecord,
   PaginatedResponse,
-  PresignedUrlRequest,
   PresignedUrlResponse,
   SystemHealthStat,
 } from "@/types/health-record"
@@ -88,28 +87,6 @@ export const healthRecordApi = {
         "Content-Type": "multipart/form-data",
       },
     })
-  },
-
-  /**
-   * Request Presigned URL for S3 upload
-   * POST /api/health-records/presigned-url
-   */
-  createPresignedUrl(payload: PresignedUrlRequest) {
-    return axiosClient.post<
-      ApiResponse<PresignedUrlResponse>,
-      ApiResponse<PresignedUrlResponse>
-    >("/api/health-records/presigned-url", payload)
-  },
-
-  /**
-   * Confirm upload after S3 direct transfer
-   * POST /api/health-records/{id}/confirm
-   */
-  confirmUpload(id: string | number) {
-    return axiosClient.post<
-      ApiResponse<MemberHealthRecord>,
-      ApiResponse<MemberHealthRecord>
-    >(`/api/health-records/${id}/confirm`)
   },
 
   /**

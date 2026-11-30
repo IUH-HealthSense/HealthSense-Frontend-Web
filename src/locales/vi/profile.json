@@ -88,7 +88,7 @@
   "form": {
     "title": "Cập nhật hồ sơ & Định danh cá nhân",
     "requiredNote": "Các trường đánh dấu <mark>*</mark> là bắt buộc.",
-    "section1": "1. Thông tin cá nhân cơ bản",
+    "section1": "Thông tin cá nhân cơ bản",
     "displayNamePlaceholder": "Nhập họ và tên hiển thị",
     "phonePlaceholder": "VD: 0909 123 456",
     "addressPlaceholder": "Nhập địa chỉ, số nhà, phường/xã, quận/huyện, tỉnh/thành phố",
@@ -124,7 +124,7 @@
     "cccdUploadError": "Không thể tải lên ảnh CCCD.",
     "saveSuccessMessage": "Cập nhật thông tin hồ sơ và định danh thành công.",
     "saveSuccessTitle": "Cập nhật hồ sơ thành công",
-    "saveSuccessDescription": "Thông tin cá nhân và CCCD của bạn đã được lưu.",
+    "saveSuccessDescription": "Thông tin cá nhân của bạn đã được lưu.",
     "saveFailed": "Cập nhật hồ sơ thất bại."
   }
 }

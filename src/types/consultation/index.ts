@@ -302,49 +302,6 @@ export interface CareServicePackage {
   updatedAt?: string
 }
 
-export interface CreateCareServicePackagePayload {
-  code: string
-  name: string
-  description?: string | null
-  shortDescription?: string | null
-  detailedDescription?: string | null
-  priceAmount: number
-  currency?: string
-  durationDays: number
-  renewable: boolean
-  requiredSpecialty?: DoctorSpecialty | null
-  specialty?: DoctorSpecialty | null // legacy fallback
-  supportPolicy?: CareServiceSupportPolicy | null
-  termsPolicyReference?: string | null
-  limitations?: string | null // legacy fallback
-  maxExtensionsAllowed?: number | null
-  includedServices?: CareServiceCode[] | null
-  includedServiceTypes?: string[] | null // legacy fallback
-  excludedServices?: CareServiceCode[] | null
-  excludedServiceTypes?: string[] | null // legacy fallback
-}
-
-export interface UpdateCareServicePackagePayload {
-  name: string
-  description?: string | null
-  shortDescription?: string | null
-  detailedDescription?: string | null
-  priceAmount: number
-  currency?: string
-  durationDays: number
-  renewable: boolean
-  requiredSpecialty?: DoctorSpecialty | null
-  specialty?: DoctorSpecialty | null // legacy fallback
-  supportPolicy?: CareServiceSupportPolicy | null
-  termsPolicyReference?: string | null
-  limitations?: string | null // legacy fallback
-  maxExtensionsAllowed?: number | null
-  includedServices?: CareServiceCode[] | null
-  includedServiceTypes?: string[] | null // legacy fallback
-  excludedServices?: CareServiceCode[] | null
-  excludedServiceTypes?: string[] | null // legacy fallback
-}
-
 export interface CareHistoryEpisodeResponse {
   sessionId: number | string
   memberId: number | string
@@ -694,19 +651,6 @@ export interface RejectConsultationRequestPayload {
   rejectionReason: string
 }
 
-export interface AdminCreateConsultationSessionPayload {
-  memberId: string | number
-  doctorId: string | number
-  healthRecordId?: string | number | null
-  startedAt?: string | null
-  endsAt: string
-  supportEndsAt?: string | null
-  initialSystemMessage?: string | null
-  overrideReason: string
-  serviceScope: string
-  packageId?: number | string | null
-}
-
 export interface ConsultationRenewalResponse {
   id: number | string
   sessionId: number | string
@@ -747,11 +691,6 @@ export interface RequestConsultationRenewalPayload {
   packageFamilyId?: number
 }
 
-export interface DecideConsultationRenewalPayload {
-  approved: boolean
-  rejectionReason?: string | null
-}
-
 export interface SessionExtensionResponse {
   id: number | string
   sessionId: number | string
@@ -778,11 +717,6 @@ export interface CloseConsultationPayload {
   closeReason: string
   terminationReason?: CareTerminationReason | null
   meaningfulCareOccurred?: boolean | null
-}
-
-export interface RequestSessionTerminationRequest {
-  reason: CareTerminationReason
-  details: string
 }
 
 export interface ConsultationMoreInfoCycleResponse {

@@ -88,7 +88,7 @@
   "form": {
     "title": "Update profile & personal identification",
     "requiredNote": "Fields marked with <mark>*</mark> are required.",
-    "section1": "1. Basic personal information",
+    "section1": "Basic personal information",
     "displayNamePlaceholder": "Enter your display name",
     "phonePlaceholder": "e.g. 0909 123 456",
     "addressPlaceholder": "Enter your address: house number, ward/commune, district, province/city",
@@ -124,7 +124,7 @@
     "cccdUploadError": "Could not upload the Citizen ID image.",
     "saveSuccessMessage": "Profile and identification information updated successfully.",
     "saveSuccessTitle": "Profile updated",
-    "saveSuccessDescription": "Your personal information and Citizen ID have been saved.",
+    "saveSuccessDescription": "Your personal information has been saved.",
     "saveFailed": "Failed to update profile."
   }
 }

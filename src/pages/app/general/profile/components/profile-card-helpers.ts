@@ -1,14 +1,5 @@
-import i18n from "@/lib/i18n"
 import { profileApi } from "@/services"
 import type { ProfileAccountStatus, ProfileUpdateRequest, UserResponse } from "@/types/profile"
-
-export type CccdSide = "FRONT" | "BACK"
-
-export interface PreviewImageState {
-  url: string
-  title: string
-  rotate: number
-}
 
 export interface ProfileFormState {
   displayName: string
@@ -16,13 +7,6 @@ export interface ProfileFormState {
   dateOfBirth: string
   gender: string
   address: string
-  citizenId: string
-  bankAccount: string
-  healthInsuranceNumber: string
-  identityCardFrontUrl: string
-  identityCardBackUrl: string
-  identityCardFrontRotate: number
-  identityCardBackRotate: number
 }
 
 export function createProfileFormState(user: UserResponse): ProfileFormState {
@@ -32,23 +16,7 @@ export function createProfileFormState(user: UserResponse): ProfileFormState {
     dateOfBirth: user.dateOfBirth || "",
     gender: user.gender || "MALE",
     address: user.address || "",
-    citizenId: user.citizenId || "",
-    bankAccount: user.bankAccount || "",
-    healthInsuranceNumber: user.healthInsuranceNumber || "",
-    identityCardFrontUrl: user.identityCardFrontUrl || "",
-    identityCardBackUrl: user.identityCardBackUrl || "",
-    identityCardFrontRotate: user.identityCardFrontRotate ?? 0,
-    identityCardBackRotate: user.identityCardBackRotate ?? 0,
   }
-}
-
-export function maskSensitiveText(val?: string): string {
-  if (!val) return i18n.t("profile:card.notProvided")
-  if (val.length <= 4) return "****"
-  const visibleLength = Math.min(4, Math.floor(val.length / 3))
-  const prefix = val.substring(0, visibleLength)
-  const suffix = val.substring(val.length - visibleLength)
-  return `${prefix}${"*".repeat(Math.max(4, val.length - visibleLength * 2))}${suffix}`
 }
 
 export function getStatusBadgeStyle(status?: ProfileAccountStatus): {
@@ -101,7 +69,6 @@ export function validateProfileForm(state: ProfileFormState) {
   if (state.displayName.length > 120) return "validation.displayNameTooLong" as const
   if (state.phone && state.phone.length > 30) return "validation.phoneTooLong" as const
   if (state.dateOfBirth && !/^\d{4}-\d{2}-\d{2}$/.test(state.dateOfBirth)) return "validation.dateOfBirthFormat" as const
-  if (state.citizenId && state.citizenId.length > 20) return "validation.citizenIdTooLong" as const
   return null
 }
 
@@ -112,13 +79,6 @@ export function buildProfileUpdatePayload(state: ProfileFormState): ProfileUpdat
     dateOfBirth: state.dateOfBirth || undefined,
     gender: state.gender || undefined,
     address: state.address.trim() || undefined,
-    citizenId: state.citizenId.trim() || undefined,
-    bankAccount: state.bankAccount.trim() || undefined,
-    healthInsuranceNumber: state.healthInsuranceNumber.trim() || undefined,
-    identityCardFrontUrl: state.identityCardFrontUrl.trim() || undefined,
-    identityCardBackUrl: state.identityCardBackUrl.trim() || undefined,
-    identityCardFrontRotate: state.identityCardFrontRotate,
-    identityCardBackRotate: state.identityCardBackRotate,
   }
 }
 
@@ -138,20 +98,5 @@ export async function uploadProfileAvatarToS3(file: File, presignErrorMessage: s
   }
   await profileApi.uploadFileToS3(uploadUrl, file, contentType)
   await profileApi.updateMe({ avatarUrl: publicUrl })
-  return publicUrl
-}
-
-export async function uploadProfileCccdToS3(file: File, side: CccdSide, presignErrorMessage: string) {
-  const contentType = resolveFileContentType(file)
-  const presignRes = await profileApi.generateIdentityCardPresignedUrl({
-    fileName: file.name.trim(),
-    contentType,
-    cardSide: side,
-  })
-  const { uploadUrl, publicUrl } = presignRes.data || {}
-  if (!uploadUrl || !publicUrl) {
-    throw new Error(presignErrorMessage)
-  }
-  await profileApi.uploadFileToS3(uploadUrl, file, contentType)
   return publicUrl
 }

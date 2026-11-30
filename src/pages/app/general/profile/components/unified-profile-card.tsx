@@ -15,13 +15,9 @@ import {
   getRoleLabelKey,
   getStatusBadgeStyle,
   uploadProfileAvatarToS3,
-  uploadProfileCccdToS3,
   validateProfileForm,
-  type CccdSide,
-  type PreviewImageState,
   type ProfileFormState,
 } from "./profile-card-helpers"
-import { ProfileCccdLightbox } from "./profile-cccd-lightbox"
 import { ProfileEditForm } from "./profile-edit-form"
 import { ProfileViewSection } from "./profile-view-section"
 
@@ -173,14 +169,8 @@ function UnifiedProfileCardContent({ user, onSave, onAvatarUpdate, loading = fal
   const setUserSession = useAuthStore((state) => state.setUserSession)
 
   const avatarInputRef = useRef<HTMLInputElement>(null)
-  const frontCccdInputRef = useRef<HTMLInputElement>(null)
-  const backCccdInputRef = useRef<HTMLInputElement>(null)
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
-  const [uploadingFrontCccd, setUploadingFrontCccd] = useState(false)
-  const [uploadingBackCccd, setUploadingBackCccd] = useState(false)
-  const [previewImage, setPreviewImage] = useState<PreviewImageState | null>(null)
-  const [showSensitive, setShowSensitive] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [formState, setFormState] = useState<ProfileFormState>(() => createProfileFormState(user))
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -216,55 +206,6 @@ function UnifiedProfileCardContent({ user, onSave, onAvatarUpdate, loading = fal
       setUploadingAvatar(false)
       if (avatarInputRef.current) avatarInputRef.current.value = ""
     }
-  }
-
-  const handleCccdFileUpload = async (file: File, side: CccdSide) => {
-    const isFront = side === "FRONT"
-    if (file.size > 10 * 1024 * 1024) {
-      toast({ variant: "destructive", title: t("toast.fileTooLarge"), description: t("toast.cccdTooLarge") })
-      return
-    }
-    const setUploading = isFront ? setUploadingFrontCccd : setUploadingBackCccd
-    const inputRef = isFront ? frontCccdInputRef : backCccdInputRef
-    setUploading(true)
-    try {
-      const publicUrl = await uploadProfileCccdToS3(file, side, t("toast.cccdPresignError"))
-      setFormState((prev) =>
-        isFront
-          ? { ...prev, identityCardFrontUrl: publicUrl, identityCardFrontRotate: 0 }
-          : { ...prev, identityCardBackUrl: publicUrl, identityCardBackRotate: 0 }
-      )
-      toast({
-        title: isFront ? t("toast.cccdFrontSuccess") : t("toast.cccdBackSuccess"),
-        description: t("toast.cccdSuccessDescription"),
-      })
-    } catch (err: unknown) {
-      console.error("Failed to upload CCCD:", err)
-      toast({
-        variant: "destructive",
-        title: t("toast.uploadFailed"),
-        description: extractProfileErrorMessage(err, t("toast.cccdUploadError")),
-      })
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
-
-  const handleRotateCccd = (side: CccdSide, delta: 1 | -1) => {
-    setFormState((prev) =>
-      side === "FRONT"
-        ? { ...prev, identityCardFrontRotate: (prev.identityCardFrontRotate + delta + 4) % 4 }
-        : { ...prev, identityCardBackRotate: (prev.identityCardBackRotate + delta + 4) % 4 }
-    )
-  }
-
-  const handleRemoveCccd = (side: CccdSide) => {
-    setFormState((prev) =>
-      side === "FRONT"
-        ? { ...prev, identityCardFrontUrl: "", identityCardFrontRotate: 0 }
-        : { ...prev, identityCardBackUrl: "", identityCardBackRotate: 0 }
-    )
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -309,40 +250,18 @@ function UnifiedProfileCardContent({ user, onSave, onAvatarUpdate, loading = fal
         <ProfileAlerts errorMsg={errorMsg} successMsg={successMsg} isEditing={isEditing} />
 
         {!isEditing ? (
-          <ProfileViewSection
-            user={user}
-            showSensitive={showSensitive}
-            onToggleSensitive={() => setShowSensitive((prev) => !prev)}
-            onPreviewImage={setPreviewImage}
-          />
+          <ProfileViewSection user={user} />
         ) : (
           <ProfileEditForm
             formState={formState}
             loading={loading}
-            uploadingFrontCccd={uploadingFrontCccd}
-            uploadingBackCccd={uploadingBackCccd}
-            frontCccdInputRef={frontCccdInputRef}
-            backCccdInputRef={backCccdInputRef}
             onFieldChange={updateField}
-            onUploadCccd={handleCccdFileUpload}
-            onRotate={handleRotateCccd}
-            onRemoveCccd={handleRemoveCccd}
             onReset={handleReset}
             onSubmit={handleSubmit}
           />
         )}
       </div>
 
-      <ProfileCccdLightbox
-        previewImage={previewImage}
-        onClose={() => setPreviewImage(null)}
-        onRotateLeft={() =>
-          setPreviewImage((prev) => (prev ? { ...prev, rotate: (prev.rotate - 1 + 4) % 4 } : null))
-        }
-        onRotateRight={() =>
-          setPreviewImage((prev) => (prev ? { ...prev, rotate: (prev.rotate + 1) % 4 } : null))
-        }
-      />
     </div>
   )
 }
