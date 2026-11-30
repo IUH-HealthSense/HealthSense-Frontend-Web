@@ -57,6 +57,15 @@ function AppGeneralHomeRedirect() {
   return <Navigate to={getDefaultGeneralRouteForRole(userSession?.role)} replace />
 }
 
+/** Quản trị tư vấn thuộc Management; giữ link cũ và query cho bookmark. */
+function GeneralConsultationsRoute() {
+  const role = useAuthStore((state) => state.userSession?.role)
+  if (role === USER_ROLES.SUPER_ADMIN || role === USER_ROLES.ADMIN) {
+    return <RedirectPreserveQuery to="/app/management/consultations" />
+  }
+  return <ConsultationsPage />
+}
+
 const wrap = (node: React.ReactNode) => <LazyElement>{node}</LazyElement>
 
 /**
@@ -210,7 +219,7 @@ export const router = createBrowserRouter([
           {
             path: "consultations",
             children: [
-              { index: true, element: wrap(<ConsultationsPage />) },
+              { index: true, element: wrap(<GeneralConsultationsRoute />) },
               { path: ":sessionId", element: wrap(<MemberSessionWorkspacePage />) },
               { path: "payment/result", element: wrap(<PaymentResultPage />) },
               { path: "payment/cancel", element: wrap(<PaymentResultPage />) },
@@ -296,6 +305,14 @@ export const router = createBrowserRouter([
             element: (
               <ProtectedRoute allowedRoles={[USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]}>
                 {wrap(<AdminCreditOperationsPage />)}
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "consultations",
+            element: (
+              <ProtectedRoute allowedRoles={[USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]}>
+                {wrap(<ConsultationsPage />)}
               </ProtectedRoute>
             ),
           },

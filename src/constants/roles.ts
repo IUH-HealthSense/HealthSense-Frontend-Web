@@ -18,7 +18,7 @@ export function roleLabel(role?: string | null): string {
 /** Trang mặc định của phân hệ Cá nhân (/app/general) theo vai trò; staff cũng có vài trang ở đây. */
 export function getDefaultGeneralRouteForRole(role?: string | null): string {
   if (role === USER_ROLES.DOCTOR) return "/app/general/nutrition"
-  if (role === USER_ROLES.SUPER_ADMIN || role === USER_ROLES.ADMIN) return "/app/general/consultations"
+  if (role === USER_ROLES.SUPER_ADMIN || role === USER_ROLES.ADMIN) return "/app/general/profile"
   return "/app/general/dashboard"
 }
 

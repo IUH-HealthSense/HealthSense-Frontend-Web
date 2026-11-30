@@ -64,6 +64,12 @@ export const allNavigationGroups: NavigationGroup[] = [
         allowedRoles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
       },
       {
+        id: "consultations",
+        href: "/app/management/consultations",
+        icon: HsConsultationChatIcon,
+        allowedRoles: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
+      },
+      {
         id: "admin-credit-operations",
         href: "/app/management/credit-operations",
         icon: HsCreditWalletIcon,
@@ -129,7 +135,7 @@ export const allNavigationGroups: NavigationGroup[] = [
     ],
   },
 
-  // 4. Theo dõi sức khỏe cá nhân & Tư vấn (MEMBER + Điều phối/Admin)
+  // 4. Theo dõi sức khỏe cá nhân & tư vấn của hội viên
   {
     id: "general-health",
     items: [
@@ -143,11 +149,7 @@ export const allNavigationGroups: NavigationGroup[] = [
         id: "consultations",
         href: "/app/general/consultations",
         icon: HsConsultationChatIcon,
-        allowedRoles: [
-          USER_ROLES.SUPER_ADMIN,
-          USER_ROLES.ADMIN,
-          USER_ROLES.MEMBER,
-        ],
+        allowedRoles: [USER_ROLES.MEMBER],
       },
       {
         id: "nutrition",
