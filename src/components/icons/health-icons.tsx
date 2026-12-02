@@ -306,22 +306,3 @@ export function HsShieldCareIcon(props: HsIconProps) {
     </BaseIcon>
   )
 }
-
-/** Gia đình gắn kết yêu thương */
-export function HsFamilyHeartIcon(props: HsIconProps) {
-  return (
-    <BaseIcon {...props}>
-      <path
-        d="M12 20.2C12 20.2 4.2 15.2 4.2 9.6C4.2 6.8 6.3 4.6 9 4.6C10.5 4.6 11.4 5.4 12 6.4C12.6 5.4 13.5 4.6 15 4.6C17.7 4.6 19.8 6.8 19.8 9.6C19.8 15.2 12 20.2 12 20.2Z"
-        fill="currentColor"
-        fillOpacity="0.24"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <circle cx="9.6" cy="10.2" r="1.4" fill="currentColor" />
-      <circle cx="14.4" cy="10.2" r="1.4" fill="currentColor" />
-      <path d="M9.6 13.4C10.6 14.4 13.4 14.4 14.4 13.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </BaseIcon>
-  )
-}

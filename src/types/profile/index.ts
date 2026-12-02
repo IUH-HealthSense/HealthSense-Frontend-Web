@@ -62,19 +62,6 @@ export interface AvatarPresignedUrlResponse {
   s3Key: string
 }
 
-export interface IdentityCardPresignedUrlRequest {
-  fileName: string
-  contentType?: string
-  cardSide?: "FRONT" | "BACK"
-}
-
-export interface IdentityCardPresignedUrlResponse {
-  uploadUrl: string
-  publicUrl: string
-  s3Key: string
-  cardSide?: string
-}
-
 export interface MemberDetailResponse {
   user: UserResponse
   latestHealthRecord?: Record<string, unknown> | null

@@ -5,7 +5,6 @@ import type { FoodLogEntry, NutrientValue } from "@/types/nutrition"
 export const DAILY_CALORIE_TARGET = 2000
 export const DAILY_SODIUM_LIMIT_MG = 2000
 export const DAILY_SODIUM_CAUTION_MG = 1500
-export const DAILY_POTASSIUM_TARGET_MG = 3500
 
 export function getTodayDateKey(): string {
   const now = new Date()
