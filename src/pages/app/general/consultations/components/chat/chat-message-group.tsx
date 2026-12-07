@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 import { ChatMessageBubble } from "./chat-message-bubble"
 import { formatMessageTime } from "@/lib"
 import type { MessageGroup } from "../../hooks/use-message-groups"
+import { CallHistoryCard } from "./call-history-card"
 
 interface ChatMessageGroupProps {
   group: MessageGroup
@@ -21,11 +22,11 @@ export const ChatMessageGroup = memo(function ChatMessageGroup({ group, currentU
 
   if (isSystem) {
     return (
-      <div className="flex w-full justify-center py-2 my-2">
-        <div className="rounded-full bg-muted/80 px-4 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
-          {group.messages.map(m => m.content).join(" ")}
-        </div>
-      </div>
+      <>{group.messages.map(message => message.callId && message.callStatus
+        ? <CallHistoryCard key={message.id} message={message} currentUserId={currentUserId} isDoctor={isDoctor} isMember={isMember} />
+        : <div key={message.id} className="my-2 flex w-full justify-center py-2">
+            <div className="rounded-full bg-muted/80 px-4 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">{message.content}</div>
+          </div>)}</>
     )
   }
 

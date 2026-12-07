@@ -1,0 +1,26 @@
+{
+  "title": "Cuộc gọi thoại", "incoming": "Có cuộc gọi tư vấn đến", "call": "Gọi thoại", "accept": "Nhận cuộc gọi",
+  "reject": "Từ chối", "end": "Kết thúc", "cancel": "Hủy gọi", "close": "Đóng", "join": "Tham gia lại",
+  "mute": "Tắt mic", "unmute": "Bật mic", "enableAudio": "Bật âm thanh", "connecting": "Đang kết nối...",
+  "reconnecting": "Kết nối gián đoạn, đang thử lại...", "session": "Phiên tư vấn #{{id}}",
+  "microphoneDenied": "Hãy cho phép microphone trong trình duyệt và dùng HTTPS hoặc localhost.",
+  "microphoneMissing": "Không tìm thấy microphone. Hãy kiểm tra thiết bị rồi thử lại.",
+  "connectionError": "Không kết nối được cuộc gọi. Hãy kiểm tra microphone, mạng và thử lại.",
+  "audioBlocked": "Trình duyệt chưa cho phát âm thanh. Hãy bấm Bật âm thanh để thử lại.",
+  "status": { "RINGING": "Đang đổ chuông", "CONNECTING": "Đã nhận, đang kết nối", "ACTIVE": "Đang gọi",
+    "REJECTED": "Đã từ chối cuộc gọi", "MISSED": "Cuộc gọi nhỡ", "CANCELLED": "Đã hủy cuộc gọi", "ENDED": "Cuộc gọi đã kết thúc", "FAILED": "Không kết nối được cuộc gọi" },
+  "historyCard": {
+    "outgoing": "Cuộc gọi thoại đi", "incoming": "Cuộc gọi thoại đến",
+    "doctor": "Bác sĩ", "member": "Bệnh nhân", "peer": "Người bên kia",
+    "to": "Bạn → {{peer}}", "from": "{{peer}} → Bạn", "duration": "Thời lượng {{duration}}",
+    "status": {
+      "MISSED": { "outgoing": "Không có người nhận", "incoming": "Cuộc gọi nhỡ" },
+      "REJECTED": { "outgoing": "Bị từ chối", "incoming": "Bạn đã từ chối" },
+      "CANCELLED": { "outgoing": "Bạn đã hủy", "incoming": "Người gọi đã hủy" },
+      "FAILED": { "outgoing": "Không kết nối được", "incoming": "Không kết nối được" },
+      "ENDED": { "outgoing": "Đã kết thúc", "incoming": "Đã kết thúc" }
+    }
+  },
+  "history": { "REJECTED": "Cuộc gọi thoại bị từ chối", "MISSED": "Cuộc gọi thoại nhỡ", "CANCELLED": "Cuộc gọi thoại đã hủy",
+    "ENDED": "Cuộc gọi thoại · {{duration}}", "FAILED": "Cuộc gọi thoại không kết nối được" }
+}

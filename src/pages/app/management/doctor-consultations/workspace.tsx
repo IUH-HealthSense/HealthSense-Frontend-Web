@@ -34,6 +34,7 @@ import type {
 import { formatDate } from "@/pages/app/general/consultations/components/shared"
 import { ChatMessageList } from "@/pages/app/general/consultations/components/chat/chat-message-list"
 import { ChatComposer } from "@/pages/app/general/consultations/components/chat/chat-composer"
+import { VoiceCallButton } from "@/components/consultation-call/voice-call-button"
 import { SessionContinuationBanner } from "@/pages/app/general/consultations/components/chat/session-continuation-banner"
 import { useConsultationSocket } from "@/pages/app/general/consultations/hooks/use-consultation-socket"
 import { DoctorScopedRecordsTab } from "@/pages/app/general/consultations/components/doctor-scoped-records-tab"
@@ -345,12 +346,14 @@ function WorkspaceHeader({
   session,
   memberDisplayName,
   memberId,
+  canCall,
   onOpenSummaryTab,
   onOpenDetailDialog,
 }: {
   session: DoctorConsultationSessionResponse
   memberDisplayName: string
   memberId: string | number | null | undefined
+  canCall: boolean
   onOpenSummaryTab: () => void
   onOpenDetailDialog: () => void
 }) {
@@ -440,6 +443,7 @@ function WorkspaceHeader({
             <Info className="w-4 h-4 text-slate-500" />
             <span>{t("doctorConsultations.workspace.scheduleAndDetails")}</span>
           </Button>
+          {session.status === "ACTIVE" && <VoiceCallButton sessionId={session.id} disabled={!canCall} />}
         </>
       }
     />
@@ -617,6 +621,7 @@ export default function DoctorSessionWorkspacePage() {
         session={session}
         memberDisplayName={presentation.memberDisplayName}
         memberId={presentation.memberId}
+        canCall={presentation.canSend}
         onOpenSummaryTab={() => setActiveTab("summary")}
         onOpenDetailDialog={() => setIsDetailDialogOpen(true)}
       />

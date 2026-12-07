@@ -423,6 +423,9 @@ export interface ConsultationSessionItem {
 export type ConsultationSessionResponse = ConsultationSessionItem
 
 export interface ConsultationMessageItem {
+  callId?: string | null
+  callStatus?: string | null
+  callDurationSeconds?: number | null
   id: string
   sessionId: string | number
   senderId: string | number

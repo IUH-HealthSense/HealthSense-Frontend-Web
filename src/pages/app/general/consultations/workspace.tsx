@@ -38,6 +38,7 @@ import type {
 import { formatDate, statusBadge } from "@/pages/app/general/consultations/components/shared"
 import { ChatMessageList } from "@/pages/app/general/consultations/components/chat/chat-message-list"
 import { ChatComposer } from "@/pages/app/general/consultations/components/chat/chat-composer"
+import { VoiceCallButton } from "@/components/consultation-call/voice-call-button"
 import { SessionContinuationBanner } from "@/pages/app/general/consultations/components/chat/session-continuation-banner"
 import { useConsultationSocket } from "@/pages/app/general/consultations/hooks/use-consultation-socket"
 import { ShareHealthRecordDialog } from "@/pages/app/general/consultations/components/share-health-record-dialog"
@@ -402,12 +403,14 @@ function WorkspaceRecordsTab({
 function WorkspaceHeaderActions({
   session,
   activeTab,
+  canCall,
   onOpenRenewal,
   onOpenShare,
   onOpenSummary,
 }: {
   session: ConsultationSessionItem
   activeTab: string
+  canCall: boolean
   onOpenRenewal: () => void
   onOpenShare: () => void
   onOpenSummary: () => void
@@ -447,6 +450,7 @@ function WorkspaceHeaderActions({
           <span>{t("workspace.actions.medicalSummary")}</span>
         </Button>
       )}
+      {isActive && <VoiceCallButton sessionId={session.id} disabled={!canCall} />}
     </>
   )
 }
@@ -657,6 +661,7 @@ export default function MemberSessionWorkspacePage() {
           <WorkspaceHeaderActions
             session={session}
             activeTab={activeTab}
+            canCall={canSend}
             onOpenRenewal={() => setIsRenewalOpen(true)}
             onOpenShare={() => setIsShareRecordOpen(true)}
             onOpenSummary={() => setActiveTab("summary")}

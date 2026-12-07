@@ -1,0 +1,26 @@
+{
+  "title": "Voice call", "incoming": "Incoming consultation call", "call": "Voice call", "accept": "Accept",
+  "reject": "Decline", "end": "End call", "cancel": "Cancel call", "close": "Close", "join": "Rejoin",
+  "mute": "Mute", "unmute": "Unmute", "enableAudio": "Enable audio", "connecting": "Connecting...",
+  "reconnecting": "Connection interrupted, reconnecting...", "session": "Consultation #{{id}}",
+  "microphoneDenied": "Allow microphone access in your browser and use HTTPS or localhost.",
+  "microphoneMissing": "No microphone found. Check your device and try again.",
+  "connectionError": "Could not connect the call. Check your microphone and network, then try again.",
+  "audioBlocked": "Your browser blocked audio playback. Press Enable audio to try again.",
+  "status": { "RINGING": "Ringing", "CONNECTING": "Accepted, connecting", "ACTIVE": "In call", "REJECTED": "Call declined",
+    "MISSED": "Missed call", "CANCELLED": "Call cancelled", "ENDED": "Call ended", "FAILED": "Call could not connect" },
+  "historyCard": {
+    "outgoing": "Outgoing voice call", "incoming": "Incoming voice call",
+    "doctor": "Doctor", "member": "Patient", "peer": "Other participant",
+    "to": "You → {{peer}}", "from": "{{peer}} → You", "duration": "Duration {{duration}}",
+    "status": {
+      "MISSED": { "outgoing": "No answer", "incoming": "Missed call" },
+      "REJECTED": { "outgoing": "Declined", "incoming": "You declined" },
+      "CANCELLED": { "outgoing": "You cancelled", "incoming": "Caller cancelled" },
+      "FAILED": { "outgoing": "Could not connect", "incoming": "Could not connect" },
+      "ENDED": { "outgoing": "Ended", "incoming": "Ended" }
+    }
+  },
+  "history": { "REJECTED": "Voice call declined", "MISSED": "Missed voice call", "CANCELLED": "Voice call cancelled",
+    "ENDED": "Voice call · {{duration}}", "FAILED": "Voice call could not connect" }
+}

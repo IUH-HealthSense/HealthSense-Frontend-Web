@@ -3,6 +3,8 @@ import { AssistantWidget } from "@/components/assistant/assistant-widget"
 import { AppSidebar } from "./app-sidebar"
 import { Topbar } from "./topbar"
 import { AppShellProvider } from "./app-shell-provider"
+import { VoiceCallProvider } from "@/components/consultation-call/voice-call-provider"
+import { useAuthStore } from "@/stores/auth-store"
 
 /**
  * Khung chung của mọi trang trong app: sidebar + topbar + vùng nội dung có khoảng đệm thống nhất.
@@ -26,9 +28,10 @@ function AppShellInner() {
 }
 
 export function MainLayout() {
+  const userId = useAuthStore((state) => state.userSession?.userId)
   return (
     <AppShellProvider>
-      <AppShellInner />
+      <VoiceCallProvider key={String(userId ?? "anonymous")}><AppShellInner /></VoiceCallProvider>
     </AppShellProvider>
   )
 }
