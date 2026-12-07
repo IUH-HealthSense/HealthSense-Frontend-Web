@@ -7,7 +7,8 @@ export function useCallRingtone(call: VoiceCall | null) {
   const deadline = call?.ringingExpiresAt
   useEffect(() => {
     if (!id || !deadline || !window.AudioContext) return
-    const context = new AudioContext()
+    let context: AudioContext
+    try { context = new AudioContext() } catch { return }
     let stopped = false
     const beep = () => {
       if (stopped || context.state !== "running") return
@@ -29,6 +30,11 @@ export function useCallRingtone(call: VoiceCall | null) {
     const timer = window.setInterval(beep, 3000)
     const stop = () => { stopped = true; window.clearInterval(timer); void context.close().catch(() => undefined) }
     const expiry = window.setTimeout(stop, Math.max(0, Date.parse(deadline) - Date.now()))
-    return () => { window.clearTimeout(expiry); if (!stopped) stop() }
+    return () => {
+      stopped = true
+      window.clearInterval(timer)
+      window.clearTimeout(expiry)
+      if (context.state !== "closed") void context.close().catch(() => undefined)
+    }
   }, [id, deadline])
 }
