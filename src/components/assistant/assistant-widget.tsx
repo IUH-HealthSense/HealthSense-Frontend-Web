@@ -895,7 +895,7 @@ export function AssistantWidget() {
 
   return (
     <LazyMotion features={domMax} strict>
-      <div className="fixed bottom-5 right-5 z-40 h-14 w-14">
+      <div className="fixed bottom-24 right-5 z-40 h-14 w-14">
         {tipVisible && !open && <AssistantTipBubble onDismiss={dismissTip} />}
 
         <AssistantFabButton

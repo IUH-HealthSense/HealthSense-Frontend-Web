@@ -215,11 +215,11 @@ function useWorkspaceChat(
   const handleSendMessage = useCallback(
     async (event?: FormEvent<HTMLFormElement>, contentOverride?: string) => {
       if (event) event.preventDefault()
-      if (!sessionId || sessionStatus !== "ACTIVE") return
+      if (!sessionId || sessionStatus !== "ACTIVE") return false
 
       const content = (contentOverride !== undefined ? contentOverride : messageDraft).trim()
       const fileUrl = attachmentUrl.trim()
-      if (!content && !fileUrl) return
+      if (!content && !fileUrl) return false
 
       setChatLoading(true)
       try {
@@ -227,8 +227,10 @@ function useWorkspaceChat(
         handleIncomingMessage(response.data)
         setMessageDraft("")
         setAttachmentUrl("")
+        return true
       } catch (error) {
         toast({ variant: "destructive", description: readError(error, t("workspace.toasts.sendFailed")) })
+        return false
       } finally {
         setChatLoading(false)
       }
@@ -238,6 +240,7 @@ function useWorkspaceChat(
 
   return {
     messagesCount: messages.length,
+    handleIncomingMessage,
     sortedMessages,
     messageDraft,
     setMessageDraft,
@@ -699,6 +702,9 @@ export default function MemberSessionWorkspacePage() {
               </div>
 
               <ChatComposer
+                key={sessionId}
+                sessionId={sessionId}
+                onFileSent={chat.handleIncomingMessage}
                 messageDraft={chat.messageDraft}
                 attachmentUrl={chat.attachmentUrl}
                 canSend={canSend}

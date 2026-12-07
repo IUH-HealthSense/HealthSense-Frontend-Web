@@ -227,6 +227,22 @@ export const consultationApi = {
       payload
     )
   },
+  sendAttachment(sessionId: string | number, file: File, content: string, clientMessageId: string) {
+    const form = new FormData()
+    form.append("file", file)
+    form.append("content", content)
+    form.append("clientMessageId", clientMessageId)
+    return axiosClient.post<ApiResponse<ConsultationMessageItem>, ApiResponse<ConsultationMessageItem>>(
+      `/api/consultation-sessions/${sessionId}/messages/attachments`, form,
+      { headers: { "Content-Type": undefined }, timeout: 120000 }
+    )
+  },
+  downloadAttachment(sessionId: string | number, messageId: string, signal?: AbortSignal) {
+    return axiosClient.get<Blob, Blob>(
+      `/api/consultation-sessions/${sessionId}/messages/${messageId}/attachment`,
+      { responseType: "blob", timeout: 120000, signal }
+    )
+  },
   markRead(sessionId: string | number, lastReadMessageId: string) {
     return axiosClient.patch<ApiResponse<ConsultationParticipantItem>, ApiResponse<ConsultationParticipantItem>>(
       `/api/consultation-sessions/${sessionId}/messages/read`,

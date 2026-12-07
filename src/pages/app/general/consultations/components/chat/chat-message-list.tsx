@@ -36,7 +36,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   )
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-background">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
       <div 
         ref={scrollRef}
         onScroll={handleScroll}

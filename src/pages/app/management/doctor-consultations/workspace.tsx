@@ -262,11 +262,11 @@ function useDoctorWorkspaceChat(
   const handleSendMessage = useCallback(
     async (event?: FormEvent<HTMLFormElement>, contentOverride?: string) => {
       event?.preventDefault()
-      if (!sessionId || sessionStatus !== "ACTIVE") return
+      if (!sessionId || sessionStatus !== "ACTIVE") return false
 
       const content = (contentOverride !== undefined ? contentOverride : messageDraft).trim()
       const fileUrl = attachmentUrl.trim()
-      if (!content && !fileUrl) return
+      if (!content && !fileUrl) return false
 
       setChatLoading(true)
       try {
@@ -277,11 +277,13 @@ function useDoctorWorkspaceChat(
         handleIncomingMessage(response.data)
         setMessageDraft("")
         setAttachmentUrl("")
+        return true
       } catch (error) {
         toast({
           variant: "destructive",
           description: readError(error, t("doctorConsultations.workspace.toast.sendMessageError")),
         })
+        return false
       } finally {
         setChatLoading(false)
       }
@@ -291,6 +293,7 @@ function useDoctorWorkspaceChat(
 
   return {
     sortedMessages,
+    handleIncomingMessage,
     messageDraft,
     attachmentUrl,
     chatLoading,
@@ -542,6 +545,9 @@ function WorkspaceTabContent({
           onLoadMore={chat.handleLoadMoreMessages}
         />
         <ChatComposer
+          key={session.id}
+          sessionId={session.id}
+          onFileSent={chat.handleIncomingMessage}
           messageDraft={chat.messageDraft}
           attachmentUrl={chat.attachmentUrl}
           canSend={canSend}

@@ -6,6 +6,7 @@ import { env } from "@/config"
 import { useAuthStore } from "@/stores/auth-store"
 import type { ApiResponse } from "@/types/base"
 import type { ConsultationMessageItem } from "@/types/consultation"
+import { parseJsonWithExactIntegers } from "@/lib/json"
 
 type SocketStatus = "idle" | "connecting" | "connected" | "error"
 
@@ -53,7 +54,7 @@ export function useConsultationSocket(
         setConnectionStatus("connected")
         stompClient.subscribe(`/topic/consultation-sessions/${sessionId}`, (frame: IMessage) => {
           try {
-            const parsed = JSON.parse(frame.body) as ApiResponse<ConsultationMessageItem> & ConsultationMessageItem
+            const parsed = parseJsonWithExactIntegers<ApiResponse<ConsultationMessageItem> & ConsultationMessageItem>(frame.body)
             // Support both wrapped ApiResponse { code: 1000, data: { ... } } and raw ConsultationMessageItem
             const messageData: ConsultationMessageItem | undefined = parsed?.data
               ? parsed.data

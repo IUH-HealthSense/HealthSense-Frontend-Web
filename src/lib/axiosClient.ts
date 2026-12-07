@@ -5,22 +5,7 @@ import { currentLanguage } from "@/lib/i18n"
 import { useAuthStore } from "@/stores/auth-store"
 import type { LoginResponse } from "@/types/auth"
 import type { ApiResponse, ErrorResponse } from "@/types/base"
-
-function preserveUnsafeIntegers(json: string) {
-  return json.replace(/:\s*(-?\d{16,})(?=\s*[,}\]])/g, ': "$1"')
-}
-
-function parseJsonPreservingUnsafeIntegers(data: unknown) {
-  if (typeof data !== "string" || !data.trim()) {
-    return data
-  }
-
-  try {
-    return JSON.parse(preserveUnsafeIntegers(data))
-  } catch {
-    return data
-  }
-}
+import { parseJsonPreservingUnsafeIntegers } from "@/lib/json"
 
 const axiosClient = axios.create({
   baseURL: env.API_BASE_URL,

@@ -938,8 +938,14 @@
       "readOnlyDefault": "Bạn không thể gửi tin nhắn trong phiên này.",
       "sessionInactive": "Phiên tư vấn chưa mở hoặc không còn hoạt động.",
       "attachFile": "Đính kèm tệp",
+        "fileHint": "JPG, JPEG, PNG, WebP, PDF, TXT, CSV, DOC, DOCX, XLSX, ZIP · tối đa 10 MB",
+        "invalidFile": "Tệp không được hỗ trợ hoặc vượt quá 10 MB.",
+        "uploadFailed": "Gửi tệp thất bại. Bạn có thể thử lại.",
+        "uploading": "Đang gửi tệp...",
+        "removeFile": "Bỏ tệp đính kèm",
       "placeholder": "Nhập tin nhắn...",
-      "send": "Gửi tin nhắn"
+        "send": "Gửi tin nhắn",
+        "sendButton": "Gửi"
     },
     "header": {
       "lastSeen": "Vừa mới truy cập",
@@ -948,7 +954,11 @@
       "doctorSummary": "Tổng kết từ bác sĩ"
     },
     "bubble": {
-      "viewAttachment": "Xem tệp đính kèm"
+        "viewAttachment": "Xem tệp đính kèm",
+        "download": "Tải xuống",
+        "loadImage": "Xem ảnh",
+        "loadFailed": "Không tải được tệp. Vui lòng thử lại.",
+        "loading": "Đang tải..."
     },
     "messageList": {
       "empty": "Chưa có tin nhắn nào.",

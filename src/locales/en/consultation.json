@@ -938,8 +938,14 @@
       "readOnlyDefault": "You cannot send messages in this session.",
       "sessionInactive": "The consultation session has not opened yet or is no longer active.",
       "attachFile": "Attach file",
+        "fileHint": "JPG, JPEG, PNG, WebP, PDF, TXT, CSV, DOC, DOCX, XLSX, ZIP · up to 10 MB",
+        "invalidFile": "Unsupported file or file larger than 10 MB.",
+        "uploadFailed": "File could not be sent. You can retry.",
+        "uploading": "Sending file...",
+        "removeFile": "Remove attachment",
       "placeholder": "Type a message...",
-      "send": "Send message"
+        "send": "Send message",
+        "sendButton": "Send"
     },
     "header": {
       "lastSeen": "Active just now",
@@ -948,7 +954,11 @@
       "doctorSummary": "Doctor's summary"
     },
     "bubble": {
-      "viewAttachment": "View Attachment"
+        "viewAttachment": "View Attachment",
+        "download": "Download",
+        "loadImage": "View image",
+        "loadFailed": "Could not load the file. Please try again.",
+        "loading": "Loading..."
     },
     "messageList": {
       "empty": "No messages yet.",
