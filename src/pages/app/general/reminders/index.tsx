@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { ReminderForm } from "./reminder-form"
 import { ReminderCard } from "./reminder-card"
-import { ReminderHistoryList } from "./reminder-history"
-import { PushSettings } from "./push-settings"
 import { useReminders } from "./use-reminders"
 
 function ReminderDialogs({ state }: { state: ReturnType<typeof useReminders> }) {
@@ -48,21 +46,6 @@ function ScheduleList({ state }: { state: ReturnType<typeof useReminders> }) {
       onEdit={() => state.openEditor(reminder)} onToggle={() => state.toggle(reminder)} onDelete={() => state.openDelete(reminder)} />)}
   </div>
 }
-function HistorySection({ state }: { state: ReturnType<typeof useReminders> }) {
-  const { t } = useTranslation("reminders")
-  return <section className="rounded-2xl border border-border bg-card p-5">
-    <h2 className="text-lg font-semibold">{t("historyTitle")}</h2>
-    <p className="mt-1 text-sm text-muted-foreground">{t("historyDescription")}</p>
-    {state.history.isPending && <p role="status" className="py-4">{t("loading")}</p>}
-    {state.history.isError && <Button variant="outline" onClick={() => void state.history.refetch()}>{t("retry")}</Button>}
-    {state.history.data && <ReminderHistoryList items={state.history.data.items} busy={state.mutation.isPending} onAction={state.act} />}
-    <div className="mt-4 flex items-center justify-end gap-3">
-      <Button size="sm" variant="outline" disabled={state.page === 0 || state.history.isFetching} onClick={() => state.setPage(page => page-1)}>{t("previous")}</Button>
-      <span className="text-sm">{state.page + 1}</span>
-      <Button size="sm" variant="outline" disabled={!state.history.data?.hasMore || state.history.isFetching} onClick={() => state.setPage(page => page+1)}>{t("nextPage")}</Button>
-    </div>
-  </section>
-}
 export default function RemindersPage() {
   const { t } = useTranslation("reminders")
   const state = useReminders()
@@ -70,10 +53,8 @@ export default function RemindersPage() {
     <PageHeader title={t("title")} description={t("description")}
       actions={<Button onClick={() => state.openEditor("create")}><Plus className="h-4 w-4" />{t("create")}</Button>} />
     <PageBody className="space-y-6">
-      <PushSettings config={state.config.data} userId={state.userId} />
-      {(state.mutation.isError || state.config.isError) && <p role="alert" className="text-sm text-danger-600">{t("saveError")}</p>}
+      {state.mutation.isError && <p role="alert" className="text-sm text-danger-600">{t("saveError")}</p>}
       <ScheduleList state={state} />
-      <HistorySection state={state} />
     </PageBody>
     <ReminderDialogs state={state} />
   </Page>
