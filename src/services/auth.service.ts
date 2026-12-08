@@ -8,6 +8,7 @@ import type {
   RegisterResponse,
 } from "@/types/auth"
 import type { ApiResponse } from "@/types/base"
+import { disableReminderPush } from "@/lib/reminder-push"
 
 export const authApi = {
   register(payload: RegisterRequest) {
@@ -30,7 +31,8 @@ export const authApi = {
     )
   },
 
-  logout() {
+  async logout() {
+    await disableReminderPush().catch(() => {})
     return axiosClient.post<ApiResponse<void>, ApiResponse<void>>(
       "/api/auth/logout"
     )

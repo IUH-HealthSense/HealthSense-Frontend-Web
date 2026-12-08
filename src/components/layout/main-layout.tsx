@@ -5,6 +5,7 @@ import { Topbar } from "./topbar"
 import { AppShellProvider } from "./app-shell-provider"
 import { VoiceCallProvider } from "@/components/consultation-call/voice-call-provider"
 import { useAuthStore } from "@/stores/auth-store"
+import { ReminderAlert } from "@/components/reminders/reminder-alert"
 
 /**
  * Khung chung của mọi trang trong app: sidebar + topbar + vùng nội dung có khoảng đệm thống nhất.
@@ -23,6 +24,7 @@ function AppShellInner() {
       </div>
       {/* Trợ lý AI nổi ở góc phải dưới, có trên mọi trang trong app */}
       <AssistantWidget />
+      <ReminderAlert />
     </div>
   )
 }

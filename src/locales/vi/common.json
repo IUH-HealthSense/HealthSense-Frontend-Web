@@ -18,6 +18,7 @@
       "doctor-main": "Phiên khám Bác sĩ"
     },
     "item": {
+      "reminders": "Lịch nhắc đo",
       "dashboard": "Bảng điều khiển",
       "reports": "Báo cáo sức khỏe",
       "credits": "Lượt tư vấn",
@@ -38,6 +39,7 @@
       "member-statistics": "Thống kê của tôi"
     },
     "short": {
+      "reminders": "Nhắc đo",
       "dashboard": "Tổng quan",
       "reports": "Báo cáo",
       "credits": "Lượt tư vấn",

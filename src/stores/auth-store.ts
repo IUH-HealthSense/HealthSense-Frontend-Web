@@ -1,6 +1,7 @@
 import { create } from "zustand"
 
 import { USER_SESSION_STORAGE_KEY } from "@/constants/storage"
+import { clearReminderBrowser } from "@/lib/reminder-browser"
 import type { UserSession } from "@/types/auth"
 
 type AuthState = {
@@ -52,6 +53,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ userSession })
   },
   setAuthenticatedSession: (accessToken, userSession) => {
+    const previous = readStoredUserSession()
+    if (previous && String(previous.userId) !== String(userSession.userId)) {
+      void clearReminderBrowser().catch(() => {})
+    }
     persistUserSession(userSession)
     if (typeof window !== "undefined") {
       window.localStorage.removeItem("healthsense.pendingPaymentRequestId")
@@ -59,6 +64,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ accessToken, userSession })
   },
   clearAuth: () => {
+    void clearReminderBrowser().catch(() => {})
     persistUserSession(null)
     if (typeof window !== "undefined") {
       window.localStorage.removeItem("healthsense.pendingPaymentRequestId")

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react"
+import { BellRing } from "lucide-react"
 
 import {
   HsChartBarsIcon,
@@ -139,6 +140,12 @@ export const allNavigationGroups: NavigationGroup[] = [
   {
     id: "general-health",
     items: [
+      {
+        id: "reminders",
+        href: "/app/general/reminders",
+        icon: BellRing,
+        allowedRoles: [USER_ROLES.MEMBER],
+      },
       {
         id: "afib-history",
         href: "/app/general/afib-history",

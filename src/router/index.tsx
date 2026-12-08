@@ -12,6 +12,7 @@ import { useAuthStore } from "@/stores/auth-store"
 
 const AppLayout = lazy(() => import("@/pages/app/app-layout"))
 const DashboardPage = lazy(() => import("@/pages/app/general/dashboard"))
+const RemindersPage = lazy(() => import("@/pages/app/general/reminders"))
 const AfibHistoryPage = lazy(() => import("@/pages/app/general/afib-history"))
 const ReportsPage = lazy(() => import("@/pages/app/general/reports"))
 const CareHistoryPage = lazy(() => import("@/pages/app/general/care-history"))
@@ -132,6 +133,10 @@ export const router = createBrowserRouter([
       {
         path: "general",
         children: [
+          {
+            path: "reminders",
+            element: <ProtectedRoute allowedRoles={[USER_ROLES.MEMBER]}>{wrap(<RemindersPage />)}</ProtectedRoute>,
+          },
           { index: true, element: <AppGeneralHomeRedirect /> },
           {
             path: "dashboard",

@@ -18,6 +18,7 @@
       "doctor-main": "Doctor sessions"
     },
     "item": {
+      "reminders": "Measurement reminders",
       "dashboard": "Dashboard",
       "reports": "Health reports",
       "credits": "Consultation credits",
@@ -38,6 +39,7 @@
       "member-statistics": "My Statistics"
     },
     "short": {
+      "reminders": "Reminders",
       "dashboard": "Overview",
       "reports": "Reports",
       "credits": "Credits",
