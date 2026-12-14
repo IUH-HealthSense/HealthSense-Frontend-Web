@@ -1,4 +1,13 @@
 {
+  "confirmationStatus": {
+    "checkingShort": "Checking…",
+    "unknownShort": "Awaiting verification…",
+    "checking": "Checking the consultation session status…",
+    "submitting": "Confirming the consultation session…",
+    "unknown": "Confirmation outcome has not been verified.",
+    "unknownDescription": "The connection was interrupted; your session may already exist. We are checking again and temporarily locking confirmation/cancellation.",
+    "checkAgain": "Check again"
+  },
   "status": {
     "pendingReview": "Pending review",
     "needMoreInfo": "More info needed",
@@ -806,6 +815,8 @@
       "createRequestFailed": "Unable to submit the consultation request.",
       "queueConfirmed": "Confirmed successfully. Your consultation session has been activated!",
       "insufficientCreditsAtStart": "You no longer have enough credits at session start. Please top up your credits.",
+      "confirmRetryAvailable": "No session has been recorded for this offer. You can confirm again; its status will be checked before sending.",
+      "confirmStateChanged": "This offer has changed or is no longer valid. Refreshing your consultation status.",
       "confirmQueueFailed": "Unable to confirm your consultation turn.",
       "leftQueue": "You have left the consultation queue.",
       "cancelQueueFailed": "Unable to cancel your place in the consultation queue.",

@@ -6,6 +6,7 @@ import { USER_ROLES } from "@/constants"
 import { useToast } from "@/hooks/use-toast"
 
 import { useConsultationMessages } from "./use-consultation-messages"
+import { useQueueConfirmation } from "./use-queue-confirmation"
 import { consultationApi, creditsApi } from "@/services"
 import { CONSULTATION_CONFIRM_ERROR_MESSAGES } from "@/constants/credits"
 import type { CreditWallet } from "@/types/credits"
@@ -134,7 +135,6 @@ export function useConsultationsLogic() {
   const [queueStatistics, setQueueStatistics] = useState<ConsultationQueueStatisticsResponse | null>(null)
   const [insufficientCredits, setInsufficientCredits] = useState(false)
   const [isPendingConflictDialogOpen, setIsPendingConflictDialogOpen] = useState(false)
-  const confirmLockRef = useRef(false)
   const [doctorDispatchStatus, setDoctorDispatchStatus] = useState<DoctorDispatchStatusResponse | null>(null)
   const [doctorCurrentOffer, setDoctorCurrentOffer] = useState<DoctorConsultationOfferResponse | null>(null)
   const [doctorCareProfile, setDoctorCareProfile] = useState<DoctorCareProfileResponse | null>(null)
@@ -629,6 +629,7 @@ export function useConsultationsLogic() {
 
   async function handleCreateRequest(event: FormEvent<HTMLFormElement>, onSuccess?: () => void) {
     event.preventDefault()
+    if (queueConfirmation.blocked()) return
     setActionLoading(true)
     setAlert(null)
     setInsufficientCredits(false)
@@ -756,68 +757,85 @@ export function useConsultationsLogic() {
     }
   }
 
-  async function handleConfirmQueue(offerId: string) {
-    if (!currentQueueState || confirmLockRef.current) return
-    confirmLockRef.current = true
-    setActionLoading(true)
-    setAlert(null)
-    try {
-      const res = await consultationApi.confirmQueueRequest(currentQueueState.requestId, { offerId })
-      const session = res.data
+  const queueConfirmation = useQueueConfirmation(isMember ? userSession?.userId : undefined, {
+    confirmed: (session) => {
+      // Commit the known result before unrelated list refreshes can fail.
+      setSelectedSession(session)
+      setSessions(previous => [session, ...previous.filter(item => String(item.id) !== String(session.id))])
+      setRequests(previous => previous.map(item => String(item.id) === String(session.requestId)
+        ? { ...item, status: "FULFILLED", consultationSessionId: session.id } : item))
+      setCurrentQueueState(previous => previous && String(previous.requestId) === String(session.requestId)
+        ? session.status !== "ACTIVE" ? null : { ...previous, phase: "ACTIVE_SESSION", requestStatus: "FULFILLED", queueStatus: "FULFILLED",
+          sessionId: session.id, sessionStatus: session.status, sessionStartedAt: session.startedAt ?? null,
+          sessionEndsAt: session.endsAt ?? null } : previous)
+      setInsufficientCredits(false)
       setAlert({ type: "success", text: t("logic.alerts.queueConfirmed") })
-      toast({
-        title: t("logic.toasts.sessionActivatedTitle"),
-        description: t("logic.toasts.sessionActivatedDescription"),
-      })
+      toast({ title: t("logic.toasts.sessionActivatedTitle"), description: t("logic.toasts.sessionActivatedDescription") })
       window.dispatchEvent(new CustomEvent("credits:refresh"))
+      void fetchCurrentQueueState()
+      const owner = String(userSession?.userId)
+      void creditsApi.getWallet().then(response => {
+        if (String(useAuthStore.getState().userSession?.userId) === owner) setWallet(response.data)
+      }).catch(() => { /* The session is confirmed even if refreshing the wallet fails. */ })
+    },
+    rejected: error => { void handleConfirmRejection(error) },
+    waiting: () => {
+      setAlert({ type: "error", text: t("logic.alerts.confirmRetryAvailable") })
+      void fetchCurrentQueueState()
+    },
+    closed: () => {
+      setAlert({ type: "error", text: t("logic.alerts.confirmStateChanged") })
+      void fetchCurrentQueueState()
+    },
+  })
+
+  async function handleConfirmQueue(offerId: string) {
+    if (!currentQueueState || actionLoading || queueConfirmation.blocked()) return
+    await queueConfirmation.confirm(currentQueueState.requestId, offerId)
+  }
+
+  async function handleConfirmRejection(error: unknown) {
+    const apiErr = error as ApiErrorShape
+    const status = apiErr?.response?.status
+    const rawCode = apiErr?.response?.data?.code || apiErr?.response?.data?.errorCode
+    const code = Number(rawCode)
+    const errorMsg = apiErr?.response?.data?.message || ""
+
+    // So khớp thông báo từ backend chứa chữ "lượt" (viết bằng mã unicode)
+    if (code === 4100 || (status === 409 && String(errorMsg).toLowerCase().includes("l\u01b0\u1ee3t"))) {
+      setInsufficientCredits(true)
+      window.dispatchEvent(new CustomEvent("credits:refresh"))
+      setAlert({
+        type: "error",
+        text: CONSULTATION_CONFIRM_ERROR_MESSAGES[4100] || t("logic.alerts.insufficientCreditsAtStart"),
+      })
+      toast({
+        variant: "destructive",
+        title: t("logic.toasts.insufficientCreditsTitle"),
+        description: t("logic.toasts.insufficientCreditsDescription"),
+      })
+      await fetchCurrentQueueState()
+    } else if (code === 4004) {
+      setAlert({
+        type: "error",
+        text: CONSULTATION_CONFIRM_ERROR_MESSAGES[4004],
+      })
       await fetchCurrentQueueState()
       await loadData()
-      setSelectedSession(session)
-    } catch (error: unknown) {
-      const apiErr = error as ApiErrorShape
-      const status = apiErr?.response?.status
-      const rawCode = apiErr?.response?.data?.code || apiErr?.response?.data?.errorCode
-      const code = Number(rawCode)
-      const errorMsg = apiErr?.response?.data?.message || ""
-
-      // So khớp thông báo từ backend chứa chữ "lượt" (viết bằng mã unicode)
-      if (code === 4100 || (status === 409 && String(errorMsg).toLowerCase().includes("l\u01b0\u1ee3t"))) {
-        setInsufficientCredits(true)
-        window.dispatchEvent(new CustomEvent("credits:refresh"))
-        setAlert({
-          type: "error",
-          text: CONSULTATION_CONFIRM_ERROR_MESSAGES[4100] || t("logic.alerts.insufficientCreditsAtStart"),
-        })
-        toast({
-          variant: "destructive",
-          title: t("logic.toasts.insufficientCreditsTitle"),
-          description: t("logic.toasts.insufficientCreditsDescription"),
-        })
-        await fetchCurrentQueueState()
-      } else if (code === 4004) {
-        setAlert({
-          type: "error",
-          text: CONSULTATION_CONFIRM_ERROR_MESSAGES[4004],
-        })
-        await fetchCurrentQueueState()
-        await loadData()
-      } else if (code && CONSULTATION_CONFIRM_ERROR_MESSAGES[code]) {
-        setAlert({
-          type: "error",
-          text: CONSULTATION_CONFIRM_ERROR_MESSAGES[code],
-        })
-        await fetchCurrentQueueState()
-      } else {
-        setAlert({ type: "error", text: readError(error, t("logic.alerts.confirmQueueFailed")) })
-        await fetchCurrentQueueState()
-      }
-    } finally {
-      confirmLockRef.current = false
-      setActionLoading(false)
+    } else if (code && CONSULTATION_CONFIRM_ERROR_MESSAGES[code]) {
+      setAlert({
+        type: "error",
+        text: CONSULTATION_CONFIRM_ERROR_MESSAGES[code],
+      })
+      await fetchCurrentQueueState()
+    } else {
+      setAlert({ type: "error", text: readError(error, t("logic.alerts.confirmQueueFailed")) })
+      await fetchCurrentQueueState()
     }
   }
 
   async function handleCancelQueue(requestId: string | number) {
+    if (queueConfirmation.blocked()) return
     setActionLoading(true)
     setAlert(null)
     try {
@@ -835,6 +853,7 @@ export function useConsultationsLogic() {
   }
 
   async function handleCancelRequest(requestId: string | number) {
+    if (queueConfirmation.blocked()) return
     setActionLoading(true)
     setAlert(null)
     try {
@@ -1157,7 +1176,9 @@ export function useConsultationsLogic() {
     alert,
     setAlert,
     loading,
-    actionLoading,
+    actionLoading: actionLoading || queueConfirmation.phase !== "idle",
+    confirmationPhase: queueConfirmation.phase,
+    checkQueueConfirmation: queueConfirmation.check,
     healthRecords,
     packages,
     wallet,

@@ -1,4 +1,13 @@
 {
+  "confirmationStatus": {
+    "checkingShort": "Đang kiểm tra…",
+    "unknownShort": "Chờ xác minh kết quả…",
+    "checking": "Đang kiểm tra trạng thái phiên tư vấn…",
+    "submitting": "Đang xác nhận phiên tư vấn…",
+    "unknown": "Chưa xác minh được kết quả xác nhận.",
+    "unknownDescription": "Kết nối bị gián đoạn; phiên tư vấn có thể đã được tạo. Hệ thống đang kiểm tra lại và tạm khóa xác nhận/hủy để tránh thao tác sai.",
+    "checkAgain": "Kiểm tra lại"
+  },
   "status": {
     "pendingReview": "Chờ xem xét",
     "needMoreInfo": "Cần bổ sung TT",
@@ -806,6 +815,8 @@
       "createRequestFailed": "Không thể gửi yêu cầu tư vấn.",
       "queueConfirmed": "Đã xác nhận thành công. Phiên tư vấn đã được kích hoạt!",
       "insufficientCreditsAtStart": "Không còn đủ lượt tại thời điểm bắt đầu phiên. Vui lòng nạp thêm lượt.",
+      "confirmRetryAvailable": "Chưa ghi nhận phiên tư vấn cho lời mời này. Bạn có thể bấm xác nhận lại; hệ thống sẽ kiểm tra trạng thái trước khi gửi.",
+      "confirmStateChanged": "Lời mời đã thay đổi hoặc không còn hiệu lực. Đang cập nhật trạng thái tư vấn.",
       "confirmQueueFailed": "Không thể xác nhận lượt tư vấn.",
       "leftQueue": "Đã rời khỏi hàng đợi tư vấn.",
       "cancelQueueFailed": "Không thể hủy lượt chờ tư vấn.",

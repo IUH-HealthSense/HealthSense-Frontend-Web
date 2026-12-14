@@ -80,9 +80,9 @@ export const consultationApi = {
       payload
     )
   },
-  getCurrentQueueState() {
+  getCurrentQueueState(signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<CurrentQueueStateResponse>, ApiResponse<CurrentQueueStateResponse>>(
-      "/api/consultation-requests/current"
+      "/api/consultation-requests/current", { signal }
     )
   },
   getQueueStatistics() {
@@ -90,9 +90,10 @@ export const consultationApi = {
       "/api/consultation-queue/statistics"
     )
   },
-  listMyRequests(params: PageParams = {}) {
+  listMyRequests(params: PageParams = {}, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationRequestPage>, ApiResponse<ConsultationRequestPage>>("/api/consultation-requests", {
       params,
+      signal,
     })
   },
   listAdminRequests(params: AdminListRequestsParams = {}) {
@@ -110,10 +111,10 @@ export const consultationApi = {
       `/api/consultation-requests/${requestId}/cancel`
     )
   },
-  confirmQueueRequest(requestId: string | number, payload: ConfirmConsultationRequestPayload) {
+  confirmQueueRequest(requestId: string | number, payload: ConfirmConsultationRequestPayload, signal?: AbortSignal) {
     return axiosClient.post<ApiResponse<ConsultationSessionResponse>, ApiResponse<ConsultationSessionResponse>>(
       `/api/consultation-requests/${requestId}/confirm`,
-      payload
+      payload, { signal }
     )
   },
 
@@ -135,9 +136,9 @@ export const consultationApi = {
       { params }
     )
   },
-  getSession(sessionId: string | number) {
+  getSession(sessionId: string | number, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationSessionItem>, ApiResponse<ConsultationSessionItem>>(
-      `/api/consultation-sessions/${sessionId}`
+      `/api/consultation-sessions/${sessionId}`, { signal }
     )
   },
   listAdminSessions(params: AdminListSessionsParams = {}) {

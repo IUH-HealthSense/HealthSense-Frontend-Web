@@ -20,6 +20,7 @@ import { CreateRequestPanel } from "@/pages/app/general/consultations/components
 import { DoctorCandidatesDialog } from "@/pages/app/general/consultations/components/doctor-candidates-dialog"
 import { DoctorCareProfileDialog } from "@/pages/app/general/consultations/components/doctor-care-profile-dialog"
 import { MemberQueuePanel } from "@/pages/app/general/consultations/components/member-queue-panel"
+import { QueueConfirmationStatus } from "@/pages/app/general/consultations/components/queue-confirmation-status"
 import { MemberCreditsPanel } from "@/pages/app/general/consultations/components/member-credits-panel"
 import { PendingConflictDialog } from "@/pages/app/general/consultations/components/pending-conflict-dialog"
 import { DoctorDispatchHeader } from "@/pages/app/management/doctor-consultations/components/doctor-dispatch-header"
@@ -387,8 +388,10 @@ function ConsultationsTabPanels({
     <>
       {logic.isMember && (
         <TabsContent value="queue" className="m-0 space-y-4">
+          <QueueConfirmationStatus phase={logic.confirmationPhase} onCheck={() => void logic.checkQueueConfirmation()} />
           {hasActiveQueue || !showRegisterForm ? (
             <MemberQueuePanel
+              confirmationPhase={logic.confirmationPhase}
               queueState={logic.currentQueueState}
               latestRequest={logic.requests[0] ?? null}
               loading={logic.loading}

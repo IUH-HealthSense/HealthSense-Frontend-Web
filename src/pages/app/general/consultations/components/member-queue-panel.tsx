@@ -22,8 +22,10 @@ import type { CurrentQueueStateResponse, ConsultationRequestItem } from "@/types
 import type { CreditReservationStatus } from "@/types/credits"
 import { getCreditReservationStatusConfig, getCreditDisplay } from "@/constants/credits"
 import { currentIntlLocale } from "@/lib/i18n"
+import type { ConfirmationPhase } from "../hooks/queue-confirmation"
 
 export interface MemberQueuePanelProps {
+  confirmationPhase?: ConfirmationPhase
   queueState: CurrentQueueStateResponse | null
   latestRequest: ConsultationRequestItem | null
   loading: boolean
@@ -154,6 +156,7 @@ function ActiveSessionQueueCard({
 }
 
 function WaitingConfirmationQueueCard({
+  confirmationPhase = "idle",
   queueState,
   creditPolicy,
   creditDisplay,
@@ -165,6 +168,7 @@ function WaitingConfirmationQueueCard({
   onCancel,
   onBuyCredits,
 }: {
+  confirmationPhase?: ConfirmationPhase
   queueState: CurrentQueueStateResponse
   creditPolicy?: string | null
   creditDisplay: string | null
@@ -275,7 +279,9 @@ function WaitingConfirmationQueueCard({
             if (queueState.offerId) onConfirm(queueState.offerId)
           }}
         >
-          {actionLoading ? t("queuePanel.confirmation.creatingSession") : t("queuePanel.confirmation.join")}
+          {confirmationPhase === "unknown" ? t("confirmationStatus.unknownShort")
+            : confirmationPhase === "checking" ? t("confirmationStatus.checkingShort")
+            : actionLoading ? t("queuePanel.confirmation.creatingSession") : t("queuePanel.confirmation.join")}
         </Button>
 
         <Button
@@ -481,6 +487,7 @@ function TerminalQueueEmptyState({
 }
 
 export function MemberQueuePanel({
+  confirmationPhase,
   queueState,
   latestRequest,
   loading,
@@ -519,6 +526,7 @@ export function MemberQueuePanel({
   if (queueState?.phase === "WAITING_CONFIRMATION") {
     return (
       <WaitingConfirmationQueueCard
+        confirmationPhase={confirmationPhase}
         queueState={queueState}
         creditPolicy={creditPolicy}
         creditDisplay={creditDisplay}
