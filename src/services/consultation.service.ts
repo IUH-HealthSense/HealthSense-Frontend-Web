@@ -209,16 +209,16 @@ export const consultationApi = {
       "/api/admin/consultation-requests/expire-waiting-payment"
     )
   },
-  listMessages(sessionId: string | number, params: PageParams = {}) {
+  listMessages(sessionId: string | number, params: PageParams = {}, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationMessagePage>, ApiResponse<ConsultationMessagePage>>(
       `/api/consultation-sessions/${sessionId}/messages`,
-      { params }
+      { params, signal }
     )
   },
-  listMessagesBefore(sessionId: string | number, beforeMessageId: string, params: PageParams = {}) {
+  listMessagesBefore(sessionId: string | number, beforeMessageId: string, params: PageParams = {}, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationMessagePage>, ApiResponse<ConsultationMessagePage>>(
       `/api/consultation-sessions/${sessionId}/messages/before/${beforeMessageId}`,
-      { params }
+      { params, signal }
     )
   },
   sendMessage(sessionId: string | number, payload: SendConsultationMessagePayload) {

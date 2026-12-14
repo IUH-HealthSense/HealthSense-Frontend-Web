@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { Client, type IMessage } from "@stomp/stompjs"
 import SockJS from "sockjs-client"
 
@@ -19,40 +19,34 @@ type SocketStatus = "idle" | "connecting" | "connected" | "error"
  */
 export function useConsultationSocket(
   sessionId: string | number | null,
-  onMessage: (message: ConsultationMessageItem) => void
+  onMessage: (message: ConsultationMessageItem) => void,
+  onConnected: () => void,
 ) {
   const accessToken = useAuthStore((state) => state.accessToken)
   const [connectionStatus, setConnectionStatus] = useState<SocketStatus>("connecting")
-  const clientRef = useRef<Client | null>(null)
+  const receive = useEffectEvent(onMessage)
+  const connected = useEffectEvent(onConnected)
 
   useEffect(() => {
-    // If no sessionId or accessToken, ensure any existing client is disconnected
     if (!sessionId || !accessToken) {
-      if (clientRef.current) {
-        void clientRef.current.deactivate()
-        clientRef.current = null
-      }
       setConnectionStatus("idle")
       return
     }
-
-    // Clean up any previously connected instance before creating a new one
-    if (clientRef.current) {
-      void clientRef.current.deactivate()
-      clientRef.current = null
-    }
-
+    let alive = true
     setConnectionStatus("connecting")
 
     const stompClient = new Client({
       reconnectDelay: 4000,
+      connectionTimeout: 10000,
       connectHeaders: {
         Authorization: `Bearer ${accessToken}`,
       },
       webSocketFactory: () => new SockJS(`${env.API_BASE_URL}/ws/consultations`),
       onConnect: () => {
+        if (!alive) return
         setConnectionStatus("connected")
         stompClient.subscribe(`/topic/consultation-sessions/${sessionId}`, (frame: IMessage) => {
+          if (!alive) return
           try {
             const parsed = parseJsonWithExactIntegers<ApiResponse<ConsultationMessageItem> & ConsultationMessageItem>(frame.body)
             // Support both wrapped ApiResponse { code: 1000, data: { ... } } and raw ConsultationMessageItem
@@ -63,7 +57,7 @@ export function useConsultationSocket(
                 : undefined
 
             if (messageData) {
-              onMessage(messageData)
+              receive(messageData)
             } else {
               if (import.meta.env.DEV) {
                 console.warn(
@@ -78,14 +72,24 @@ export function useConsultationSocket(
             }
           }
         })
+        // Runs for the initial connection AND every subsequent reconnect.
+        connected()
+      },
+      beforeConnect: () => {
+        if (alive) setConnectionStatus("connecting")
+      },
+      onWebSocketClose: () => {
+        if (alive) setConnectionStatus("connecting")
       },
       onStompError: (frame) => {
+        if (!alive) return
         if (import.meta.env.DEV) {
           console.warn("[WebSocket] STOMP error frame:", frame)
         }
         setConnectionStatus("error")
       },
       onWebSocketError: (event) => {
+        if (!alive) return
         if (import.meta.env.DEV) {
           console.warn("[WebSocket] Transport error:", event)
         }
@@ -93,14 +97,18 @@ export function useConsultationSocket(
       },
     })
 
-    clientRef.current = stompClient
     stompClient.activate()
+    const reconnect = () => {
+      if (alive && !stompClient.connected) stompClient.forceDisconnect()
+    }
+    window.addEventListener("online", reconnect)
 
     return () => {
-      clientRef.current = null
-      void stompClient.deactivate()
+      alive = false
+      window.removeEventListener("online", reconnect)
+      void stompClient.deactivate({ force: true })
     }
-  }, [accessToken, onMessage, sessionId])
+  }, [accessToken, sessionId])
 
   const status = sessionId && accessToken ? connectionStatus : "idle"
 

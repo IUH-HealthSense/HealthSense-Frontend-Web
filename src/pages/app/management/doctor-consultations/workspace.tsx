@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
@@ -24,7 +24,6 @@ import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/stores/auth-store"
 import { consultationApi } from "@/services"
 import type {
-  ConsultationMessageItem,
   ConsultationSessionItem,
   DoctorConsultationDetailResponse,
   DoctorConsultationSessionResponse,
@@ -36,7 +35,7 @@ import { ChatMessageList } from "@/pages/app/general/consultations/components/ch
 import { ChatComposer } from "@/pages/app/general/consultations/components/chat/chat-composer"
 import { VoiceCallButton } from "@/components/consultation-call/voice-call-button"
 import { SessionContinuationBanner } from "@/pages/app/general/consultations/components/chat/session-continuation-banner"
-import { useConsultationSocket } from "@/pages/app/general/consultations/hooks/use-consultation-socket"
+import { useConsultationMessages } from "@/pages/app/general/consultations/hooks/use-consultation-messages"
 import { DoctorScopedRecordsTab } from "@/pages/app/general/consultations/components/doctor-scoped-records-tab"
 import { DoctorFinalSummaryTab } from "@/pages/app/general/consultations/components/doctor-final-summary-tab"
 import { DoctorContinuityTab } from "@/pages/app/general/consultations/components/doctor-continuity-tab"
@@ -78,29 +77,6 @@ function buildMessagePayload(content: string, fileUrl: string): SendConsultation
     content,
     clientMessageId: makeClientMessageId(),
   }
-}
-
-function appendUniqueMessage(
-  current: ConsultationMessageItem[],
-  message: ConsultationMessageItem
-): ConsultationMessageItem[] {
-  return current.some((item) => item.id === message.id) ? current : [...current, message]
-}
-
-function mergeOlderMessages(
-  prev: ConsultationMessageItem[],
-  incoming: ConsultationMessageItem[]
-): ConsultationMessageItem[] {
-  const newItems = incoming.filter((msg) => !prev.some((p) => p.id === msg.id))
-  return [...prev, ...newItems]
-}
-
-function sortMessagesChronologically(
-  messages: ConsultationMessageItem[]
-): ConsultationMessageItem[] {
-  return [...messages].sort(
-    (a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
-  )
 }
 
 function deriveSessionPresentation(
@@ -180,48 +156,15 @@ function useDoctorWorkspaceChat(
   const { t } = useTranslation("management")
   const { toast } = useToast()
 
-  const [messages, setMessages] = useState<ConsultationMessageItem[]>([])
   const [messageDraft, setMessageDraft] = useState("")
   const [attachmentUrl, setAttachmentUrl] = useState("")
   const [chatLoading, setChatLoading] = useState(false)
-  const [loadingMoreMessages, setLoadingMoreMessages] = useState(false)
-  const [hasMoreMessages, setHasMoreMessages] = useState(false)
-
-  useEffect(() => {
-    if (!sessionId) return
-    let mounted = true
-    consultationApi
-      .listMessages(sessionId, { page: 1, size: CHAT_PAGE_SIZE })
-      .then((res) => {
-        if (!mounted) return
-        const list = res.data.content || []
-        setMessages(list)
-        setHasMoreMessages(list.length === CHAT_PAGE_SIZE)
-      })
-      .catch((error) => {
-        if (!mounted) return
-        toast({
-          variant: "destructive",
-          description: readError(
-            error,
-            i18n.t("management:doctorConsultations.workspace.toast.loadMessagesError")
-          ),
-        })
-        setMessages([])
-      })
-
-    return () => {
-      mounted = false
-    }
-  }, [sessionId, toast])
-
-  const sortedMessages = useMemo(() => sortMessagesChronologically(messages), [messages])
-
-  const handleIncomingMessage = useCallback((message: ConsultationMessageItem) => {
-    setMessages((current) => appendUniqueMessage(current, message))
-  }, [])
-
-  useConsultationSocket(sessionId || null, handleIncomingMessage)
+  const {
+    sortedMessages, loadingMoreMessages, hasMoreMessages,
+    handleIncomingMessage, handleLoadMoreMessages,
+  } = useConsultationMessages(sessionId, CHAT_PAGE_SIZE, (error, older) => {
+    toast({ variant: "destructive", description: readError(error, older ? t("doctorConsultations.workspace.toast.loadOlderMessagesError") : t("doctorConsultations.workspace.toast.loadMessagesError")) })
+  })
 
   const lastMarkedMessageIdRef = useRef<string | number | null>(null)
   useEffect(() => {
@@ -232,33 +175,6 @@ function useDoctorWorkspaceChat(
       void consultationApi.markRead(sessionId, lastMessage.id).catch(() => undefined)
     }
   }, [sessionId, sessionStatus, sortedMessages])
-
-  const handleLoadMoreMessages = useCallback(async () => {
-    const oldestMessageId = sortedMessages[0]?.id
-    if (!sessionId || loadingMoreMessages || !hasMoreMessages || !oldestMessageId) return
-
-    setLoadingMoreMessages(true)
-    try {
-      const response = await consultationApi.listMessagesBefore(sessionId, oldestMessageId, {
-        page: 1,
-        size: CHAT_PAGE_SIZE,
-      })
-      if (response.data.content.length > 0) {
-        setMessages((prev) => mergeOlderMessages(prev, response.data.content))
-      }
-      setHasMoreMessages(response.data.content.length === CHAT_PAGE_SIZE)
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        description: readError(
-          error,
-          i18n.t("management:doctorConsultations.workspace.toast.loadOlderMessagesError")
-        ),
-      })
-    } finally {
-      setLoadingMoreMessages(false)
-    }
-  }, [sessionId, loadingMoreMessages, hasMoreMessages, sortedMessages, toast])
 
   const handleSendMessage = useCallback(
     async (event?: FormEvent<HTMLFormElement>, contentOverride?: string) => {

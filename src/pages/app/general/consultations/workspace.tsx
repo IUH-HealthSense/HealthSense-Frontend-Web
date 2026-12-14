@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
@@ -30,7 +30,6 @@ import { useAuthStore } from "@/stores/auth-store"
 import { consultationApi } from "@/services"
 import type {
   ConsultationFinalSummaryResponse,
-  ConsultationMessageItem,
   ConsultationSessionItem,
   SendConsultationMessagePayload,
 } from "@/types/consultation"
@@ -40,7 +39,7 @@ import { ChatMessageList } from "@/pages/app/general/consultations/components/ch
 import { ChatComposer } from "@/pages/app/general/consultations/components/chat/chat-composer"
 import { VoiceCallButton } from "@/components/consultation-call/voice-call-button"
 import { SessionContinuationBanner } from "@/pages/app/general/consultations/components/chat/session-continuation-banner"
-import { useConsultationSocket } from "@/pages/app/general/consultations/hooks/use-consultation-socket"
+import { useConsultationMessages } from "@/pages/app/general/consultations/hooks/use-consultation-messages"
 import { ShareHealthRecordDialog } from "@/pages/app/general/consultations/components/share-health-record-dialog"
 import { RenewalDialog } from "@/pages/app/general/consultations/components/renewal-dialog"
 
@@ -142,44 +141,15 @@ function useWorkspaceChat(
 ) {
   const { toast } = useToast()
   const { t } = useTranslation("consultation")
-  const [messages, setMessages] = useState<ConsultationMessageItem[]>([])
   const [messageDraft, setMessageDraft] = useState("")
   const [attachmentUrl, setAttachmentUrl] = useState("")
   const [chatLoading, setChatLoading] = useState(false)
-  const [loadingMoreMessages, setLoadingMoreMessages] = useState(false)
-  const [hasMoreMessages, setHasMoreMessages] = useState(false)
-
-  useEffect(() => {
-    if (!sessionId) return
-    let mounted = true
-    consultationApi
-      .listMessages(sessionId, { page: 1, size: CHAT_PAGE_SIZE })
-      .then((res) => {
-        if (!mounted) return
-        const list = res.data.content || []
-        setMessages(list)
-        setHasMoreMessages(list.length === CHAT_PAGE_SIZE)
-      })
-      .catch((error) => {
-        if (!mounted) return
-        toast({ variant: "destructive", description: readError(error, t("workspace.toasts.loadHistoryFailed")) })
-        setMessages([])
-      })
-    return () => {
-      mounted = false
-    }
-  }, [sessionId, toast, t])
-
-  const sortedMessages = useMemo(
-    () => [...messages].sort((a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()),
-    [messages]
-  )
-
-  const handleIncomingMessage = useCallback((message: ConsultationMessageItem) => {
-    setMessages((current) => (current.some((item) => item.id === message.id) ? current : [...current, message]))
-  }, [])
-
-  useConsultationSocket(sessionId || null, handleIncomingMessage)
+  const {
+    sortedMessages, loadingMoreMessages, hasMoreMessages,
+    handleIncomingMessage, handleLoadMoreMessages,
+  } = useConsultationMessages(sessionId, CHAT_PAGE_SIZE, (error, older) => {
+    toast({ variant: "destructive", description: readError(error, older ? t("workspace.toasts.loadOlderFailed") : t("workspace.toasts.loadHistoryFailed")) })
+  })
 
   const lastMarkedMessageIdRef = useRef<string | number | null>(null)
   useEffect(() => {
@@ -190,28 +160,6 @@ function useWorkspaceChat(
       void consultationApi.markRead(sessionId, lastMessage.id).catch(() => undefined)
     }
   }, [sessionId, sessionStatus, sortedMessages])
-
-  const handleLoadMoreMessages = useCallback(async () => {
-    const oldestMessageId = sortedMessages[0]?.id
-    if (!sessionId || loadingMoreMessages || !hasMoreMessages || !oldestMessageId) return
-
-    setLoadingMoreMessages(true)
-    try {
-      const response = await consultationApi.listMessagesBefore(sessionId, oldestMessageId, {
-        page: 1,
-        size: CHAT_PAGE_SIZE,
-      })
-      const incoming = response.data.content
-      if (incoming.length > 0) {
-        setMessages((prev) => [...prev, ...incoming.filter((msg) => !prev.some((p) => p.id === msg.id))])
-      }
-      setHasMoreMessages(incoming.length === CHAT_PAGE_SIZE)
-    } catch (error) {
-      toast({ variant: "destructive", description: readError(error, t("workspace.toasts.loadOlderFailed")) })
-    } finally {
-      setLoadingMoreMessages(false)
-    }
-  }, [sessionId, loadingMoreMessages, hasMoreMessages, sortedMessages, toast, t])
 
   const handleSendMessage = useCallback(
     async (event?: FormEvent<HTMLFormElement>, contentOverride?: string) => {
@@ -240,7 +188,7 @@ function useWorkspaceChat(
   )
 
   return {
-    messagesCount: messages.length,
+    messagesCount: sortedMessages.length,
     handleIncomingMessage,
     sortedMessages,
     messageDraft,

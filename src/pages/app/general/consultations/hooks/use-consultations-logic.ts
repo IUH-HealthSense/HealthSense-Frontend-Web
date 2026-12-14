@@ -5,14 +5,13 @@ import { useAppShell } from "@/components/layout/app-shell-context"
 import { USER_ROLES } from "@/constants"
 import { useToast } from "@/hooks/use-toast"
 
-import { useConsultationSocket } from "./use-consultation-socket"
+import { useConsultationMessages } from "./use-consultation-messages"
 import { consultationApi, creditsApi } from "@/services"
 import { CONSULTATION_CONFIRM_ERROR_MESSAGES } from "@/constants/credits"
 import type { CreditWallet } from "@/types/credits"
 import type { AdminDialogMode } from "../components/admin-action-dialog"
 import type { RequestFormData } from "../components/create-request-panel"
 import type {
-  ConsultationMessageItem,
   ConsultationRequestItem,
   ConsultationSessionItem,
   HealthRecordItem,
@@ -144,11 +143,8 @@ export function useConsultationsLogic() {
   const [isDoctorScheduleOpen, setIsDoctorScheduleOpen] = useState(false)
   const [sessions, setSessions] = useState<ConsultationSessionItem[]>([])
   const [selectedSession, setSelectedSession] = useState<ConsultationSessionItem | null>(null)
-  const [messages, setMessages] = useState<ConsultationMessageItem[]>([])
   const [messageDraft, setMessageDraft] = useState("")
   const [attachmentUrl, setAttachmentUrl] = useState("")
-  const [loadingMoreMessages, setLoadingMoreMessages] = useState(false)
-  const [hasMoreMessages, setHasMoreMessages] = useState(false)
   const [requestForm, setRequestForm] = useState<RequestFormData>({
     packageId: "",
     reasonForCare: "",
@@ -196,26 +192,23 @@ export function useConsultationsLogic() {
   const [isAgreementDialogOpen, setIsAgreementDialogOpen] = useState(false)
   const [agreementTargetRequestId, setAgreementTargetRequestId] = useState<string | number | null>(null)
 
-  const sortedMessages = useMemo(
-    () => [...messages].sort((a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()),
-    [messages]
-  )
-
   const isOutsideSupportHours = useMemo(() => checkOutsideSupportHours(selectedSession, isMember), [selectedSession, isMember])
-
-  const handleIncomingMessage = useCallback((message: ConsultationMessageItem) => {
-    setMessages((current) => {
-      if (current.some((item) => item.id === message.id)) {
-        return current
-      }
-      return [...current, message]
-    })
-  }, [])
-
-  const { status: socketStatus } = useConsultationSocket(
-    !isAdmin && selectedSession ? selectedSession.id : null,
-    handleIncomingMessage
-  )
+  const canReadMessages = !isAdmin && selectedSession
+    && ["ACTIVE", "COMPLETED"].includes(selectedSession.status)
+    && ((isMember && String(selectedSession.memberId) === String(userSession?.userId))
+      || (isDoctor && String(selectedSession.doctorId) === String(userSession?.userId)))
+  const {
+    sortedMessages, hasMoreMessages, loadingMoreMessages,
+    handleIncomingMessage, handleLoadMoreMessages, socketStatus,
+  } = useConsultationMessages(canReadMessages ? selectedSession.id : null, DEFAULT_CHAT_SIZE, (error, older) => {
+    const apiError = error as ApiErrorShape
+    if (apiError?.response?.status === 409 || apiError?.response?.data?.code === 4003) {
+      setAlert({ type: "error", text: t("logic.alerts.sessionCancelledOrInactive") })
+      setSelectedSession(null)
+    } else {
+      setAlert({ type: "error", text: readError(error, t(older ? "logic.alerts.loadOlderMessagesFailed" : "logic.alerts.loadMessagesFailed")) })
+    }
+  })
 
   const fetchCurrentQueueState = useCallback(async () => {
     if (!isMember) {
@@ -570,7 +563,6 @@ export function useConsultationsLogic() {
       setCurrentQueueState(null)
       setDoctorDispatchStatus(null)
       setDoctorCurrentOffer(null)
-      setMessages([])
       setRequests([])
       setSessions([])
       setHealthRecords([])
@@ -600,7 +592,6 @@ export function useConsultationsLogic() {
           )
         }
         setSelectedSession(null)
-        setMessages([])
         void loadData()
         return
       }
@@ -611,7 +602,6 @@ export function useConsultationsLogic() {
           )
         }
         setSelectedSession(null)
-        setMessages([])
         void loadData()
         return
       }
@@ -620,34 +610,9 @@ export function useConsultationsLogic() {
     if (selectedSession.status !== "ACTIVE" && selectedSession.status !== "COMPLETED") {
       setAlert({ type: "error", text: t("logic.alerts.sessionInactive") })
       setSelectedSession(null)
-      setMessages([])
       return
     }
 
-    let mounted = true
-    consultationApi
-      .listMessages(selectedSession.id, { page: 1, size: DEFAULT_CHAT_SIZE })
-      .then((response) => {
-        if (mounted) {
-          setMessages(response.data.content)
-          setHasMoreMessages(response.data.content.length === DEFAULT_CHAT_SIZE)
-        }
-      })
-      .catch((error) => {
-        if (mounted) {
-          if (error?.response?.status === 409 || error?.response?.data?.code === 4003) {
-            setAlert({ type: "error", text: t("logic.alerts.sessionCancelledOrInactive") })
-            setSelectedSession(null)
-          } else {
-            setAlert({ type: "error", text: readError(error, t("logic.alerts.loadMessagesFailed")) })
-          }
-          setMessages([])
-        }
-      })
-
-    return () => {
-      mounted = false
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSession?.id, selectedSession?.status, isAdmin, userSession?.userId, isMember, isDoctor, t])
 
@@ -662,35 +627,6 @@ export function useConsultationsLogic() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSession?.id, selectedSession?.status, sortedMessages.length, isAdmin])
 
-  const handleLoadMoreMessages = useCallback(async () => {
-    if (isAdmin || !selectedSession || loadingMoreMessages || !hasMoreMessages || messages.length === 0) {
-      return
-    }
-
-    const oldestMessageId = sortedMessages[0]?.id
-    if (!oldestMessageId) {
-      return
-    }
-
-    setLoadingMoreMessages(true)
-    try {
-      const response = await consultationApi.listMessagesBefore(selectedSession.id, oldestMessageId, {
-        page: 1,
-        size: DEFAULT_CHAT_SIZE,
-      })
-      if (response.data.content.length > 0) {
-        setMessages((prev) => {
-          const newItems = response.data.content.filter((msg) => !prev.some((p) => p.id === msg.id))
-          return [...prev, ...newItems]
-        })
-      }
-      setHasMoreMessages(response.data.content.length === DEFAULT_CHAT_SIZE)
-    } catch (error) {
-      setAlert({ type: "error", text: readError(error, t("logic.alerts.loadOlderMessagesFailed")) })
-    } finally {
-      setLoadingMoreMessages(false)
-    }
-  }, [isAdmin, selectedSession, loadingMoreMessages, hasMoreMessages, messages.length, sortedMessages, t])
   async function handleCreateRequest(event: FormEvent<HTMLFormElement>, onSuccess?: () => void) {
     event.preventDefault()
     setActionLoading(true)
