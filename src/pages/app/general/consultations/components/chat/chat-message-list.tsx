@@ -17,6 +17,7 @@ interface ChatMessageListProps {
   isDoctor: boolean
   isMember: boolean
   onLoadMore: () => void
+  onRetry?: (clientMessageId: string) => void
 }
 
 export const ChatMessageList = memo(function ChatMessageList({
@@ -27,6 +28,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   isDoctor,
   isMember,
   onLoadMore,
+  onRetry,
 }: ChatMessageListProps) {
   const { t } = useTranslation("consultation")
   const groups = useMessageGroups(messages)
@@ -77,6 +79,7 @@ export const ChatMessageList = memo(function ChatMessageList({
                 {showDateSeparator && <ChatDateSeparator date={group.date} />}
                 <ChatMessageGroup 
                   group={group} 
+                  onRetry={onRetry}
                   currentUserId={currentUserId} 
                   isDoctor={isDoctor}
                   isMember={isMember}

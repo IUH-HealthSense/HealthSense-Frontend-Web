@@ -16,7 +16,6 @@ import type {
   ConsultationRequestItem,
   ConsultationSessionItem,
   HealthRecordItem,
-  SendConsultationMessagePayload,
   CareServicePackage,
   ConsultationRequestReviewResponse,
   CareTerminationReason,
@@ -62,12 +61,6 @@ function localDateTimeIn(days: number) {
   date.setDate(date.getDate() + days)
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
   return date.toISOString().slice(0, 16)
-}
-
-function makeClientMessageId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
 type ApiErrorShape = {
@@ -199,7 +192,7 @@ export function useConsultationsLogic() {
       || (isDoctor && String(selectedSession.doctorId) === String(userSession?.userId)))
   const {
     sortedMessages, hasMoreMessages, loadingMoreMessages,
-    handleIncomingMessage, handleLoadMoreMessages, socketStatus,
+    handleLoadMoreMessages, socketStatus, sendOutgoingMessage,
   } = useConsultationMessages(canReadMessages ? selectedSession.id : null, DEFAULT_CHAT_SIZE, (error, older) => {
     const apiError = error as ApiErrorShape
     if (apiError?.response?.status === 409 || apiError?.response?.data?.code === 4003) {
@@ -208,7 +201,7 @@ export function useConsultationsLogic() {
     } else {
       setAlert({ type: "error", text: readError(error, t(older ? "logic.alerts.loadOlderMessagesFailed" : "logic.alerts.loadMessagesFailed")) })
     }
-  })
+  }, selectedSession?.status === "ACTIVE" && !isOutsideSupportHours)
 
   const fetchCurrentQueueState = useCallback(async () => {
     if (!isMember) {
@@ -1082,58 +1075,14 @@ export function useConsultationsLogic() {
     }
   }
 
-  async function handleSendMessage(event: FormEvent<HTMLFormElement>, contentOverride?: string) {
-    event.preventDefault()
-    if (!selectedSession || selectedSession.status !== "ACTIVE") {
-      return
-    }
-
+  async function handleSendMessage(event?: FormEvent<HTMLFormElement>, contentOverride?: string) {
+    event?.preventDefault()
+    if (!selectedSession || selectedSession.status !== "ACTIVE") return false
     const content = (contentOverride !== undefined ? contentOverride : messageDraft).trim()
-    const fileUrl = attachmentUrl.trim()
-    if (!content && !fileUrl) {
-      return
-    }
-
-    const payload: SendConsultationMessagePayload = fileUrl
-      ? {
-          type: fileUrl.match(/\.(png|jpe?g|webp|gif)(\?|$)/i) ? "IMAGE" : "FILE",
-          content: content || undefined,
-          attachmentUrl: fileUrl,
-          attachmentName: fileUrl.split("/").pop()?.split("?")[0] || "attachment",
-          clientMessageId: makeClientMessageId(),
-        }
-      : {
-          type: "TEXT",
-          content,
-          clientMessageId: makeClientMessageId(),
-        }
-
-    setActionLoading(true)
-    setAlert(null)
-    try {
-      // Gửi luôn qua HTTP POST (kiến trúc: gửi = HTTP, nghe = WS).
-      // Server phát tin vào topic sau khi lưu; nếu socket của mình đang nối
-      // thì tin sẽ dội về qua topic — handleIncomingMessage đã chống trùng
-      // theo message.id (POST response và frame WS mang cùng id) nên an toàn.
-      const response = await consultationApi.sendMessage(selectedSession.id, payload)
-      handleIncomingMessage(response.data)
-      setMessageDraft("")
-      setAttachmentUrl("")
-    } catch (error: unknown) {
-      const apiErr = error as ApiErrorShape
-      const errStr = String(apiErr?.response?.data?.message || apiErr?.message || "")
-      if (apiErr?.response?.status === 409 || apiErr?.response?.data?.code === 4003) {
-        setAlert({ type: "error", text: t("logic.alerts.sessionInactive") })
-        setSelectedSession(null)
-      } else if (errStr.toLowerCase().includes("support hours") || errStr.toLowerCase().includes("support_hours")) {
-        setAlert({ type: "error", text: t("logic.alerts.outsideSupportHoursSend") })
-        // Do not clear message draft so they don't lose their text
-      } else {
-        setAlert({ type: "error", text: readError(error, t("logic.alerts.sendMessageFailed")) })
-      }
-    } finally {
-      setActionLoading(false)
-    }
+    if (!content) return false
+    const accepted = sendOutgoingMessage({ type: "TEXT", content })
+    if (accepted) { setMessageDraft(""); setAttachmentUrl("") }
+    return accepted
   }
 
   const handleInitiatePayment = useCallback(async (requestId: string | number) => {

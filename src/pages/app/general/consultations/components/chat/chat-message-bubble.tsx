@@ -1,4 +1,5 @@
 import { ChatAttachment } from "./chat-attachment"
+import { MessageDeliveryStatus } from "./message-delivery-status"
 import { cn } from "@/lib/utils"
 import type { ConsultationMessageItem } from "@/types/consultation"
 
@@ -7,9 +8,10 @@ interface ChatMessageBubbleProps {
   mine: boolean
   isFirstInGroup: boolean
   isLastInGroup: boolean
+  onRetry?: (clientMessageId: string) => void
 }
 
-export function ChatMessageBubble({ message, mine, isFirstInGroup, isLastInGroup }: ChatMessageBubbleProps) {
+export function ChatMessageBubble({ message, mine, isFirstInGroup, isLastInGroup, onRetry }: ChatMessageBubbleProps) {
   const roundedClass = mine
     ? cn(
         "rounded-l-2xl",
@@ -31,6 +33,8 @@ export function ChatMessageBubble({ message, mine, isFirstInGroup, isLastInGroup
       {message.content && <p className="whitespace-pre-wrap">{message.content}</p>}
       
       {message.attachmentUrl && <ChatAttachment key={message.id} message={message} />}
+      {message.deliveryState && message.attachmentName && <p className="break-all text-sm">📎 {message.attachmentName}</p>}
+      {mine && <MessageDeliveryStatus message={message} onRetry={onRetry} />}
     </div>
   )
 }

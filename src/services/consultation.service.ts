@@ -222,20 +222,20 @@ export const consultationApi = {
       { params, signal }
     )
   },
-  sendMessage(sessionId: string | number, payload: SendConsultationMessagePayload) {
+  sendMessage(sessionId: string | number, payload: SendConsultationMessagePayload, signal?: AbortSignal) {
     return axiosClient.post<ApiResponse<ConsultationMessageItem>, ApiResponse<ConsultationMessageItem>>(
       `/api/consultation-sessions/${sessionId}/messages`,
-      payload
+      payload, { signal }
     )
   },
-  sendAttachment(sessionId: string | number, file: File, content: string, clientMessageId: string) {
+  sendAttachment(sessionId: string | number, file: File, content: string, clientMessageId: string, signal?: AbortSignal) {
     const form = new FormData()
     form.append("file", file)
     form.append("content", content)
     form.append("clientMessageId", clientMessageId)
     return axiosClient.post<ApiResponse<ConsultationMessageItem>, ApiResponse<ConsultationMessageItem>>(
       `/api/consultation-sessions/${sessionId}/messages/attachments`, form,
-      { headers: { "Content-Type": undefined }, timeout: 120000 }
+      { headers: { "Content-Type": undefined }, timeout: 120000, signal }
     )
   },
   downloadAttachment(sessionId: string | number, messageId: string, signal?: AbortSignal) {

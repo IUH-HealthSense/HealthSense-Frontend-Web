@@ -423,6 +423,10 @@ export interface ConsultationSessionItem {
 export type ConsultationSessionResponse = ConsultationSessionItem
 
 export interface ConsultationMessageItem {
+  clientMessageId?: string | null
+  /** Local delivery state only; persisted messages are confirmed by the server. */
+  deliveryState?: "sending" | "unverified" | "failed"
+  deliveryError?: string
   callId?: string | null
   callStatus?: string | null
   callDurationSeconds?: number | null

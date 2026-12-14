@@ -31,7 +31,6 @@ import { consultationApi } from "@/services"
 import type {
   ConsultationFinalSummaryResponse,
   ConsultationSessionItem,
-  SendConsultationMessagePayload,
 } from "@/types/consultation"
 
 import { formatDate, statusBadge } from "@/pages/app/general/consultations/components/shared"
@@ -44,12 +43,6 @@ import { ShareHealthRecordDialog } from "@/pages/app/general/consultations/compo
 import { RenewalDialog } from "@/pages/app/general/consultations/components/renewal-dialog"
 
 const CHAT_PAGE_SIZE = 50
-
-function makeClientMessageId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `client-${Date.now()}-${Math.random().toString(16).slice(2)}`
-}
 
 function readError(error: unknown, fallback: string) {
   const err = error as { response?: { data?: { message?: string } }; message?: string }
@@ -92,23 +85,6 @@ function isSummaryNotFinalizedError(err: unknown): boolean {
   )
 }
 
-function buildMessagePayload(content: string, fileUrl: string): SendConsultationMessagePayload {
-  if (fileUrl) {
-    return {
-      type: fileUrl.match(/\.(png|jpe?g|webp|gif)(\?|$)/i) ? "IMAGE" : "FILE",
-      content: content || undefined,
-      attachmentUrl: fileUrl,
-      attachmentName: fileUrl.split("/").pop()?.split("?")[0] || "attachment",
-      clientMessageId: makeClientMessageId(),
-    }
-  }
-  return {
-    type: "TEXT",
-    content,
-    clientMessageId: makeClientMessageId(),
-  }
-}
-
 function resolveDoctorName(session: ConsultationSessionItem | null, t: TFunction<"consultation">): string {
   const named = session as (ConsultationSessionItem & { doctorName?: string }) | null
   if (session?.doctorDisplayName) return session.doctorDisplayName
@@ -143,13 +119,12 @@ function useWorkspaceChat(
   const { t } = useTranslation("consultation")
   const [messageDraft, setMessageDraft] = useState("")
   const [attachmentUrl, setAttachmentUrl] = useState("")
-  const [chatLoading, setChatLoading] = useState(false)
   const {
-    sortedMessages, loadingMoreMessages, hasMoreMessages,
-    handleIncomingMessage, handleLoadMoreMessages,
+    sortedMessages, displayMessages, loadingMoreMessages, hasMoreMessages,
+    handleIncomingMessage, handleLoadMoreMessages, sendOutgoingMessage, sendOutgoingAttachment, retryMessage,
   } = useConsultationMessages(sessionId, CHAT_PAGE_SIZE, (error, older) => {
     toast({ variant: "destructive", description: readError(error, older ? t("workspace.toasts.loadOlderFailed") : t("workspace.toasts.loadHistoryFailed")) })
-  })
+  }, sessionStatus === "ACTIVE")
 
   const lastMarkedMessageIdRef = useRef<string | number | null>(null)
   useEffect(() => {
@@ -167,34 +142,29 @@ function useWorkspaceChat(
       if (!sessionId || sessionStatus !== "ACTIVE") return false
 
       const content = (contentOverride !== undefined ? contentOverride : messageDraft).trim()
-      const fileUrl = attachmentUrl.trim()
-      if (!content && !fileUrl) return false
+      if (!content) return false
 
-      setChatLoading(true)
-      try {
-        const response = await consultationApi.sendMessage(sessionId, buildMessagePayload(content, fileUrl))
-        handleIncomingMessage(response.data)
+      const accepted = sendOutgoingMessage({ type: "TEXT", content })
+      if (accepted) {
         setMessageDraft("")
         setAttachmentUrl("")
-        return true
-      } catch (error) {
-        toast({ variant: "destructive", description: readError(error, t("workspace.toasts.sendFailed")) })
-        return false
-      } finally {
-        setChatLoading(false)
       }
+      return accepted
     },
-    [sessionId, sessionStatus, messageDraft, attachmentUrl, handleIncomingMessage, toast, t]
+    [sessionId, sessionStatus, messageDraft, sendOutgoingMessage]
   )
 
   return {
     messagesCount: sortedMessages.length,
     handleIncomingMessage,
     sortedMessages,
+    displayMessages,
+    retryMessage,
+    sendOutgoingAttachment,
     messageDraft,
     setMessageDraft,
     attachmentUrl,
-    chatLoading,
+    chatLoading: false,
     loadingMoreMessages,
     hasMoreMessages,
     handleLoadMoreMessages,
@@ -644,7 +614,8 @@ export default function MemberSessionWorkspacePage() {
 
               <div className="flex-1 min-h-0 overflow-y-auto">
                 <ChatMessageList
-                  messages={chat.sortedMessages}
+                  messages={chat.displayMessages}
+                  onRetry={canSend ? chat.retryMessage : undefined}
                   loadingMoreMessages={chat.loadingMoreMessages}
                   hasMoreMessages={chat.hasMoreMessages}
                   currentUserId={userSession?.userId}
@@ -657,7 +628,7 @@ export default function MemberSessionWorkspacePage() {
               <ChatComposer
                 key={sessionId}
                 sessionId={sessionId}
-                onFileSent={chat.handleIncomingMessage}
+                onSendAttachment={chat.sendOutgoingAttachment}
                 messageDraft={chat.messageDraft}
                 attachmentUrl={chat.attachmentUrl}
                 canSend={canSend}

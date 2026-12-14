@@ -939,6 +939,14 @@
     }
   },
   "chat": {
+    "delivery": {
+      "sending": "Đang gửi…",
+      "sent": "Đã gửi",
+      "unverified": "Chưa xác minh được",
+      "failed": "Gửi thất bại",
+      "unverifiedHint": "Tin có thể đã được gửi. Đang đối chiếu với máy chủ; thử lại sẽ không tạo tin trùng.",
+      "retry": "Thử lại"
+    },
     "names": {
       "member": "Hội viên #{{id}}",
       "doctor": "Bác sĩ #{{id}}",

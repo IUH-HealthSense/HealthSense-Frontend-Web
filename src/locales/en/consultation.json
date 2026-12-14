@@ -939,6 +939,14 @@
     }
   },
   "chat": {
+    "delivery": {
+      "sending": "Sending…",
+      "sent": "Sent",
+      "unverified": "Not yet verified",
+      "failed": "Send failed",
+      "unverifiedHint": "This message may have been sent. Checking with the server; retrying will not create a duplicate.",
+      "retry": "Retry"
+    },
     "names": {
       "member": "Member #{{id}}",
       "doctor": "Doctor #{{id}}",

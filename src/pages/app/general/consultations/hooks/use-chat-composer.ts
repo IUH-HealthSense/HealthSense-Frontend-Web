@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
-import axios from "axios"
-import { consultationApi } from "@/services/consultation.service"
-import type { ConsultationMessageItem } from "@/types/consultation"
 
 export interface ChatComposerProps {
   messageDraft: string
@@ -14,11 +11,11 @@ export interface ChatComposerProps {
   onMessageChange: (value: string) => void
   onSubmit: (e?: FormEvent<HTMLFormElement>, contentOverride?: string) => Promise<boolean> | void
   sessionId?: string | number
-  onFileSent?: (message: ConsultationMessageItem) => void
+  onSendAttachment?: (file: File, content: string) => boolean
 }
-export interface SelectedChatFile { file: File; preview?: string; clientId: string }
+export interface SelectedChatFile { file: File; preview?: string }
 
-export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading, onMessageChange, onSubmit, sessionId, onFileSent }: ChatComposerProps) {
+export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading, onMessageChange, onSubmit, sessionId, onSendAttachment }: ChatComposerProps) {
   const { t } = useTranslation("consultation")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -63,20 +60,16 @@ export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading,
   }, [resizeTextarea])
 
   const sendFile = async () => {
-    if (!selected || !sessionId || !onFileSent || uploadLock.current || !canSend) return
+    if (!selected || !sessionId || !onSendAttachment || uploadLock.current || !canSend) return
     uploadLock.current = true
     setUploading(true)
     setFileError("")
     try {
-      const response = await consultationApi.sendAttachment(sessionId, selected.file, localDraft.trim(), selected.clientId)
-      if (!mounted.current) return
-      onFileSent(response.data)
+      const accepted = onSendAttachment(selected.file, localDraft.trim())
+      if (!accepted || !mounted.current) return
       setSelected(null)
       setLocalDraft("")
       onMessageChange("")
-    } catch (error) {
-      const detail = axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined
-      if (mounted.current) setFileError(detail || t("chat.composer.uploadFailed"))
     } finally {
       uploadLock.current = false
       if (mounted.current) setUploading(false)
@@ -112,7 +105,7 @@ export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading,
     }
     setFileError("")
     const isImage = /\.(jpe?g|png|webp)$/i.test(file.name)
-    setSelected({ file, preview: isImage ? URL.createObjectURL(file) : undefined, clientId: crypto.randomUUID() })
+    setSelected({ file, preview: isImage ? URL.createObjectURL(file) : undefined })
   }
   return { textareaRef, fileInputRef, localDraft, setLocalDraft, selected, busy, fileError, uploading,
     hasContent: Boolean(localDraft.trim() || attachmentUrl.trim() || selected), handleKeyDown, handleSubmit, handleFileChange,

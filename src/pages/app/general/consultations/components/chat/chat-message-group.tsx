@@ -10,9 +10,10 @@ interface ChatMessageGroupProps {
   currentUserId?: string | number
   isDoctor: boolean
   isMember: boolean
+  onRetry?: (clientMessageId: string) => void
 }
 
-export const ChatMessageGroup = memo(function ChatMessageGroup({ group, currentUserId, isDoctor, isMember }: ChatMessageGroupProps) {
+export const ChatMessageGroup = memo(function ChatMessageGroup({ group, currentUserId, isDoctor, isMember, onRetry }: ChatMessageGroupProps) {
   // Robust check based on the recent bugfix
   const mine = String(group.senderId) === String(currentUserId) || 
                (isDoctor && group.senderRole === "DOCTOR") || 
@@ -43,6 +44,7 @@ export const ChatMessageGroup = memo(function ChatMessageGroup({ group, currentU
             <ChatMessageBubble 
               key={msg.id} 
               message={msg} 
+              onRetry={onRetry}
               mine={mine} 
               isFirstInGroup={idx === 0}
               isLastInGroup={idx === group.messages.length - 1}

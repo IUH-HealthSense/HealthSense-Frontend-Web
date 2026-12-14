@@ -39,7 +39,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         <Button type="button" variant="ghost" size="icon"
           className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:bg-muted"
           aria-label={t("chat.composer.attachFile")} title={t("chat.composer.fileHint")}
-          disabled={busy || !props.sessionId || !props.onFileSent}
+          disabled={busy || !props.sessionId || !props.onSendAttachment}
           onClick={() => fileInputRef.current?.click()}>
           <Paperclip className="h-5 w-5" />
         </Button>
