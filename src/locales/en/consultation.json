@@ -54,6 +54,27 @@
     "prescription": "Medication prescribing"
   },
   "finalSummaryTab": {
+    "autosave": {
+      "finalizeError": "Finalization result not yet verified",
+      "finalizeErrorHint": "Your draft is saved. The finalization status will be checked again without automatically repeating the finalization request.",
+
+      "loading": "Loading draft…",
+      "saved": "All changes saved",
+      "dirty": "Changes not yet saved to the server",
+      "saving": "Saving draft…",
+      "error": "Not saved to the server",
+      "conflict": "This summary changed elsewhere",
+      "finalizing": "Saving and finalizing summary…",
+      "savedAt": "Last server save: {{date}}",
+      "recovered": "Your unfinished draft was restored.",
+      "errorHint": "Unsaved changes are temporarily kept in this browser. Sign in with the same account or reconnect to continue saving.",
+      "backupUnavailable": "Local backup is unavailable. Keep this tab open until your changes are saved to the server.",
+      "conflictHint": "Autosave paused to prevent overwriting. Your current text is retained. Using the server draft replaces it; keeping your text overwrites the server draft.",
+      "useServer": "Use server draft",
+      "keepLocal": "Keep my text and save",
+      "recordsLoadFailed": "Could not load available records. References already selected in the draft are retained.",
+      "removeReference": "Remove reference #{{id}}"
+    },
     "errors": {
       "forbidden": "You do not have permission to perform actions on this session.",
       "loadFailed": "Unable to load the care summary."

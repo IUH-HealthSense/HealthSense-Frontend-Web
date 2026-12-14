@@ -54,6 +54,27 @@
     "prescription": "Kê đơn thuốc"
   },
   "finalSummaryTab": {
+    "autosave": {
+      "finalizeError": "Chưa xác minh được kết quả chốt tổng kết",
+      "finalizeErrorHint": "Bản nháp đã được lưu. Hệ thống sẽ kiểm tra lại trạng thái chốt; không tự gửi lại yêu cầu chốt.",
+
+      "loading": "Đang tải bản nháp…",
+      "saved": "Không có thay đổi chưa lưu",
+      "dirty": "Có thay đổi chưa lưu lên máy chủ",
+      "saving": "Đang lưu bản nháp…",
+      "error": "Chưa lưu được lên máy chủ",
+      "conflict": "Bản tổng kết đã thay đổi ở nơi khác",
+      "finalizing": "Đang lưu và chốt tổng kết…",
+      "savedAt": "Lần lưu trên máy chủ: {{date}}",
+      "recovered": "Đã phục hồi nội dung đang viết.",
+      "errorHint": "Nội dung chưa lưu được giữ tạm trên trình duyệt này. Hãy đăng nhập lại cùng tài khoản hoặc kết nối lại để tiếp tục lưu.",
+      "backupUnavailable": "Không lưu được bản dự phòng trên trình duyệt. Đừng đóng tab hoặc reload khi nội dung chưa được lưu lên máy chủ.",
+      "conflictHint": "Đã dừng tự lưu để tránh ghi đè. Nội dung đang viết vẫn được giữ; dùng bản máy chủ sẽ thay thế nội dung này, còn giữ bản đang viết sẽ ghi đè bản máy chủ.",
+      "useServer": "Dùng bản trên máy chủ",
+      "keepLocal": "Giữ bản đang viết và lưu",
+      "recordsLoadFailed": "Chưa tải được danh sách hồ sơ. Các hồ sơ đã chọn trong bản nháp vẫn được giữ.",
+      "removeReference": "Bỏ tham chiếu #{{id}}"
+    },
     "errors": {
       "forbidden": "Bạn không có quyền thao tác trên phiên này.",
       "loadFailed": "Không thể tải tổng kết chăm sóc."

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import { AlertCircle, CheckCircle2, Save, Info, PlusCircle, FileText, Activity, Clock } from "lucide-react"
@@ -31,6 +31,10 @@ import type {
 } from "@/types/consultation"
 import { formatDate, canEditFinalSummaryDraft, canFinalizeFinalSummary } from "./shared"
 import { SummaryAddendaList } from "./summary-addenda-list"
+import { useAuthStore } from "@/stores/auth-store"
+import { useSummaryAutosave } from "../hooks/use-summary-autosave"
+import type { SummaryDraftFields } from "../hooks/summary-draft"
+import { SummaryAutosaveStatus } from "./summary-autosave-status"
 
 interface DoctorFinalSummaryTabProps {
   sessionId: string | number
@@ -40,20 +44,6 @@ interface DoctorFinalSummaryTabProps {
   summaryDueAt?: string | null
   summaryClosureStatus?: FinalSummaryClosureStatus | null
   onFinalized?: () => void
-}
-
-interface SummaryDraftFields {
-  summaryText: string
-  observations: string
-  recommendations: string
-  followUpRecommendation: string
-}
-
-const EMPTY_DRAFT: SummaryDraftFields = {
-  summaryText: "",
-  observations: "",
-  recommendations: "",
-  followUpRecommendation: "",
 }
 
 function formatCountdown(ms: number): string {
@@ -68,43 +58,6 @@ function readError(error: unknown, fallback: string) {
   const err = error as { response?: { status?: number; data?: { message?: string } }; message?: string }
   if (err.response?.status === 403) return i18n.t("consultation:finalSummaryTab.errors.forbidden")
   return err.response?.data?.message || err.message || fallback
-}
-
-function isEntityNotFoundError(err: unknown): boolean {
-  const apiErr = err as { response?: { status?: number; data?: { code?: string | number } } }
-  return apiErr?.response?.status === 404 || apiErr?.response?.data?.code === "ENTITY_NOT_FOUND"
-}
-
-function isRecordUnavailableCode(error: unknown): boolean {
-  const errCode = (error as { response?: { data?: { code?: number | string } } })?.response?.data?.code
-  return errCode === 4002 || errCode === "4002"
-}
-
-function buildFinalSummaryPayload(draft: SummaryDraftFields, validIds: (string | number)[]) {
-  return {
-    summary: draft.summaryText.trim(),
-    observations: draft.observations.trim() || null,
-    recommendations: draft.recommendations.trim() || null,
-    followUpRecommendation: draft.followUpRecommendation.trim() || null,
-    referencedHealthRecordIds: validIds.length > 0 ? validIds : null,
-  }
-}
-
-function filterValidRecordIds(
-  selectedIds: (string | number)[],
-  scopedRecords: DoctorScopedHealthRecordResponse[]
-): (string | number)[] {
-  const validScopedSet = new Set(scopedRecords.map((r) => String(r.record?.id)))
-  return selectedIds.filter((id) => validScopedSet.has(String(id)))
-}
-
-function toDraftFields(data: ConsultationFinalSummaryResponse): SummaryDraftFields {
-  return {
-    summaryText: data.summary || "",
-    observations: data.observations || "",
-    recommendations: data.recommendations || "",
-    followUpRecommendation: data.followUpRecommendation || "",
-  }
 }
 
 function getOverdueDispatchMessage(
@@ -144,22 +97,6 @@ function resolveSessionStatusNotice(
     return { tone: "warning", text: t("finalSummaryTab.notices.invalidStatus", { status: sessionStatus }) }
   }
   return null
-}
-
-async function fetchSummaryAndScopedRecords(sessionId: string | number, t: TFunction<"consultation">) {
-  const [summaryRes, recordsRes] = await Promise.allSettled([
-    consultationApi.getDoctorFinalSummary(sessionId),
-    consultationApi.getDoctorScopedRecords(sessionId, { page: 1, size: 50 }),
-  ])
-
-  const records = recordsRes.status === "fulfilled" ? recordsRes.value.data.content || [] : null
-  if (summaryRes.status === "fulfilled") {
-    return { records, summary: summaryRes.value.data, notFound: false, error: null }
-  }
-  if (isEntityNotFoundError(summaryRes.reason)) {
-    return { records, summary: null, notFound: true, error: null }
-  }
-  return { records, summary: null, notFound: false, error: readError(summaryRes.reason, t("finalSummaryTab.errors.loadFailed")) }
 }
 
 async function fetchLatestDispatchStatus(flowType?: ConsultationFlowType | null) {
@@ -326,6 +263,7 @@ function SummaryFieldInput({
           id={id}
           placeholder={placeholder}
           value={value}
+          maxLength={10000}
           onChange={(e) => onChange(e.target.value)}
           className={`${editMinHeight} text-xs`}
         />
@@ -347,7 +285,7 @@ function SummaryFormFields({
   draft: SummaryDraftFields
   isEditable: boolean
   isFinalized: boolean
-  onUpdateField: (field: keyof SummaryDraftFields, value: string) => void
+  onUpdateField: (field: Exclude<keyof SummaryDraftFields, "referencedHealthRecordIds">, value: string) => void
 }) {
   const { t } = useTranslation("consultation")
   const finalizeMark = isFinalized ? "" : t("finalSummaryTab.fields.requiredOnFinalize")
@@ -422,6 +360,10 @@ function ReferencedRecordsSelector({
         {isEditable && <span className="text-[11px] font-normal text-muted-foreground">{t("finalSummaryTab.records.hint")}</span>}
       </div>
 
+      {isEditable && selectedRecordIds.filter(id => !validScopedRecords.some(item => String(item.record.id) === String(id))).map(id =>
+        <Button key={id} type="button" variant="outline" size="sm" className="mr-2 text-xs" onClick={() => onToggleRecord(id)}>
+          {t("finalSummaryTab.autosave.removeReference", { id })}
+        </Button>)}
       {isEditable ? (
         validScopedRecords.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">{t("finalSummaryTab.records.emptyScope")}</p>
@@ -756,7 +698,12 @@ function useSummaryAddendumActions(sessionId: string | number, onAdded: () => vo
   return { open, setOpen, reason, setReason, content, setContent, submitting, submit }
 }
 
-export function DoctorFinalSummaryTab({
+export function DoctorFinalSummaryTab(props: DoctorFinalSummaryTabProps) {
+  const doctorId = useAuthStore(state => state.userSession?.userId)
+  return <DoctorFinalSummaryEditor key={`${doctorId}:${props.sessionId}`} {...props} />
+}
+
+function useDoctorSummaryEditor({
   sessionId,
   sessionStatus,
   meaningfulCareOccurred,
@@ -765,120 +712,72 @@ export function DoctorFinalSummaryTab({
   summaryClosureStatus,
   onFinalized,
 }: DoctorFinalSummaryTabProps) {
-  const [summary, setSummary] = useState<ConsultationFinalSummaryResponse | null>(null)
+  const autosave = useSummaryAutosave(sessionId, canEditFinalSummaryDraft({ status: sessionStatus, meaningfulCareOccurred }))
+  const { summary, draft, finalizing } = autosave
   const [scopedRecords, setScopedRecords] = useState<DoctorScopedHealthRecordResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [finalizing, setFinalizing] = useState(false)
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [draft, setDraft] = useState<SummaryDraftFields>(EMPTY_DRAFT)
-  const [selectedRecordIds, setSelectedRecordIds] = useState<(string | number)[]>([])
   const [confirmFinalizeOpen, setConfirmFinalizeOpen] = useState(false)
-
+  const mounted = useRef(true)
   const { toast } = useToast()
   const { t } = useTranslation("consultation")
-
-  const fetchSummary = useCallback(() => {
-    setLoading(true)
-    setErrorMsg(null)
-    void fetchSummaryAndScopedRecords(sessionId, t)
-      .then((res) => {
-        if (res.records) setScopedRecords(res.records)
-        if (res.summary) {
-          setSummary(res.summary)
-          setDraft(toDraftFields(res.summary))
-          if (Array.isArray(res.summary.referencedHealthRecordIds)) {
-            setSelectedRecordIds(res.summary.referencedHealthRecordIds)
-          }
-        } else if (res.notFound) {
-          setSummary(null)
-          setDraft(EMPTY_DRAFT)
-          setSelectedRecordIds([])
-        } else if (res.error) {
-          setErrorMsg(res.error)
-        }
-      })
-      .finally(() => setLoading(false))
-  }, [sessionId, t])
+  const selectedRecordIds = draft.referencedHealthRecordIds
+  const loading = autosave.phase === "loading"
+  const saving = autosave.phase === "saving"
+  const errorMsg = !autosave.ready && autosave.error ? readError(autosave.error, t("finalSummaryTab.errors.loadFailed")) : null
+  const fetchSummary = autosave.reload
 
   useEffect(() => {
-    fetchSummary()
-  }, [fetchSummary])
+    mounted.current = true
+    let alive = true
+    void consultationApi.getDoctorScopedRecords(sessionId, { page: 1, size: 50 }).then(response => {
+      if (alive) setScopedRecords(response.data.content || [])
+    }).catch(() => {
+      if (alive) toast({ variant: "destructive", description: t("finalSummaryTab.autosave.recordsLoadFailed") })
+    })
+    return () => { alive = false; mounted.current = false }
+  }, [sessionId, toast, t])
 
   const overdue = useSummaryOverdueWatcher(summaryDueAt, summaryClosureStatus, summary?.finalizedAt, flowType, onFinalized)
   const addendum = useSummaryAddendumActions(sessionId, fetchSummary)
-
   const toggleRecordSelection = (recordId: string | number) => {
-    setSelectedRecordIds((prev) =>
-      prev.some((id) => String(id) === String(recordId))
-        ? prev.filter((id) => String(id) !== String(recordId))
-        : [...prev, recordId]
-    )
+    autosave.edit({ ...draft, referencedHealthRecordIds: selectedRecordIds.some(id => String(id) === String(recordId))
+      ? selectedRecordIds.filter(id => String(id) !== String(recordId)) : [...selectedRecordIds, recordId] })
   }
-
-  const handleSaveError = (error: unknown, isFinalizeAction: boolean) => {
-    if (isRecordUnavailableCode(error)) {
-      setSelectedRecordIds([])
-      toast({
-        variant: "destructive",
-        title: t("finalSummaryTab.toast.attachedUnavailableTitle"),
-        description: t(
-          isFinalizeAction
-            ? "finalSummaryTab.toast.attachedUnavailableFinalize"
-            : "finalSummaryTab.toast.attachedUnavailableDraft"
-        ),
-      })
-      return
-    }
-    const fallbackKey = isFinalizeAction ? "finalSummaryTab.toast.finalizeFailed" : "finalSummaryTab.toast.saveDraftFailed"
-    toast({ variant: "destructive", description: readError(error, t(fallbackKey)) })
-  }
-
   const handleSaveDraft = async () => {
-    if (!draft.summaryText.trim()) {
-      toast({ variant: "destructive", description: t("finalSummaryTab.toast.summaryRequired") })
-      return
-    }
-    setSaving(true)
-    try {
-      const payload = buildFinalSummaryPayload(draft, filterValidRecordIds(selectedRecordIds, scopedRecords))
-      const res = await consultationApi.updateDoctorFinalSummary(sessionId, payload)
-      setSummary(res.data)
-      toast({ description: t("finalSummaryTab.toast.draftSaved") })
-    } catch (error: unknown) {
-      handleSaveError(error, false)
-    } finally {
-      setSaving(false)
-    }
+    if (await autosave.save() && mounted.current) toast({ description: t("finalSummaryTab.toast.draftSaved") })
   }
-
   const handleFinalize = async () => {
     if (!draft.summaryText.trim() || !draft.observations.trim() || !draft.recommendations.trim()) {
-      toast({
-        variant: "destructive",
-        title: t("finalSummaryTab.toast.missingRequiredTitle"),
-        description: t("finalSummaryTab.toast.missingRequiredDescription"),
-      })
+      toast({ variant: "destructive", title: t("finalSummaryTab.toast.missingRequiredTitle"), description: t("finalSummaryTab.toast.missingRequiredDescription") })
       return
     }
-    setFinalizing(true)
-    try {
-      const payload = buildFinalSummaryPayload(draft, filterValidRecordIds(selectedRecordIds, scopedRecords))
-      await consultationApi.updateDoctorFinalSummary(sessionId, payload)
-      const res = await consultationApi.finalizeDoctorFinalSummary(sessionId)
-      setSummary(res.data)
-      setConfirmFinalizeOpen(false)
-      const dispatchData = await fetchLatestDispatchStatus(flowType)
-      if (dispatchData) overdue.setLatestDispatchStatus(dispatchData)
-      toast({ description: getFinalizeDispatchToast(dispatchData?.dispatchStatus, t) })
-      onFinalized?.()
-    } catch (error: unknown) {
-      handleSaveError(error, true)
-    } finally {
-      setFinalizing(false)
-    }
+    const result = await autosave.finalize()
+    if (!result || !mounted.current) return
+    setConfirmFinalizeOpen(false)
+    const dispatchData = await fetchLatestDispatchStatus(flowType)
+    if (!mounted.current) return
+    if (dispatchData) overdue.setLatestDispatchStatus(dispatchData)
+    toast({ description: getFinalizeDispatchToast(dispatchData?.dispatchStatus, t) })
+    onFinalized?.()
   }
 
+  return { autosave, summary, draft, finalizing, scopedRecords, confirmFinalizeOpen, setConfirmFinalizeOpen,
+    selectedRecordIds, loading, saving, errorMsg, fetchSummary, overdue, addendum, toggleRecordSelection,
+    handleSaveDraft, handleFinalize, t }
+}
+
+function SummaryEditorSaveNotice({ autosave }: { autosave: ReturnType<typeof useSummaryAutosave> }) {
+  const { t } = useTranslation("consultation")
+  if (autosave.summary?.status === "FINALIZED" && autosave.phase !== "conflict") return null
+  return <SummaryAutosaveStatus state={autosave}
+    errorMessage={autosave.error ? readError(autosave.error, t("finalSummaryTab.toast.saveDraftFailed")) : undefined}
+    onRetry={() => { void autosave.save() }} onUseServer={autosave.useServer} onKeepLocal={autosave.keepLocal} />
+}
+
+function DoctorFinalSummaryEditor(props: DoctorFinalSummaryTabProps) {
+  const { sessionStatus, meaningfulCareOccurred, flowType, summaryDueAt } = props
+  const { autosave, summary, draft, finalizing, scopedRecords, confirmFinalizeOpen, setConfirmFinalizeOpen,
+    selectedRecordIds, loading, saving, errorMsg, fetchSummary, overdue, addendum, toggleRecordSelection,
+    handleSaveDraft, handleFinalize, t } = useDoctorSummaryEditor(props)
   if (loading) {
     return (
       <div className="space-y-4 py-4">
@@ -901,10 +800,11 @@ export function DoctorFinalSummaryTab({
     )
   }
 
+
   const isFinalized = summary?.status === "FINALIZED"
-  const isEditable = !isFinalized && canEditFinalSummaryDraft({ status: sessionStatus, meaningfulCareOccurred })
+  const isEditable = !isFinalized && !finalizing && canEditFinalSummaryDraft({ status: sessionStatus, meaningfulCareOccurred })
   const canFinalize =
-    !isFinalized && canFinalizeFinalSummary({ status: sessionStatus, meaningfulCareOccurred }) && Boolean(draft.summaryText.trim())
+    !isFinalized && autosave.phase !== "conflict" && canFinalizeFinalSummary({ status: sessionStatus, meaningfulCareOccurred }) && Boolean(draft.summaryText.trim())
 
   return (
     <div className="py-4 space-y-6">
@@ -920,12 +820,14 @@ export function DoctorFinalSummaryTab({
         latestDispatchStatus={overdue.latestDispatchStatus}
       />
 
+      <SummaryEditorSaveNotice autosave={autosave} />
+
       <div className="space-y-4">
         <SummaryFormFields
           draft={draft}
           isEditable={isEditable}
           isFinalized={isFinalized}
-          onUpdateField={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
+          onUpdateField={(field, value) => autosave.edit({ ...draft, [field]: value })}
         />
 
         <ReferencedRecordsSelector

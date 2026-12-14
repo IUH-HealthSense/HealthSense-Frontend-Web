@@ -877,6 +877,7 @@ export interface DoctorRawArtifactResponse {
 }
 
 export interface ConsultationFinalSummaryResponse {
+  version?: number
   id: string | number
   sessionId: string | number
   status: ConsultationFinalSummaryStatus
@@ -895,6 +896,7 @@ export interface ConsultationFinalSummaryResponse {
 }
 
 export interface UpsertConsultationFinalSummaryPayload {
+  expectedVersion?: number
   summary: string
   observations?: string | null
   recommendations?: string | null

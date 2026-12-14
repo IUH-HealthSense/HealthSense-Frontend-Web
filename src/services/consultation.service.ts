@@ -400,20 +400,20 @@ export const consultationApi = {
       `/api/doctor/consultation-sessions/${sessionId}/continuity-summaries`
     )
   },
-  getDoctorFinalSummary(sessionId: string | number) {
+  getDoctorFinalSummary(sessionId: string | number, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationFinalSummaryResponse>, ApiResponse<ConsultationFinalSummaryResponse>>(
-      `/api/doctor/consultation-sessions/${sessionId}/final-summary`
+      `/api/doctor/consultation-sessions/${sessionId}/final-summary`, { signal }
     )
   },
-  updateDoctorFinalSummary(sessionId: string | number, payload: UpsertConsultationFinalSummaryPayload) {
+  updateDoctorFinalSummary(sessionId: string | number, payload: UpsertConsultationFinalSummaryPayload, signal?: AbortSignal) {
     return axiosClient.put<ApiResponse<ConsultationFinalSummaryResponse>, ApiResponse<ConsultationFinalSummaryResponse>>(
       `/api/doctor/consultation-sessions/${sessionId}/final-summary`,
-      payload
+      payload, { signal }
     )
   },
-  finalizeDoctorFinalSummary(sessionId: string | number) {
+  finalizeDoctorFinalSummary(sessionId: string | number, expectedVersion?: number, signal?: AbortSignal) {
     return axiosClient.patch<ApiResponse<ConsultationFinalSummaryResponse>, ApiResponse<ConsultationFinalSummaryResponse>>(
-      `/api/doctor/consultation-sessions/${sessionId}/final-summary/finalize`
+      `/api/doctor/consultation-sessions/${sessionId}/final-summary/finalize`, undefined, { params: { expectedVersion }, signal }
     )
   },
   addDoctorFinalSummaryAddendum(sessionId: string | number, payload: CreateFinalSummaryAddendumPayload) {
