@@ -121,11 +121,11 @@ export const creditsApi = {
     })
   },
 
-  getOrder(orderId: string) {
+  getOrder(orderId: string, signal?: AbortSignal) {
     return axiosClient.get<
       ApiResponse<CreditOrderDetail>,
       ApiResponse<CreditOrderDetail>
-    >(`/api/credits/orders/${orderId}`)
+    >(`/api/credits/orders/${orderId}`, { signal })
   },
   getOrderById(orderId: string) {
     return this.getOrder(orderId)

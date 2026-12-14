@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import {
   CheckCircle2,
@@ -18,7 +18,6 @@ import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import { useAuthStore } from "@/stores/auth-store"
 import { creditsApi } from "@/services/credits.service"
-import { parseApiError } from "@/lib/errorHandler"
 import {
   formatVnd,
   formatCreditQuantity,
@@ -32,14 +31,12 @@ import {
   saveStoredPendingPayment,
 } from "../hooks/use-credit-purchase"
 import type { CreditOrderDetail } from "@/types/credits"
+import { useCreditOrderVerification } from "../hooks/use-credit-order-verification"
+import { PaymentUnverifiedNotice } from "../components/payment-unverified-notice"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
-import i18n from "@/lib/i18n"
 
-// 20 lần * 3.5s ~ 70 giây
-const MAX_AUTO_POLL_COUNT = 20
-const POLL_INTERVAL_MS = 3500
-const TERMINAL_CLEANUP_STATUSES = new Set(["CANCELLED", "EXPIRED", "REQUIRES_REVIEW"])
+const TERMINAL_CLEANUP_STATUSES = new Set(["PAID", "CANCELLED", "EXPIRED", "REQUIRES_REVIEW"])
 
 const STATUS_HERO_CONFIG = {
   PAID: {
@@ -74,6 +71,8 @@ const STATUS_HERO_CONFIG = {
 
 function syncPaymentStorage(userId: string, data: CreditOrderDetail): void {
   if (!userId) return
+  const stored = getStoredPendingPayment(userId)
+  if (stored && String(stored.orderId) !== String(data.order.id)) return
   if (data.payment && data.order.status === "PENDING_PAYMENT") {
     saveStoredPendingPayment({
       userId,
@@ -117,12 +116,8 @@ function getCancelToastInfo(status: string, t: TFunction<"credits">) {
 
 function PaymentStatusHero({
   orderDetail,
-  pollStopped,
-  onRestartPolling,
 }: {
   orderDetail: CreditOrderDetail
-  pollStopped: boolean
-  onRestartPolling: () => void
 }) {
   const { t } = useTranslation("credits")
   const { order, payment } = orderDetail
@@ -147,22 +142,7 @@ function PaymentStatusHero({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-primary-700 bg-primary-50 px-3.5 py-1.5 rounded-full border border-primary-200/60">
-          <RefreshCw className={`h-3.5 w-3.5 ${!pollStopped ? "animate-spin" : ""}`} />
-          <span>
-            {t(!pollStopped ? "paymentResult.pending.polling" : "paymentResult.pending.pollingStopped")}
-          </span>
-          {pollStopped && (
-            <Button
-              variant="link"
-              size="sm"
-              onClick={onRestartPolling}
-              className="h-auto p-0 text-xs font-semibold text-primary-700 underline"
-            >
-              {t("packagesGrid.checkAgain")}
-            </Button>
-          )}
-        </div>
+        <p className="text-xs text-primary-700">{t("paymentResult.pending.polling")}</p>
       </div>
     )
   }
@@ -211,7 +191,7 @@ function PaymentOrderSummaryCard({ orderDetail }: { orderDetail: CreditOrderDeta
       </div>
 
       <div className="flex items-center justify-between text-xs">
-        <span className="text-muted-foreground">{t("purchaseDialog.creditsReceived")}</span>
+        <span className="text-muted-foreground">{t("verification.packageCredits")}</span>
         <span className="font-bold text-success-600 text-sm">
           +{formatCreditQuantity(order.creditQuantity)}
         </span>
@@ -251,6 +231,7 @@ function PaymentOrderSummaryCard({ orderDetail }: { orderDetail: CreditOrderDeta
 function PaymentResultActions({
   orderDetail,
   isCancelling,
+  verificationReady,
   onRecheck,
   onCancel,
   onBackToWallet,
@@ -258,6 +239,7 @@ function PaymentResultActions({
 }: {
   orderDetail: CreditOrderDetail
   isCancelling: boolean
+  verificationReady: boolean
   onRecheck: () => void
   onCancel: () => void
   onBackToWallet: () => void
@@ -273,6 +255,7 @@ function PaymentResultActions({
         {hasHttpsCheckout && (
           <Button
             className="w-full gap-2 font-semibold shadow-xs"
+            disabled={!verificationReady || isCancelling}
             onClick={() => window.location.assign(payment!.checkoutUrl!)}
           >
             <ExternalLink className="h-4 w-4" /> {t("paymentResult.openPayos")}
@@ -287,7 +270,7 @@ function PaymentResultActions({
             variant="destructive"
             className="flex-1 gap-1.5"
             onClick={onCancel}
-            disabled={isCancelling}
+            disabled={isCancelling || !verificationReady}
           >
             <Ban className="h-4 w-4" />
             {isCancelling ? t("orderDetail.cancelling") : t("paymentResult.cancelPayment")}
@@ -314,145 +297,61 @@ function PaymentResultActions({
 export default function CreditPaymentResultPage() {
   const { t } = useTranslation("credits")
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { toast } = useToast()
 
   const userSession = useAuthStore((state) => state.userSession)
   const userId = userSession?.userId ? String(userSession.userId) : ""
 
-  const [orderDetail, setOrderDetail] = useState<CreditOrderDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [errorText, setErrorText] = useState<string | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
-  const [pollCount, setPollCount] = useState(0)
-  const [pollStopped, setPollStopped] = useState(false)
-
-  const hasRefreshedRef = useRef(false)
-  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
+  const cancelLock = useRef(false)
+  const refreshed = useRef(new Set<string>())
   const pendingPayment = userId ? getStoredPendingPayment(userId) : null
-  const [activeOrderId, setActiveOrderId] = useState<string | null>(
-    pendingPayment?.orderId || searchParams.get("orderId") || null
-  )
-
-  const fetchOrder = useCallback(
-    async (isBackgroundPoll = false, overrideOrderId?: string) => {
-      const orderIdToFetch = overrideOrderId || activeOrderId
-      if (!orderIdToFetch) return
-      try {
-        if (!isBackgroundPoll) {
-          setLoading(true)
-          setErrorText(null)
-        }
-        const res = await creditsApi.getOrder(orderIdToFetch)
-        const data = res.data
-        setOrderDetail(data)
-        syncPaymentStorage(userId, data)
-
-        if (data.order.status === "PAID" && !hasRefreshedRef.current) {
-          hasRefreshedRef.current = true
-          if (userId) clearStoredPendingPayment(userId)
-          window.dispatchEvent(new CustomEvent("credits:refresh"))
-          toast({
-            title: i18n.t("credits:paymentResult.toast.paidTitle"),
-            description: i18n.t("credits:paymentResult.toast.paidDescription", {
-              count: data.order.creditQuantity,
-            }),
-          })
-        }
-      } catch (err) {
-        if (!isBackgroundPoll) {
-          const parsed = parseApiError(err)
-          setErrorText(parsed.userMessage || i18n.t("credits:paymentResult.loadError"))
-        }
-      } finally {
-        setLoading(false)
-      }
-    },
-    [activeOrderId, userId, toast]
-  )
-
+  // A return URL identifies this transaction; an unrelated cached order must
+  // never take precedence. Missing identity is not replaced by the latest order.
+  const urlOrderId = searchParams.get("orderId")
+  const cachedOrderId = pendingPayment?.userId === userId ? pendingPayment.orderId : null
+  const activeOrderId = urlOrderId || cachedOrderId || null
   useEffect(() => {
-    if (activeOrderId) {
-      void fetchOrder(false, activeOrderId)
-      return
+    if (urlOrderId || !cachedOrderId) return
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous)
+      next.set("orderId", cachedOrderId)
+      return next
+    }, { replace: true })
+  }, [urlOrderId, cachedOrderId, setSearchParams])
+  const verification = useCreditOrderVerification(activeOrderId, data => {
+    syncPaymentStorage(userId, data)
+    const key = `${userId}:${data.order.id}`
+    if (data.order.status === "PAID" && !refreshed.current.has(key)) {
+      refreshed.current.add(key)
+      window.dispatchEvent(new CustomEvent("credits:refresh"))
+      toast({ title: t("paymentResult.toast.paidTitle"),
+        description: t("paymentResult.toast.paidDescription", { count: data.order.creditQuantity }) })
     }
-    const redirectNotFound = () => {
-      toast({
-        title: i18n.t("credits:paymentResult.toast.notFoundTitle"),
-        description: i18n.t("credits:paymentResult.toast.notFoundDescription"),
-      })
-      navigate("/app/general/consultations?tab=credits&creditTab=orders", { replace: true })
-    }
-    creditsApi
-      .getOrders({ page: 1, size: 5 })
-      .then((res) => {
-        const latest = res.data?.content?.[0]
-        if (latest?.id) setActiveOrderId(String(latest.id))
-        else redirectNotFound()
-      })
-      .catch(redirectNotFound)
-  }, [activeOrderId, fetchOrder, navigate, toast])
-
-  useEffect(() => {
-    const isPending = orderDetail?.order.status === "PENDING_PAYMENT"
-    if (!isPending || pollStopped || !activeOrderId) {
-      if (pollTimerRef.current) {
-        clearTimeout(pollTimerRef.current)
-        pollTimerRef.current = null
-      }
-      return
-    }
-    if (pollCount >= MAX_AUTO_POLL_COUNT) {
-      setPollStopped(true)
-      return
-    }
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") return
-
-    pollTimerRef.current = setTimeout(() => {
-      setPollCount((prev) => prev + 1)
-      void fetchOrder(true)
-    }, POLL_INTERVAL_MS)
-
-    return () => {
-      if (pollTimerRef.current) {
-        clearTimeout(pollTimerRef.current)
-        pollTimerRef.current = null
-      }
-    }
-  }, [orderDetail?.order.status, pollCount, pollStopped, activeOrderId, fetchOrder])
-
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      const canPoll =
-        document.visibilityState === "visible" &&
-        orderDetail?.order.status === "PENDING_PAYMENT" &&
-        !pollStopped
-      if (canPoll) void fetchOrder(true)
-    }
-    document.addEventListener("visibilitychange", handleVisibilityChange)
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange)
-  }, [orderDetail?.order.status, pollStopped, fetchOrder])
+  })
+  const orderDetail = verification.data
+  const checking = verification.phase === "checking"
+  const verified = verification.phase === "verified"
 
   const handleCancelOrder = async () => {
-    if (!activeOrderId || isCancelling) return
+    if (!activeOrderId || cancelLock.current || !verified) return
+    cancelLock.current = true
     setIsCancelling(true)
     try {
-      const res = await creditsApi.cancelOrder(activeOrderId)
-      const updated = res.data
-      setOrderDetail(updated)
-      const info = getCancelToastInfo(updated.order.status, t)
-      toast({ title: info.title, description: info.description })
-      if (info.clearStorage && userId) clearStoredPendingPayment(userId)
-      if (info.refreshWallet) window.dispatchEvent(new CustomEvent("credits:refresh"))
-    } catch (err) {
-      const parsed = parseApiError(err)
-      toast({
-        title: t("paymentResult.toast.cancelFailedTitle"),
-        description: parsed.userMessage || t("orderDetail.toast.tryLater"),
-        variant: "destructive",
-      })
+      const updated = (await creditsApi.cancelOrder(activeOrderId)).data
+      if (String(updated.order.id) !== activeOrderId) { verification.uncertain(); return }
+      if (!verification.accept(updated)) return
+      if (updated.order.status !== "PAID") {
+        const info = getCancelToastInfo(updated.order.status, t)
+        toast({ title: info.title, description: info.description })
+      }
+    } catch {
+      // A lost cancellation response is not proof that cancellation failed.
+      // Re-read the order; never repeat the cancellation POST automatically.
+      verification.uncertain()
     } finally {
+      cancelLock.current = false
       setIsCancelling(false)
     }
   }
@@ -468,65 +367,30 @@ export default function CreditPaymentResultPage() {
     />
   )
 
-  if (loading && !orderDetail) {
-    return (
-      <Page>
-        {pageHeader}
-        <PageBody className="items-center justify-center text-center">
-          <div className="flex flex-col items-center w-full max-w-md">
-            <RefreshCw className="h-10 w-10 text-primary animate-spin mb-4" />
-            <h2 className="text-lg font-bold text-foreground mb-1">{t("paymentResult.loadingTitle")}</h2>
-            <p className="text-xs text-muted-foreground max-w-sm">{t("paymentResult.loadingDescription")}</p>
-          </div>
-        </PageBody>
-      </Page>
-    )
-  }
+  if (!activeOrderId) return <Page>{pageHeader}<PageBody>
+    <p>{t("verification.missingOrder")}</p>
+    <Button onClick={() => navigate("/app/general/consultations?tab=credits&creditTab=orders")}>{t("paymentResult.backToOrders")}</Button>
+  </PageBody></Page>
 
-  if (errorText && !orderDetail) {
-    return (
-      <Page>
-        {pageHeader}
-        <PageBody className="items-center justify-center text-center">
-          <div className="flex flex-col items-center w-full max-w-md">
-            <XCircle className="h-12 w-12 text-destructive mb-3" />
-            <h2 className="text-lg font-bold text-foreground mb-2">{t("paymentResult.errorTitle")}</h2>
-            <p className="text-xs text-muted-foreground mb-6 leading-relaxed">{errorText}</p>
-            <div className="flex gap-3">
-              <Button variant="outline" onClick={() => void fetchOrder(false)} className="gap-2">
-                <RefreshCw className="h-4 w-4" /> {t("shared.retry")}
-              </Button>
-              <Button onClick={() => navigate("/app/general/consultations?tab=credits&creditTab=orders")}>
-                <ShoppingBag className="h-4 w-4 mr-1.5" /> {t("paymentResult.backToOrders")}
-              </Button>
-            </div>
-          </div>
-        </PageBody>
-      </Page>
-    )
-  }
+  if (!orderDetail) return <Page>{pageHeader}<PageBody>
+    <PaymentUnverifiedNotice checking={checking} hasPrevious={false} onCheck={() => void verification.check()} />
+    <Button variant="outline" onClick={() => navigate("/app/general/consultations?tab=credits&creditTab=orders")}>{t("paymentResult.backToOrders")}</Button>
+  </PageBody></Page>
 
-  if (!orderDetail) return null
 
   return (
     <Page>
       {pageHeader}
       <PageBody className="items-center">
         <div className="w-full max-w-xl space-y-6">
-          <PaymentStatusHero
-            orderDetail={orderDetail}
-            pollStopped={pollStopped}
-            onRestartPolling={() => {
-              setPollStopped(false)
-              setPollCount(0)
-              void fetchOrder(false)
-            }}
-          />
+          {verified ? <PaymentStatusHero orderDetail={orderDetail} />
+            : <PaymentUnverifiedNotice checking={checking} hasPrevious onCheck={() => void verification.check()} />}
           <PaymentOrderSummaryCard orderDetail={orderDetail} />
           <PaymentResultActions
             orderDetail={orderDetail}
             isCancelling={isCancelling}
-            onRecheck={() => void fetchOrder(false)}
+            verificationReady={verified}
+            onRecheck={() => void verification.check()}
             onCancel={() => void handleCancelOrder()}
             onBackToWallet={() => navigate("/app/general/consultations?tab=credits")}
             onViewOrderHistory={() =>

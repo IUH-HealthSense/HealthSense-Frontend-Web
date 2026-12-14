@@ -1,4 +1,13 @@
 {
+  "verification": {
+    "title": "Chưa xác minh được kết quả thanh toán",
+    "checking": "Đang kiểm tra kết quả thanh toán…",
+    "description": "Kết quả được xác nhận từ hệ thống. Nếu kết nối bị gián đoạn, hệ thống sẽ tiếp tục kiểm tra khi có mạng; bạn cũng có thể bấm kiểm tra lại.",
+    "lastKnown": "Thông tin bên dưới là lần kiểm tra thành công gần nhất; trạng thái mới nhất chưa được xác minh.",
+    "checkAgain": "Kiểm tra lại",
+    "missingOrder": "Chưa có mã đơn để kiểm tra. Vui lòng mở lịch sử và chọn đúng đơn thanh toán.",
+    "packageCredits": "Số lượt của gói"
+  },
   "orderStatus": {
     "paid": "Đã thanh toán",
     "pendingPayment": "Chờ thanh toán",

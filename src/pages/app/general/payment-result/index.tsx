@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { ShieldAlert, CheckCircle2, Clock, XCircle, AlertTriangle, RefreshCw, ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -7,6 +7,9 @@ import { Page, PageBody, PageHeader } from "@/components/layout/page"
 import { Button } from "@/components/ui/button"
 import i18n, { currentIntlLocale } from "@/lib/i18n"
 import { consultationApi } from "@/services"
+import { useAuthStore } from "@/stores/auth-store"
+import { usePaymentVerification } from "../credits/hooks/use-payment-verification"
+import { PaymentUnverifiedNotice } from "../credits/components/payment-unverified-notice"
 import type {
   ConsultationPaymentResponse,
   ConsultationPaymentAttemptItem,
@@ -47,13 +50,14 @@ function resolvePaymentTarget(searchParams: URLSearchParams) {
   const paramRenewalId = searchParams.get("renewalId") || searchParams.get("renId")
   const paramRequestId = searchParams.get("requestId") || searchParams.get("reqId")
   const storedPaymentType = localStorage.getItem("healthsense.pendingPaymentType")
-
-  return {
-    isRenewal: !!paramRenewalId || storedPaymentType === "renewal",
-    targetRenewalId: paramRenewalId || localStorage.getItem("healthsense.pendingPaymentRenewalId"),
-    targetSessionId: searchParams.get("sessionId") || localStorage.getItem("healthsense.pendingPaymentSessionId"),
-    targetRequestId: paramRequestId || localStorage.getItem("healthsense.pendingPaymentRequestId"),
-  }
+  const isRenewal = paramRenewalId ? true : paramRequestId ? false : storedPaymentType === "renewal"
+  const targetRenewalId = paramRenewalId || localStorage.getItem("healthsense.pendingPaymentRenewalId")
+  const targetRequestId = paramRequestId || localStorage.getItem("healthsense.pendingPaymentRequestId")
+  const targetSessionId = searchParams.get("sessionId") || localStorage.getItem("healthsense.pendingPaymentSessionId")
+  const activeId = isRenewal ? targetRenewalId : targetRequestId
+  const explicitId = isRenewal ? paramRenewalId : paramRequestId
+  const identity = activeId ? `consultation:${isRenewal ? "renewal" : "initial"}:${activeId}:${targetSessionId ?? ""}` : null
+  return { isRenewal, targetRenewalId, targetSessionId, targetRequestId, activeId, explicitId, identity }
 }
 
 function resolveRenewalStatus(
@@ -65,15 +69,13 @@ function resolveRenewalStatus(
   return renewalAttempt?.status || renewalInfo?.status
 }
 
-async function fetchInitialPaymentResult(reqId: string): Promise<PaymentLoadResult> {
+async function fetchInitialPaymentResult(reqId: string, signal: AbortSignal): Promise<PaymentLoadResult> {
   try {
-    const response = await consultationApi.getConsultationPayment(reqId)
+    const response = await consultationApi.getConsultationPayment(reqId, signal)
     const data = response.data
-    if (data.status !== "PENDING") clearPendingPaymentStorage()
     return { outcome: "ok", initialPayment: data }
   } catch (error: unknown) {
     if (isNotFoundError(error)) {
-      clearPendingPaymentStorage()
       return { outcome: "not_found" }
     }
     return {
@@ -85,30 +87,23 @@ async function fetchInitialPaymentResult(reqId: string): Promise<PaymentLoadResu
 
 async function fetchRenewalPaymentResult(
   renId: string,
-  targetSessionId: string | null
+  targetSessionId: string | null,
+  signal: AbortSignal,
 ): Promise<PaymentLoadResult> {
   try {
-    const attemptsRes = await consultationApi.getRenewalPaymentAttempts(renId)
+    const attemptsRes = await consultationApi.getRenewalPaymentAttempts(renId, signal)
     const attempts = attemptsRes.data || []
     const latestAttempt = attempts.length > 0 ? attempts[0] : null
 
     let matchedRenewal: ConsultationRenewalResponse | null = null
     if (targetSessionId) {
-      try {
-        const renewalsRes = await consultationApi.listSessionRenewals(targetSessionId)
-        matchedRenewal = (renewalsRes.data || []).find((r) => String(r.id) === String(renId)) ?? null
-      } catch {
-        // Non-blocking
-      }
-    }
-
-    if (latestAttempt && latestAttempt.status !== "PENDING") {
-      clearPendingPaymentStorage()
+      const renewalsRes = await consultationApi.listSessionRenewals(targetSessionId, signal)
+      matchedRenewal = (renewalsRes.data || []).find(r => String(r.id) === String(renId)) ?? null
+      if (!matchedRenewal) throw Error("Renewal status could not be verified")
     }
     return { outcome: "ok", renewalAttempt: latestAttempt, renewalInfo: matchedRenewal }
   } catch (error: unknown) {
     if (isNotFoundError(error)) {
-      clearPendingPaymentStorage()
       return { outcome: "not_found" }
     }
     return {
@@ -136,70 +131,14 @@ function PaymentResultShell({ children }: { children: ReactNode }) {
   )
 }
 
-function PaymentLoadingView() {
+function PaymentMissingTargetView({ onBackToList }: { onBackToList: () => void }) {
   const { t } = useTranslation("credits")
-  return (
-    <PaymentResultShell>
-      <RefreshCw className="h-8 w-8 text-slate-400 animate-spin mb-4" />
-      <p className="text-slate-500 font-medium">{t("consultationPaymentResult.loading")}</p>
-    </PaymentResultShell>
-  )
-}
-
-function PaymentErrorStateView({
-  kind,
-  errorText,
-  onRefresh,
-  onBackToList,
-}: {
-  kind: "missing" | "not_found" | "error"
-  errorText?: string | null
-  onRefresh: () => void
-  onBackToList: () => void
-}) {
-  const { t } = useTranslation("credits")
-
-  if (kind === "missing") {
-    return (
-      <PaymentResultShell>
-        <ShieldAlert className="h-12 w-12 text-slate-400 mb-4" />
-        <h2 className="text-xl font-bold text-slate-900 mb-2">{t("consultationPaymentResult.missingTitle")}</h2>
-        <p className="text-slate-500 mb-6">{t("consultationPaymentResult.missingDescription")}</p>
-        <Button onClick={onBackToList}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> {t("consultationPaymentResult.backToConsultations")}
-        </Button>
-      </PaymentResultShell>
-    )
-  }
-
-  if (kind === "not_found") {
-    return (
-      <PaymentResultShell>
-        <AlertTriangle className="h-12 w-12 text-warning-500 mb-4" />
-        <h2 className="text-xl font-bold text-slate-900 mb-2">{t("consultationPaymentResult.notFoundTitle")}</h2>
-        <p className="text-slate-500 mb-6">{t("consultationPaymentResult.notFoundDescription")}</p>
-        <Button onClick={onBackToList}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> {t("consultationPaymentResult.backToConsultations")}
-        </Button>
-      </PaymentResultShell>
-    )
-  }
-
-  return (
-    <PaymentResultShell>
-      <XCircle className="h-12 w-12 text-danger-500 mb-4" />
-      <h2 className="text-xl font-bold text-danger-900 mb-2">{t("paymentResult.errorTitle")}</h2>
-      <p className="text-slate-600 mb-6">{errorText}</p>
-      <div className="flex gap-3">
-        <Button variant="outline" onClick={onRefresh}>
-          <RefreshCw className="mr-2 h-4 w-4" /> {t("shared.retry")}
-        </Button>
-        <Button onClick={onBackToList}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> {t("consultationPaymentResult.backToConsultations")}
-        </Button>
-      </div>
-    </PaymentResultShell>
-  )
+  return <PaymentResultShell>
+    <ShieldAlert className="h-12 w-12 text-slate-400 mb-4" />
+    <h2 className="text-xl font-bold mb-2">{t("consultationPaymentResult.missingTitle")}</h2>
+    <p className="mb-6">{t("consultationPaymentResult.missingDescription")}</p>
+    <Button onClick={onBackToList}>{t("consultationPaymentResult.backToConsultations")}</Button>
+  </PaymentResultShell>
 }
 
 type TerminalStatus = "EXPIRED" | "CANCELLED" | "FAILED" | "REQUIRES_REVIEW"
@@ -368,7 +307,7 @@ function PaymentOutcomeView({
   if (status === "PAID") {
     return <PaymentPaidView kind={kind} tx={tx} onBackToSession={onBackToSession} />
   }
-  if (status === "PENDING") {
+  if (!status || !["PAID", "EXPIRED", "CANCELLED", "FAILED", "REQUIRES_REVIEW"].includes(status)) {
     return <PaymentPendingView kind={kind} onRefresh={onRefresh} onBackToList={onBackToList} />
   }
   return (
@@ -383,100 +322,58 @@ function PaymentOutcomeView({
 
 export default function PaymentResultPage() {
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const [loading, setLoading] = useState(true)
-  const [errorText, setErrorText] = useState<string | null>(null)
-  const [isMissingTarget, setIsMissingTarget] = useState(false)
-  const [isNotFound, setIsNotFound] = useState(false)
-
-  const [initialPayment, setInitialPayment] = useState<ConsultationPaymentResponse | null>(null)
-  const [renewalAttempt, setRenewalAttempt] = useState<ConsultationPaymentAttemptItem | null>(null)
-  const [renewalInfo, setRenewalInfo] = useState<ConsultationRenewalResponse | null>(null)
-
-  const { isRenewal, targetRenewalId, targetSessionId, targetRequestId } = resolvePaymentTarget(searchParams)
-
-  const applyResult = useCallback((result: PaymentLoadResult) => {
-    if (result.outcome === "not_found") {
-      setIsNotFound(true)
-      return
-    }
-    if (result.outcome === "error") {
-      setErrorText(result.errorText)
-      return
-    }
-    if (result.initialPayment !== undefined) setInitialPayment(result.initialPayment)
-    if (result.renewalAttempt !== undefined) setRenewalAttempt(result.renewalAttempt)
-    if (result.renewalInfo !== undefined) setRenewalInfo(result.renewalInfo)
-  }, [])
-
-  const loadPaymentStatus = useCallback(async () => {
-    const activeId = isRenewal ? targetRenewalId : targetRequestId
-    if (!activeId) {
-      setIsMissingTarget(true)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    setErrorText(null)
-    try {
-      const result = isRenewal
-        ? await fetchRenewalPaymentResult(activeId, targetSessionId)
-        : await fetchInitialPaymentResult(activeId)
-      applyResult(result)
-    } finally {
-      setLoading(false)
-    }
-  }, [isRenewal, targetRenewalId, targetRequestId, targetSessionId, applyResult])
-
+  const [searchParams, setSearchParams] = useSearchParams()
+  const owner = useAuthStore(state => state.userSession?.userId)
+  const { isRenewal, targetSessionId, activeId, explicitId, identity } = resolvePaymentTarget(searchParams)
   useEffect(() => {
-    void loadPaymentStatus()
-  }, [loadPaymentStatus])
-
+    if (explicitId || !activeId) return
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous)
+      next.set(isRenewal ? "renewalId" : "requestId", activeId)
+      if (targetSessionId) next.set("sessionId", targetSessionId)
+      return next
+    }, { replace: true })
+  }, [explicitId, activeId, isRenewal, targetSessionId, setSearchParams])
+  const refreshed = useRef(new Set<string>())
+  const verification = usePaymentVerification({
+    identity,
+    load: async signal => {
+      if (!activeId) throw Error("Missing payment target")
+      const result = isRenewal ? await fetchRenewalPaymentResult(activeId, targetSessionId, signal)
+        : await fetchInitialPaymentResult(activeId, signal)
+      if (result.outcome !== "ok") throw Error("Payment status could not be verified")
+      return result
+    },
+    isPending: data => {
+      const status = isRenewal ? resolveRenewalStatus(data.renewalInfo ?? null, data.renewalAttempt ?? null) : data.initialPayment?.status
+      return !status || !["PAID", "EXPIRED", "CANCELLED", "FAILED", "REQUIRES_REVIEW"].includes(status)
+    },
+    onVerified: data => {
+      const status = isRenewal ? resolveRenewalStatus(data.renewalInfo ?? null, data.renewalAttempt ?? null) : data.initialPayment?.status
+      if (status && ["PAID", "EXPIRED", "CANCELLED", "FAILED", "REQUIRES_REVIEW"].includes(status)) {
+        const stored = localStorage.getItem(isRenewal ? "healthsense.pendingPaymentRenewalId" : "healthsense.pendingPaymentRequestId")
+        if (stored === activeId) clearPendingPaymentStorage()
+      }
+      const key = `${owner}:${identity}`
+      if (status === "PAID" && !refreshed.current.has(key)) {
+        refreshed.current.add(key)
+        window.dispatchEvent(new CustomEvent("credits:refresh"))
+      }
+    },
+  })
   const handleBackToList = () => navigate("/app/general/consultations")
-  const handleBackToConsultations = () =>
-    navigate(targetSessionId ? `/app/general/consultations/${targetSessionId}` : "/app/general/consultations?tab=sessions")
-
-  if (loading) return <PaymentLoadingView />
-  if (isMissingTarget) {
-    return <PaymentErrorStateView kind="missing" onRefresh={loadPaymentStatus} onBackToList={handleBackToList} />
-  }
-  if (isNotFound) {
-    return <PaymentErrorStateView kind="not_found" onRefresh={loadPaymentStatus} onBackToList={handleBackToList} />
-  }
-  if (errorText) {
-    return (
-      <PaymentErrorStateView
-        kind="error"
-        errorText={errorText}
-        onRefresh={loadPaymentStatus}
-        onBackToList={handleBackToList}
-      />
-    )
-  }
-
-  if (isRenewal) {
-    return (
-      <PaymentOutcomeView
-        kind="renewal"
-        status={resolveRenewalStatus(renewalInfo, renewalAttempt)}
-        tx={renewalAttempt}
-        onRefresh={loadPaymentStatus}
-        onBackToSession={handleBackToConsultations}
-        onBackToList={handleBackToList}
-      />
-    )
-  }
-
-  if (!initialPayment) return null
-
-  return (
-    <PaymentOutcomeView
-      kind="initial"
-      status={initialPayment.status}
-      tx={initialPayment}
-      onRefresh={loadPaymentStatus}
-      onBackToSession={handleBackToConsultations}
-      onBackToList={handleBackToList}
-    />
-  )
+  const handleBackToConsultations = () => navigate(targetSessionId
+    ? `/app/general/consultations/${targetSessionId}` : "/app/general/consultations?tab=sessions")
+  if (!activeId) return <PaymentMissingTargetView onBackToList={handleBackToList} />
+  if (verification.phase !== "verified" || !verification.data) return <PaymentResultShell>
+    <PaymentUnverifiedNotice checking={verification.phase === "checking"}
+      hasPrevious={Boolean(verification.data)} onCheck={() => void verification.check()} />
+    <Button variant="outline" onClick={handleBackToList}>{i18n.t("credits:consultationPaymentResult.backToConsultations")}</Button>
+  </PaymentResultShell>
+  const data = verification.data
+  return <PaymentOutcomeView kind={isRenewal ? "renewal" : "initial"}
+    status={isRenewal ? resolveRenewalStatus(data.renewalInfo ?? null, data.renewalAttempt ?? null) : data.initialPayment?.status}
+    tx={isRenewal ? data.renewalAttempt : data.initialPayment}
+    onRefresh={() => void verification.check()}
+    onBackToSession={handleBackToConsultations} onBackToList={handleBackToList} />
 }

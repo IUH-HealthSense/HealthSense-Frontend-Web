@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import {
-  AlertCircle,
   Coins,
   CreditCard,
   FileText,
-  RefreshCw,
   Sparkles,
   ExternalLink,
   Ban,
@@ -15,6 +13,7 @@ import { useToast } from "@/hooks/use-toast"
 import {
   saveStoredPendingPayment,
   clearStoredPendingPayment,
+  getStoredPendingPayment,
 } from "../hooks/use-credit-purchase"
 import {
   Dialog,
@@ -28,7 +27,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { creditsApi } from "@/services/credits.service"
-import { parseApiError } from "@/lib/errorHandler"
+import { useCreditOrderVerification } from "../hooks/use-credit-order-verification"
+import { PaymentUnverifiedNotice } from "./payment-unverified-notice"
 import { formatRecordDate } from "@/lib/formatters"
 import {
   formatVnd,
@@ -39,7 +39,7 @@ import {
 } from "@/constants/credits"
 import type { CreditOrderDetail } from "@/types/credits"
 import { useTranslation } from "react-i18next"
-import i18n, { currentIntlLocale } from "@/lib/i18n"
+import { currentIntlLocale } from "@/lib/i18n"
 
 interface OrderDetailDialogProps {
   orderId: string | null
@@ -124,7 +124,7 @@ function OrderSnapshotSection({ detail }: { detail: CreditOrderDetail }) {
         />
       )}
       <DetailRow
-        label={t("orderDetail.creditsGranted")}
+        label={t("verification.packageCredits")}
         value={`+${formatCreditQuantity(detail.order.creditQuantity)}`}
         valueClassName="font-bold text-success-600"
       />
@@ -230,6 +230,24 @@ function WalletSnapshotSection({ wallet }: { wallet: NonNullable<CreditOrderDeta
   )
 }
 
+function OrderDetailActions({ pending, canResume, locked, isCancelling, onResume, onCancel, onClose }: {
+  pending: boolean; canResume: boolean; locked: boolean; isCancelling: boolean
+  onResume: () => void; onCancel: () => void; onClose: () => void
+}) {
+  const { t } = useTranslation("credits")
+  return <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
+    {pending && <>
+      {canResume && <Button onClick={onResume} disabled={locked} className="gap-1.5 font-semibold w-full sm:w-auto">
+        <ExternalLink className="h-4 w-4" />{t("ordersTable.resumePayment")}
+      </Button>}
+      <Button variant="destructive" onClick={onCancel} disabled={locked} className="gap-1.5 w-full sm:w-auto">
+        <Ban className="h-4 w-4" />{isCancelling ? t("orderDetail.cancelling") : t("orderDetail.cancelOrder")}
+      </Button>
+    </>}
+    <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">{t("shared.close")}</Button>
+  </DialogFooter>
+}
+
 export function OrderDetailDialog({
   orderId,
   open,
@@ -241,71 +259,34 @@ export function OrderDetailDialog({
   const userSession = useAuthStore((state) => state.userSession)
   const userId = userSession?.userId ? String(userSession.userId) : ""
 
-  const [detail, setDetail] = useState<CreditOrderDetail | null>(null)
-  const [loadedAt, setLoadedAt] = useState(0)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
-  const onWalletUpdatedRef = useRef(onWalletUpdated)
-
-  useEffect(() => {
-    onWalletUpdatedRef.current = onWalletUpdated
-  }, [onWalletUpdated])
-
-  useEffect(() => {
-    if (!open || !orderId) {
-      setDetail(null)
-      setError(null)
-      return
-    }
-    let isMounted = true
-    const fetchDetail = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        const res = await creditsApi.getOrderById(orderId)
-        if (!isMounted) return
-        setDetail(res.data)
-        setLoadedAt(Date.now())
-        if (res.data?.wallet && onWalletUpdatedRef.current) {
-          onWalletUpdatedRef.current(res.data.wallet)
-        }
-      } catch (err) {
-        if (!isMounted) return
-        const parsed = parseApiError(err)
-        setError(
-          parsed.statusCode === 404
-            ? i18n.t("credits:purchase.errors.orderNotFound")
-            : parsed.userMessage || i18n.t("credits:orderDetail.loadError")
-        )
-      } finally {
-        if (isMounted) setLoading(false)
+  const cancelLock = useRef(false)
+  const refreshed = useRef(new Set<string>())
+  const verification = useCreditOrderVerification(open ? orderId : null, data => {
+    if (data.wallet) onWalletUpdated?.(data.wallet)
+    if (["PAID", "CANCELLED", "EXPIRED", "REQUIRES_REVIEW"].includes(data.order.status)) {
+      if (getStoredPendingPayment(userId)?.orderId === String(data.order.id)) clearStoredPendingPayment(userId)
+      const key = `${userId}:${data.order.id}:${data.order.status}`
+      if (!refreshed.current.has(key)) {
+        refreshed.current.add(key)
+        window.dispatchEvent(new CustomEvent("credits:refresh"))
       }
     }
-    void fetchDetail()
-    return () => {
-      isMounted = false
-    }
-  }, [open, orderId])
-
-  const handleRetry = () => {
-    if (!orderId) return
-    setLoading(true)
-    setError(null)
-    creditsApi
-      .getOrderById(orderId)
-      .then((res) => setDetail(res.data))
-      .catch((err) => setError(parseApiError(err).userMessage))
-      .finally(() => setLoading(false))
-  }
+  })
+  const detail = verification.data
+  const loadedAt = verification.checkedAt ?? 0
+  const loading = verification.phase === "checking" && !detail
+  const verified = verification.phase === "verified"
 
   const handleCancel = async () => {
-    if (!orderId || isCancelling) return
+    if (!orderId || cancelLock.current || !verified) return
+    cancelLock.current = true
     setIsCancelling(true)
     try {
       const res = await creditsApi.cancelOrder(orderId)
       const updated = res.data
-      setDetail(updated)
+      if (String(updated.order.id) !== orderId) { verification.uncertain(); return }
+      if (!verification.accept(updated)) return
       const status = updated.order.status
       if (status === "PAID" || status === "CANCELLED") {
         toast({
@@ -316,22 +297,18 @@ export function OrderDetailDialog({
               : "orderDetail.toast.cancelledDescription"
           ),
         })
-        if (userId) clearStoredPendingPayment(userId)
-        window.dispatchEvent(new CustomEvent("credits:refresh"))
+        if (userId && getStoredPendingPayment(userId)?.orderId === orderId) clearStoredPendingPayment(userId)
       }
-    } catch (err) {
-      const parsed = parseApiError(err)
-      toast({
-        title: t("orderDetail.toast.cancelFailedTitle"),
-        description: parsed.userMessage || t("orderDetail.toast.tryLater"),
-        variant: "destructive",
-      })
+    } catch {
+      verification.uncertain()
     } finally {
+      cancelLock.current = false
       setIsCancelling(false)
     }
   }
 
   const handleResume = () => {
+    if (!verified || isCancelling) return
     if (!detail?.payment?.checkoutUrl || !detail.payment.checkoutUrl.startsWith("https://")) {
       toast({
         title: t("orderDetail.toast.cannotOpenGatewayTitle"),
@@ -369,15 +346,8 @@ export function OrderDetailDialog({
           </div>
         )}
 
-        {error && (
-          <div className="rounded-xl border border-danger-200 bg-danger-50/60 p-4 space-y-3 text-center my-2">
-            <AlertCircle className="h-8 w-8 text-danger-600 mx-auto" />
-            <p className="text-xs text-danger-700">{error}</p>
-            <Button variant="outline" size="sm" onClick={handleRetry} className="gap-1.5">
-              <RefreshCw className="h-3.5 w-3.5" /> {t("shared.retry")}
-            </Button>
-          </div>
-        )}
+        {!verified && <PaymentUnverifiedNotice checking={verification.phase === "checking"}
+          hasPrevious={Boolean(detail)} onCheck={() => void verification.check()} />}
 
         {detail && !loading && (
           <div className="space-y-4 py-1">
@@ -387,29 +357,9 @@ export function OrderDetailDialog({
           </div>
         )}
 
-        <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
-          {detail?.order.status === "PENDING_PAYMENT" && (
-            <>
-              {canResumePayment && (
-                <Button onClick={handleResume} className="gap-1.5 font-semibold w-full sm:w-auto">
-                  <ExternalLink className="h-4 w-4" /> {t("ordersTable.resumePayment")}
-                </Button>
-              )}
-              <Button
-                variant="destructive"
-                onClick={handleCancel}
-                disabled={isCancelling}
-                className="gap-1.5 w-full sm:w-auto"
-              >
-                <Ban className="h-4 w-4" />
-                {isCancelling ? t("orderDetail.cancelling") : t("orderDetail.cancelOrder")}
-              </Button>
-            </>
-          )}
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">
-            {t("shared.close")}
-          </Button>
-        </DialogFooter>
+        <OrderDetailActions pending={detail?.order.status === "PENDING_PAYMENT"}
+          canResume={canResumePayment} locked={isCancelling || !verified} isCancelling={isCancelling}
+          onResume={handleResume} onCancel={() => void handleCancel()} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )

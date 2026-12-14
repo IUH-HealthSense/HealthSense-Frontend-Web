@@ -1,4 +1,13 @@
 {
+  "verification": {
+    "title": "Payment outcome has not been verified",
+    "checking": "Checking payment status…",
+    "description": "The system confirms the payment outcome. If the connection is interrupted, checking resumes when you reconnect. You can also check again manually.",
+    "lastKnown": "The details below are from the last successful check; the latest status has not been verified.",
+    "checkAgain": "Check again",
+    "missingOrder": "No order has been identified. Open your order history and select the payment to check.",
+    "packageCredits": "Credits in this package"
+  },
   "orderStatus": {
     "paid": "Paid",
     "pendingPayment": "Awaiting payment",

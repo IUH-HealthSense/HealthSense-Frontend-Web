@@ -153,9 +153,9 @@ export const consultationApi = {
       payload
     )
   },
-  listSessionRenewals(sessionId: string | number) {
+  listSessionRenewals(sessionId: string | number, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationRenewalResponse[]>, ApiResponse<ConsultationRenewalResponse[]>>(
-      `/api/consultation-sessions/${sessionId}/renewals`
+      `/api/consultation-sessions/${sessionId}/renewals`, { signal }
     )
   },
   cancelRenewal(renewalId: string | number) {
@@ -184,9 +184,9 @@ export const consultationApi = {
       `/api/consultation-renewals/${renewalId}/payment`
     )
   },
-  getRenewalPaymentAttempts(renewalId: string | number) {
+  getRenewalPaymentAttempts(renewalId: string | number, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationPaymentAttemptItem[]>, ApiResponse<ConsultationPaymentAttemptItem[]>>(
-      `/api/consultation-renewals/${renewalId}/payment/attempts`
+      `/api/consultation-renewals/${renewalId}/payment/attempts`, { signal }
     )
   },
   closeSession(sessionId: string | number, payload: CloseConsultationPayload) {
@@ -311,9 +311,9 @@ export const consultationApi = {
       `/api/consultation-requests/${requestId}/payment`
     )
   },
-  getConsultationPayment(requestId: string | number) {
+  getConsultationPayment(requestId: string | number, signal?: AbortSignal) {
     return axiosClient.get<ApiResponse<ConsultationPaymentResponse>, ApiResponse<ConsultationPaymentResponse>>(
-      `/api/consultation-requests/${requestId}/payment`
+      `/api/consultation-requests/${requestId}/payment`, { signal }
     )
   },
   getDoctorDispatchStatus() {

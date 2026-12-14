@@ -108,7 +108,8 @@ export function MemberCreditsPanel() {
     const cancelParam = searchParams.get("cancel")
 
     if (codeParam || statusParam || cancelParam) {
-      navigate("/app/general/credits/payment/result", { replace: true })
+      const orderId = searchParams.get("orderId")
+      navigate(`/app/general/credits/payment/result${orderId ? `?orderId=${encodeURIComponent(orderId)}` : ""}`, { replace: true })
     }
   }, [searchParams, navigate])
 
