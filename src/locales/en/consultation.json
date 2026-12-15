@@ -975,6 +975,11 @@
       "doctorShort": "Dr. #{{id}}"
     },
     "composer": {
+      "draftRestored": "Your message draft was restored.",
+      "draftStorageUnavailable": "Could not save your draft in this browser. Keep this tab open while you have unsent text.",
+      "reselectFile": "Your draft includes “{{name}}”. Select the file again before sending.",
+      "sendFailed": "Could not send. Your draft has been kept so you can try again.",
+
       "readOnlyDefault": "You cannot send messages in this session.",
       "sessionInactive": "The consultation session has not opened yet or is no longer active.",
       "attachFile": "Attach file",

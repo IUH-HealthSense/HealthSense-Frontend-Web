@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
+import { useChatDraft } from "./use-chat-draft"
 
 export interface ChatComposerProps {
+  accountId?: string | number
   messageDraft: string
   attachmentUrl: string
   canSend: boolean
@@ -15,14 +17,15 @@ export interface ChatComposerProps {
 }
 export interface SelectedChatFile { file: File; preview?: string }
 
-export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading, onMessageChange, onSubmit, sessionId, onSendAttachment }: ChatComposerProps) {
+export function useChatComposer({ accountId, attachmentUrl, canSend, loading, onMessageChange, onSubmit, sessionId, onSendAttachment }: ChatComposerProps) {
   const { t } = useTranslation("consultation")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const uploadLock = useRef(false)
   const mounted = useRef(true)
-  const [localDraft, setLocalDraft] = useState(messageDraft)
-  const [prevMessageDraft, setPrevMessageDraft] = useState(messageDraft)
+  const draft = useChatDraft(accountId, sessionId)
+  const localDraft = draft.text
+  const setLocalDraft = draft.setText
   const [selected, setSelected] = useState<SelectedChatFile | null>(null)
   const [uploading, setUploading] = useState(false)
   const [sendingText, setSendingText] = useState(false)
@@ -34,10 +37,7 @@ export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading,
     mounted.current = true
     return () => { mounted.current = false }
   }, [])
-  if (prevMessageDraft !== messageDraft) {
-    setPrevMessageDraft(messageDraft)
-    setLocalDraft(messageDraft)
-  }
+
 
   const resizeTextarea = useCallback(() => {
     const textarea = textareaRef.current
@@ -64,12 +64,14 @@ export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading,
     uploadLock.current = true
     setUploading(true)
     setFileError("")
+    const submitted = draft.getSnapshot().record
     try {
       const accepted = onSendAttachment(selected.file, localDraft.trim())
       if (!accepted || !mounted.current) return
       setSelected(null)
-      setLocalDraft("")
-      onMessageChange("")
+      if (draft.clearIfUnchanged(submitted)) onMessageChange("")
+    } catch {
+      if (mounted.current) setFileError(t("chat.composer.sendFailed"))
     } finally {
       uploadLock.current = false
       if (mounted.current) setUploading(false)
@@ -79,12 +81,17 @@ export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading,
   const submitDraft = async () => {
     if (!canSend || busy || uploadLock.current) return
     if (selected) { await sendFile(); return }
+    if (draft.fileName) { setFileError(t("chat.composer.reselectFile", { name: draft.fileName })); return }
     if (!localDraft.trim() && !attachmentUrl.trim()) return
     uploadLock.current = true
     setSendingText(true)
+    setFileError("")
+    const submitted = draft.getSnapshot().record
     try {
       const success = await onSubmit(undefined, localDraft)
-      if (success !== false && mounted.current) { setLocalDraft(""); onMessageChange("") }
+      if (success !== false && mounted.current && draft.clearIfUnchanged(submitted)) onMessageChange("")
+    } catch {
+      if (mounted.current) setFileError(t("chat.composer.sendFailed"))
     } finally {
       uploadLock.current = false
       if (mounted.current) setSendingText(false)
@@ -105,9 +112,12 @@ export function useChatComposer({ messageDraft, attachmentUrl, canSend, loading,
     }
     setFileError("")
     const isImage = /\.(jpe?g|png|webp)$/i.test(file.name)
+    draft.setFileName(file.name)
     setSelected({ file, preview: isImage ? URL.createObjectURL(file) : undefined })
   }
-  return { textareaRef, fileInputRef, localDraft, setLocalDraft, selected, busy, fileError, uploading,
-    hasContent: Boolean(localDraft.trim() || attachmentUrl.trim() || selected), handleKeyDown, handleSubmit, handleFileChange,
-    removeFile: () => { setSelected(null); setFileError("") } }
+  const missingFile = !selected && draft.fileName
+  return { draftRestored: draft.restored, draftStorageAvailable: draft.storageAvailable, missingFile,
+    textareaRef, fileInputRef, localDraft, setLocalDraft, selected, busy, fileError, uploading,
+    hasContent: !missingFile && Boolean(localDraft.trim() || attachmentUrl.trim() || selected), handleKeyDown, handleSubmit, handleFileChange,
+    removeFile: () => { setSelected(null); draft.setFileName(undefined); setFileError("") } }
 }

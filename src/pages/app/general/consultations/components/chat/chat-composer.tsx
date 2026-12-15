@@ -1,6 +1,7 @@
 import { memo } from "react"
 import { Send, Paperclip, X, Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { useAuthStore } from "@/stores/auth-store"
 import { Button } from "@/components/ui/button"
 import { useChatComposer, type ChatComposerProps, type SelectedChatFile } from "../../hooks/use-chat-composer"
 
@@ -16,8 +17,13 @@ function SelectedAttachment({ selected, busy, onRemove }: { selected: SelectedCh
 }
 
 export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps) {
+  const accountId = useAuthStore(state => state.userSession?.userId)
+  return <ChatComposerEditor key={`${accountId}:${props.sessionId}`} {...props} accountId={accountId} />
+})
+
+function ChatComposerEditor(props: ChatComposerProps) {
   const { t } = useTranslation("consultation")
-  const { textareaRef, fileInputRef, localDraft, setLocalDraft, selected, busy, fileError, uploading,
+  const { draftRestored, draftStorageAvailable, missingFile, textareaRef, fileInputRef, localDraft, setLocalDraft, selected, busy, fileError, uploading,
     hasContent, handleKeyDown, handleSubmit, handleFileChange, removeFile } = useChatComposer(props)
   if (props.readOnlyMode || !props.canSend) {
     const reason = props.readOnlyMode
@@ -31,6 +37,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     <input ref={fileInputRef} type="file" className="hidden"
       accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.doc,.docx,.xlsx,.zip"
       disabled={busy} onChange={handleFileChange} />
+    {draftRestored && <p role="status" className="mb-2 text-xs text-muted-foreground">{t("chat.composer.draftRestored")}</p>}
+    {!draftStorageAvailable && <p role="alert" className="mb-2 text-xs text-amber-700">{t("chat.composer.draftStorageUnavailable")}</p>}
+    {missingFile && <div className="mb-2 flex items-center gap-2 text-xs text-amber-700">
+      <p>{t("chat.composer.reselectFile", { name: missingFile })}</p>
+      <Button type="button" variant="ghost" size="sm" onClick={removeFile}>{t("chat.composer.removeFile")}</Button>
+    </div>}
     {selected && <SelectedAttachment selected={selected} busy={busy} onRemove={removeFile} />}
     {fileError && <p role="alert" className="mb-2 text-sm text-destructive">{fileError}</p>}
     {uploading && <p role="status" className="mb-2 text-sm text-muted-foreground">{t("chat.composer.uploading")}</p>}
@@ -59,4 +71,4 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       </div>
     </form>
   </div>
-})
+}

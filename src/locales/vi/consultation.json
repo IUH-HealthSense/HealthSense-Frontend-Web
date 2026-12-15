@@ -975,6 +975,11 @@
       "doctorShort": "BS #{{id}}"
     },
     "composer": {
+      "draftRestored": "Đã khôi phục tin nhắn đang soạn.",
+      "draftStorageUnavailable": "Chưa lưu được nháp trên trình duyệt. Đừng reload hoặc đóng tab khi còn nội dung đang soạn.",
+      "reselectFile": "Bản nháp có tệp “{{name}}”. Vui lòng chọn lại tệp trước khi gửi.",
+      "sendFailed": "Chưa gửi được. Nội dung đang soạn vẫn được giữ để bạn thử lại.",
+
       "readOnlyDefault": "Bạn không thể gửi tin nhắn trong phiên này.",
       "sessionInactive": "Phiên tư vấn chưa mở hoặc không còn hoạt động.",
       "attachFile": "Đính kèm tệp",
