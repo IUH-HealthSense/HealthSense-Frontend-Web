@@ -22,9 +22,18 @@ import { OrderDetailDialog } from "@/pages/app/general/credits/components/order-
 import { CreditLedgerTable } from "@/pages/app/general/credits/components/credit-ledger-table"
 import { MemberPaymentKpiCards } from "@/pages/app/general/credits/components/member-payment-kpi-cards"
 import { MemberPaymentFilterBar } from "@/pages/app/general/credits/components/member-payment-filter-bar"
+import { useAuthStore } from "@/stores/auth-store"
+import { getStoredPendingPayment } from "@/pages/app/general/credits/hooks/credit-payment-storage"
+import { PendingOrdersRecovery } from "@/pages/app/general/credits/components/pending-orders-recovery"
 import type { CreditPackage } from "@/types/credits"
 
 export function MemberCreditsPanel() {
+  const userId = useAuthStore(state => state.userSession?.userId)
+  return <MemberCreditsWorkspace key={userId} />
+}
+
+function MemberCreditsWorkspace() {
+  const userId = useAuthStore(state => state.userSession?.userId)
   const { t } = useTranslation("consultation")
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -35,8 +44,8 @@ export function MemberCreditsPanel() {
 
   // Modal states
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false)
-  const [detailOrderId, setDetailOrderId] = useState<string | null>(orderIdParam)
-  const [detailDialogOpen, setDetailDialogOpen] = useState<boolean>(Boolean(orderIdParam))
+  const detailOrderId = orderIdParam
+  const detailDialogOpen = Boolean(orderIdParam)
 
   // Data hook
   const {
@@ -84,6 +93,14 @@ export function MemberCreditsPanel() {
     refreshAll,
   } = useCreditsData()
 
+  const handleOpenOrderDetail = (orderId: string) => {
+    setSearchParams((prev) => {
+      prev.set("tab", "credits")
+      prev.set("orderId", orderId)
+      return prev
+    })
+  }
+
   // Purchase hook
   const purchaseState = useCreditPurchase((detail) => {
     toast({
@@ -99,6 +116,9 @@ export function MemberCreditsPanel() {
     void loadOrders({ page: 1, size: ordersSize, status: orderStatus, from: dateFrom, to: dateTo })
     void loadLedger(1)
     void loadPackages()
+  }, detail => {
+    setPurchaseDialogOpen(false)
+    handleOpenOrderDetail(String(detail.order.id))
   })
 
   // Nếu PayOS điều hướng về có query params, chuyển tiếp về trang payment-result
@@ -108,8 +128,7 @@ export function MemberCreditsPanel() {
     const cancelParam = searchParams.get("cancel")
 
     if (codeParam || statusParam || cancelParam) {
-      const orderId = searchParams.get("orderId")
-      navigate(`/app/general/credits/payment/result${orderId ? `?orderId=${encodeURIComponent(orderId)}` : ""}`, { replace: true })
+      navigate(`/app/general/credits/payment/result?${searchParams.toString()}`, { replace: true })
     }
   }, [searchParams, navigate])
 
@@ -118,20 +137,8 @@ export function MemberCreditsPanel() {
     setPurchaseDialogOpen(true)
   }
 
-  const handleOpenOrderDetail = (orderId: string) => {
-    setDetailOrderId(orderId)
-    setDetailDialogOpen(true)
-    setSearchParams((prev) => {
-      prev.set("tab", "credits")
-      prev.set("orderId", orderId)
-      return prev
-    })
-  }
-
   const handleCloseOrderDetail = (open: boolean) => {
-    setDetailDialogOpen(open)
     if (!open) {
-      setDetailOrderId(null)
       setSearchParams((prev) => {
         prev.delete("orderId")
         return prev
@@ -185,6 +192,9 @@ export function MemberCreditsPanel() {
         error={walletError}
         onRetry={loadWallet}
       />
+
+      {!orderIdParam && <PendingOrdersRecovery onOpen={handleOpenOrderDetail}
+        fallbackOrderId={userId == null ? null : getStoredPendingPayment(userId)?.orderId} />}
 
       {/* 3. Sub Tabs */}
       <Tabs value={creditSubTab} onValueChange={handleSubTabChange} className="space-y-6">

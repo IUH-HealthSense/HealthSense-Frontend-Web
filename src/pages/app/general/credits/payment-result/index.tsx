@@ -34,6 +34,8 @@ import type { CreditOrderDetail } from "@/types/credits"
 import { useCreditOrderVerification } from "../hooks/use-credit-order-verification"
 import { PaymentUnverifiedNotice } from "../components/payment-unverified-notice"
 import { useTranslation } from "react-i18next"
+import { useCreditOrderRecovery } from "../hooks/use-credit-order-recovery"
+import { RecoveryNotice } from "../components/pending-orders-recovery"
 import type { TFunction } from "i18next"
 
 const TERMINAL_CLEANUP_STATUSES = new Set(["PAID", "CANCELLED", "EXPIRED", "REQUIRES_REVIEW"])
@@ -85,7 +87,7 @@ function syncPaymentStorage(userId: string, data: CreditOrderDetail): void {
       createdAt: data.order.createdAt,
     })
   } else if (TERMINAL_CLEANUP_STATUSES.has(data.order.status)) {
-    clearStoredPendingPayment(userId)
+    clearStoredPendingPayment(userId, String(data.order.id))
   }
 }
 
@@ -308,18 +310,21 @@ export default function CreditPaymentResultPage() {
   const refreshed = useRef(new Set<string>())
   const pendingPayment = userId ? getStoredPendingPayment(userId) : null
   // A return URL identifies this transaction; an unrelated cached order must
-  // never take precedence. Missing identity is not replaced by the latest order.
+  // never take precedence. Multiple pending orders require an explicit choice.
   const urlOrderId = searchParams.get("orderId")
   const cachedOrderId = pendingPayment?.userId === userId ? pendingPayment.orderId : null
-  const activeOrderId = urlOrderId || cachedOrderId || null
+  const orderCode = searchParams.get("orderCode")
+  const recovery = useCreditOrderRecovery(!urlOrderId && (Boolean(orderCode) || !cachedOrderId), orderCode)
+  // A gateway code identifies its own order; an unrelated local pointer cannot override it.
+  const activeOrderId = urlOrderId || (orderCode ? recovery.data?.orderId : cachedOrderId || recovery.data?.orderId) || null
   useEffect(() => {
-    if (urlOrderId || !cachedOrderId) return
+    if (urlOrderId || !activeOrderId) return
     setSearchParams(previous => {
       const next = new URLSearchParams(previous)
-      next.set("orderId", cachedOrderId)
+      next.set("orderId", activeOrderId)
       return next
     }, { replace: true })
-  }, [urlOrderId, cachedOrderId, setSearchParams])
+  }, [urlOrderId, activeOrderId, setSearchParams])
   const verification = useCreditOrderVerification(activeOrderId, data => {
     syncPaymentStorage(userId, data)
     const key = `${userId}:${data.order.id}`
@@ -368,7 +373,10 @@ export default function CreditPaymentResultPage() {
   )
 
   if (!activeOrderId) return <Page>{pageHeader}<PageBody>
-    <p>{t("verification.missingOrder")}</p>
+    <RecoveryNotice recovery={recovery} onOpen={id => setSearchParams(previous => {
+      const next = new URLSearchParams(previous); next.set("orderId", id); return next
+    })} />
+    {recovery.phase === "verified" && !recovery.data?.candidates.length && <p>{t("verification.missingOrder")}</p>}
     <Button onClick={() => navigate("/app/general/consultations?tab=credits&creditTab=orders")}>{t("paymentResult.backToOrders")}</Button>
   </PageBody></Page>
 

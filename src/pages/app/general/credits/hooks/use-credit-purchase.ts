@@ -7,75 +7,12 @@ import { CREDIT_ERROR_CODE_MESSAGES } from "@/constants/credits"
 import type {
   CreditOrderDetail,
   CreditPackage,
-  CreditPurchaseIntent,
-  PendingCreditPayment,
 } from "@/types/credits"
 
-export function getIntentStorageKey(userId: string | number) {
-  return `healthsense.creditIntent.${userId}`
-}
-
-export function getPaymentStorageKey(userId: string | number) {
-  return `healthsense.creditPayment.${userId}`
-}
-
-export function getStoredPurchaseIntent(userId: string | number): CreditPurchaseIntent | null {
-  if (typeof window === "undefined" || !userId) return null
-  try {
-    const raw = window.sessionStorage.getItem(getIntentStorageKey(userId))
-    if (!raw) return null
-    return JSON.parse(raw) as CreditPurchaseIntent
-  } catch {
-    return null
-  }
-}
-
-export function saveStoredPurchaseIntent(intent: CreditPurchaseIntent): void {
-  if (typeof window === "undefined" || !intent.userId) return
-  try {
-    window.sessionStorage.setItem(getIntentStorageKey(intent.userId), JSON.stringify(intent))
-  } catch (err) {
-    console.error("Failed to save purchase intent to sessionStorage", err)
-  }
-}
-
-export function clearStoredPurchaseIntent(userId: string | number): void {
-  if (typeof window === "undefined" || !userId) return
-  try {
-    window.sessionStorage.removeItem(getIntentStorageKey(userId))
-  } catch (err) {
-    console.error("Failed to clear purchase intent from sessionStorage", err)
-  }
-}
-
-export function getStoredPendingPayment(userId: string | number): PendingCreditPayment | null {
-  if (typeof window === "undefined" || !userId) return null
-  try {
-    const raw = window.sessionStorage.getItem(getPaymentStorageKey(userId))
-    if (!raw) return null
-    return JSON.parse(raw) as PendingCreditPayment
-  } catch {
-    return null
-  }
-}
-
-export function saveStoredPendingPayment(payment: PendingCreditPayment): void {
-  if (typeof window === "undefined" || !payment.userId) return
-  try {
-    window.sessionStorage.setItem(getPaymentStorageKey(payment.userId), JSON.stringify(payment))
-  } catch (err) {
-    console.error("Failed to save pending payment to sessionStorage", err)
-  }
-}
-
-export function clearStoredPendingPayment(userId: string | number): void {
-  if (typeof window === "undefined" || !userId) return
-  try {
-    window.sessionStorage.removeItem(getPaymentStorageKey(userId))
-  } catch (err) {
-    console.error("Failed to clear pending payment from sessionStorage", err)
-  }
-}
+import { getStoredPurchaseIntent, saveStoredPurchaseIntent, clearStoredPurchaseIntent,
+  saveStoredPendingPayment, clearStoredPendingPayment } from "./credit-payment-storage"
+export { getIntentStorageKey, getPaymentStorageKey, getStoredPurchaseIntent, saveStoredPurchaseIntent,
+  clearStoredPurchaseIntent, getStoredPendingPayment, saveStoredPendingPayment, clearStoredPendingPayment } from "./credit-payment-storage"
 
 export interface UseCreditPurchaseReturn {
   selectedPackage: CreditPackage | null
@@ -94,7 +31,8 @@ export interface UseCreditPurchaseReturn {
 }
 
 export function useCreditPurchase(
-  onPurchaseSuccess?: (detail: CreditOrderDetail) => void
+  onPurchaseSuccess?: (detail: CreditOrderDetail) => void,
+  onOrderKnown?: (detail: CreditOrderDetail) => void
 ): UseCreditPurchaseReturn {
   const userSession = useAuthStore((state) => state.userSession)
   const userId = userSession?.userId ? String(userSession.userId) : ""
@@ -108,6 +46,12 @@ export function useCreditPurchase(
   const [successResult, setSuccessResult] = useState<CreditOrderDetail | null>(null)
   const [hasPendingRetry, setHasPendingRetry] = useState(false)
   const [creatingNotice, setCreatingNotice] = useState<string | null>(null)
+
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
 
   // Khoá đồng bộ chống double-click ngay lập tức trước khi React re-render
   const inFlightRef = useRef(false)
@@ -258,6 +202,7 @@ export function useCreditPurchase(
         idempotencyKey
       )
 
+      if (!mounted.current || String(useAuthStore.getState().userSession?.userId) !== userId) return null
       const result = response.data
       const { order, payment } = result
 
@@ -266,7 +211,7 @@ export function useCreditPurchase(
         setSuccessResult(result)
         setHasPendingRetry(false)
         clearStoredPurchaseIntent(userId)
-        clearStoredPendingPayment(userId)
+        clearStoredPendingPayment(userId, String(order.id))
 
         if (onPurchaseSuccess) {
           try {
@@ -280,21 +225,15 @@ export function useCreditPurchase(
 
       // 2. Trường hợp: PAYOS + PENDING_PAYMENT
       if (payment.provider === "PAYOS" && order.status === "PENDING_PAYMENT") {
-        // Nếu payment đang CREATING: chưa có link checkout
+        // Persist and anchor EVERY known pending order, even without a ready checkout URL.
+        saveStoredPendingPayment({ userId, orderId: String(order.id), attemptId: String(payment.attemptId),
+          packageId: String(order.packageId), orderCode: payment.orderCode, checkoutUrl: payment.checkoutUrl,
+          expiresAt: payment.expiresAt, createdAt: order.createdAt })
+        clearStoredPurchaseIntent(userId)
+        try { onOrderKnown?.(result) } catch { console.warn("Order created; opening order details failed") }
         if (payment.status === "CREATING") {
           setCreatingNotice(i18n.t("credits:purchase.errors.creatingNotice"))
-          setHasPendingRetry(true)
-          // Lưu pending payment để trang sau có thể nhận diện order
-          saveStoredPendingPayment({
-            userId,
-            orderId: String(order.id),
-            attemptId: String(payment.attemptId),
-            packageId: String(order.packageId),
-            orderCode: payment.orderCode,
-            checkoutUrl: payment.checkoutUrl,
-            expiresAt: payment.expiresAt,
-            createdAt: new Date().toISOString(),
-          })
+          setHasPendingRetry(false)
           return result
         }
 
@@ -302,20 +241,6 @@ export function useCreditPurchase(
         if (payment.status === "PENDING" && payment.checkoutUrl) {
           // Kiểm tra URL HTTPS hợp lệ
           if (payment.checkoutUrl.startsWith("https://")) {
-            // Lưu pending payment cho member
-            saveStoredPendingPayment({
-              userId,
-              orderId: String(order.id),
-              attemptId: String(payment.attemptId),
-              packageId: String(order.packageId),
-              orderCode: payment.orderCode,
-              checkoutUrl: payment.checkoutUrl,
-              expiresAt: payment.expiresAt,
-              createdAt: new Date().toISOString(),
-            })
-            // Xóa pre-POST intent vì đã có orderId thành công
-            clearStoredPurchaseIntent(userId)
-
             // Điều hướng sang trang thanh toán PayOS
             window.location.assign(payment.checkoutUrl)
             return result
@@ -331,7 +256,7 @@ export function useCreditPurchase(
         setSuccessResult(result)
         setHasPendingRetry(false)
         clearStoredPurchaseIntent(userId)
-        clearStoredPendingPayment(userId)
+        clearStoredPendingPayment(userId, String(order.id))
 
         if (onPurchaseSuccess) {
           try {
@@ -355,6 +280,7 @@ export function useCreditPurchase(
       setSuccessResult(result)
       return result
     } catch (err) {
+      if (!mounted.current || String(useAuthStore.getState().userSession?.userId) !== userId) return null
       const parsed = parseApiError(err)
       const errCode = parsed.code ?? parsed.statusCode ?? null
       setErrorCode(errCode)
@@ -402,9 +328,9 @@ export function useCreditPurchase(
       return null
     } finally {
       inFlightRef.current = false
-      setIsSubmitting(false)
+      if (mounted.current) setIsSubmitting(false)
     }
-  }, [selectedPackage, idempotencyKey, userId, onPurchaseSuccess])
+  }, [selectedPackage, idempotencyKey, userId, onPurchaseSuccess, onOrderKnown])
 
   return {
     selectedPackage,

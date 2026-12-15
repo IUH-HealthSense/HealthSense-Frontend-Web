@@ -1,4 +1,13 @@
 {
+  "recovery": {
+    "checking": "Finding your payment order…",
+    "unverified": "Could not recover your payment order. Check your connection and try again.",
+    "pending": "You have pending payment orders",
+    "order": "Order #{{id}} · {{name}}",
+    "open": "Open order and check status",
+    "retry": "Find order again",
+    "cached": "Check saved order #{{id}}"
+  },
   "verification": {
     "title": "Payment outcome has not been verified",
     "checking": "Checking payment status…",

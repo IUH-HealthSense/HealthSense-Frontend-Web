@@ -1,4 +1,13 @@
 {
+  "recovery": {
+    "checking": "Đang tìm lại đơn thanh toán…",
+    "unverified": "Chưa khôi phục được đơn thanh toán. Vui lòng kiểm tra kết nối và thử lại.",
+    "pending": "Bạn có đơn thanh toán đang chờ",
+    "order": "Đơn #{{id}} · {{name}}",
+    "open": "Mở đơn và kiểm tra trạng thái",
+    "retry": "Tìm lại đơn",
+    "cached": "Kiểm tra đơn đã lưu #{{id}}"
+  },
   "verification": {
     "title": "Chưa xác minh được kết quả thanh toán",
     "checking": "Đang kiểm tra kết quả thanh toán…",

@@ -106,7 +106,7 @@ export const creditsApi = {
    * API 5: Lấy danh sách lịch sử các đơn mua lượt của member
    * GET /api/credits/orders?page=1&size=10
    */
-  getOrders(params?: GetOrdersParams) {
+  getOrders(params?: GetOrdersParams, signal?: AbortSignal) {
     const page = params?.page ?? 1
     const size = params?.size ?? 10
     const queryParams: Record<string, string | number> = { page, size }
@@ -117,7 +117,7 @@ export const creditsApi = {
       ApiResponse<PageResponse<CreditOrderSummary>>,
       ApiResponse<PageResponse<CreditOrderSummary>>
     >("/api/credits/orders", {
-      params: queryParams,
+      params: queryParams, signal,
     })
   },
 
@@ -129,6 +129,11 @@ export const creditsApi = {
   },
   getOrderById(orderId: string) {
     return this.getOrder(orderId)
+  },
+  getOrderByPaymentCode(orderCode: string, signal?: AbortSignal) {
+    return axiosClient.get<ApiResponse<CreditOrderDetail>, ApiResponse<CreditOrderDetail>>(
+      `/api/credits/orders/by-payment-code/${encodeURIComponent(orderCode)}`, { signal }
+    )
   },
 
   /**
