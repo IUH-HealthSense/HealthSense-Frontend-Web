@@ -10,7 +10,7 @@
  * Nền làm việc kem bạc hà (#f5fbf8) kết hợp khung điều hướng sáng trong trẻo giúp bộ tranh minh họa nổi bật tự nhiên.
  */
 :root {
-  --background: #f8fafc;
+  --background: #eef3f8;
   --foreground: #132a42;
   --card: var(--color-white);
   --card-foreground: #132a42;
@@ -19,10 +19,10 @@
 
   --primary: var(--color-primary-600);
   --primary-foreground: var(--color-white);
-  --secondary: #f1f5f9;
+  --secondary: #e6eef6;
   --secondary-foreground: #132a42;
-  --muted: #f1f5f9;
-  --muted-foreground: #52697d;
+  --muted: #e9f0f7;
+  --muted-foreground: #475d72;
   --accent: var(--color-primary-50);
   --accent-foreground: var(--color-primary-800);
   --success: var(--color-success-600);
@@ -31,15 +31,15 @@
   --warning-foreground: #132a42;
   --destructive: var(--color-danger-500);
   --destructive-foreground: var(--color-white);
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --border: #d5e0ec;
+  --input: #cbd8e6;
   --ring: var(--color-primary-500);
   --radius: 0.875rem;
 
-  /* Khung ứng dụng trắng sạch, trung tính */
+  /* Khung ứng dụng trắng sạch, tách bạch rõ với nền canvas #eef3f8 */
   --shell: #ffffff;
   --shell-foreground: #334e68;
-  --shell-border: #e2e8f0;
+  --shell-border: #d8e2ee;
 }
 
 @theme {
@@ -207,14 +207,14 @@
   }
 }
 
-/* Bóng thẻ trung tính, nhẹ nhàng */
+/* Bóng thẻ trung tính, tách lớp rõ giữa thẻ trắng và nền #eef3f8 */
 @utility shadow-card {
   box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 8px 24px -12px rgb(15 23 42 / 0.08);
+    0 1px 3px rgb(15 23 42 / 0.06),
+    0 8px 24px -10px rgb(15 23 42 / 0.12);
 }
 
-/* Nền khu vực ứng dụng: trung tính, sạch sẽ, không pha nhiều vệt màu */
+/* Nền khu vực ứng dụng: xám-xanh dịu mắt, làm nổi bật thẻ nội dung trắng */
 @utility app-canvas {
   background-color: var(--background);
 }
@@ -232,9 +232,9 @@
   background-image: linear-gradient(120deg, var(--color-primary-600) 0%, var(--color-cyan-500) 58%, var(--color-success-500) 100%);
 }
 
-/* Nền sáng tối giản cho khối Hero / Showcase */
+/* Nền Midnight Sapphire đậm cho màn hình tải toàn trang (AppLoader dùng chữ trắng/cyan) */
 @utility bg-flagship-navy {
-  background-color: #ffffff;
+  background-image: linear-gradient(135deg, #0b1f3a 0%, #103258 55%, #0e4a63 100%);
 }
 
 @layer components {
