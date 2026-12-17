@@ -9,7 +9,7 @@
         "backHome": "Back to home"
       },
       "sessionsSection": {
-        "title": "Consultation sessions (Active Care)",
+        "title": "Consultation sessions",
         "description": "Track your consultation sessions, communicate with patients and manage their treatment progress."
       },
       "toast": {
@@ -112,7 +112,7 @@
     },
     "scheduleDialog": {
       "title": "Work schedule & on-duty hours",
-      "description": "Doctors can update their own availability for consultations and their working time zone.",
+      "description": "The work schedule is configured by an administrator. Doctors can only view it here.",
       "days": {
         "monday": "Monday",
         "tuesday": "Tuesday",
@@ -122,19 +122,12 @@
         "saturday": "Saturday",
         "sunday": "Sunday"
       },
-      "validation": {
-        "requireSlot": "This doctor is configured to accept 1-on-1 consultations. Please set at least one weekly on-duty time slot.",
-        "invalidTimeFormat": "Time slot {{index}} has an invalid time format (HH:mm required, e.g. 08:00).",
-        "endBeforeStart": "In time slot {{index}}, the end time ({{end}}) must be later than the start time ({{start}}).",
-        "overlap": "Time slots {{first}} and {{second}} overlap on {{day}}."
-      },
-      "toast": {
-        "successTitle": "Success",
-        "successDescription": "Your on-duty schedule has been updated."
-      },
-      "errors": {
-        "invalidSchedule": "Invalid availability schedule. Please check the time zone, times and any overlapping time slots.",
-        "updateFailed": "Unable to update your on-duty schedule. Please try again."
+      "specialties": {
+        "generalPractice": "General practice",
+        "cardiology": "Cardiology",
+        "internalMedicine": "Internal medicine",
+        "other": "Other",
+        "notConfigured": "Not configured"
       },
       "noProfile": {
         "title": "No care profile yet",
@@ -151,17 +144,13 @@
         "sessionsCount": "{{count}} sessions"
       },
       "timezone": "Time zone:",
+      "notConfigured": "Not configured",
       "weeklySlots": {
         "title": "Weekly on-duty time slots:",
-        "hint": "Patients are only dispatched to you during these time slots while you are on duty.",
-        "add": "Add time slot",
-        "empty": "No time slots configured. You will not be dispatched patients automatically without an on-duty schedule.",
-        "dayOfWeekAria": "Day of the week",
-        "remove": "Remove time slot"
+        "hint": "These time slots are configured by an administrator and used to dispatch patients while the doctor is on duty.",
+        "empty": "An administrator has not configured any on-duty time slots."
       },
-      "cancel": "Cancel",
-      "saving": "Saving...",
-      "save": "Save changes"
+      "close": "Close"
     },
     "sessionStatus": {
       "scheduled": "Scheduled",

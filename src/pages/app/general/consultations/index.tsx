@@ -326,9 +326,6 @@ function ConsultationsDialogs({
         isOpen={logic.isDoctorScheduleOpen}
         onClose={() => logic.setIsDoctorScheduleOpen(false)}
         currentProfile={logic.doctorCareProfile}
-        onSuccess={() => {
-          void logic.fetchDoctorCareProfile()
-        }}
       />
 
       <Dialog open={logic.isAdminMoreInfoDialogOpen} onOpenChange={logic.setIsAdminMoreInfoDialogOpen}>

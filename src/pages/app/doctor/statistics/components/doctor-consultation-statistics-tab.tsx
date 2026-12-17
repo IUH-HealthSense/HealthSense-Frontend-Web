@@ -4,7 +4,6 @@ import {
   CalendarClock,
   CheckCircle2,
   XCircle,
-  Clock,
   PlayCircle,
   Percent,
   Layers,
@@ -106,8 +105,8 @@ export function DoctorConsultationStatisticsTab() {
 
       {/* Loading Skeleton */}
       {isLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="p-5 rounded-2xl border-slate-200/80 space-y-3 shadow-xs">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-4 w-28 rounded-md" />
@@ -124,7 +123,7 @@ export function DoctorConsultationStatisticsTab() {
       {!isLoading && !error && summary && (
         <div className="space-y-6">
           {/* KPI Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* 1. Tổng phiên toàn thời gian */}
             <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between">
@@ -180,27 +179,7 @@ export function DoctorConsultationStatisticsTab() {
               </p>
             </Card>
 
-            {/* 3. Đã lên lịch */}
-            <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {t("doctorStatistics.consultations.summary.scheduledInPeriod")}
-                </span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-50 text-warning-600">
-                  <Clock className="h-4.5 w-4.5" />
-                </div>
-              </div>
-              <div className="mt-3">
-                <span className="text-2xl font-bold tracking-tight text-slate-900">
-                  {summary.scheduledInPeriod.toLocaleString()}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {t("doctorStatistics.consultations.summary.scheduledInPeriodDesc")}
-              </p>
-            </Card>
-
-            {/* 4. Đang diễn ra */}
+            {/* 3. Đang diễn ra */}
             <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -220,7 +199,7 @@ export function DoctorConsultationStatisticsTab() {
               </p>
             </Card>
 
-            {/* 5. Đã hoàn thành */}
+            {/* 4. Đã hoàn thành */}
             <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -240,7 +219,7 @@ export function DoctorConsultationStatisticsTab() {
               </p>
             </Card>
 
-            {/* 6. Đã hủy */}
+            {/* 5. Đã hủy */}
             <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -260,7 +239,7 @@ export function DoctorConsultationStatisticsTab() {
               </p>
             </Card>
 
-            {/* 7. Tỷ lệ hoàn thành (%) */}
+            {/* 6. Tỷ lệ hoàn thành (%) */}
             <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -280,25 +259,6 @@ export function DoctorConsultationStatisticsTab() {
               </p>
             </Card>
 
-            {/* 8. Tỷ lệ hủy (%) */}
-            <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition-shadow">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {t("doctorStatistics.consultations.summary.cancellationRate")}
-                </span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-50 text-warning-600">
-                  <Percent className="h-4.5 w-4.5" />
-                </div>
-              </div>
-              <div className="mt-3">
-                <span className="text-2xl font-bold tracking-tight text-warning-700">
-                  {summary.cancellationRate.toFixed(1)}%
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {t("doctorStatistics.consultations.summary.cancellationRateDesc")}
-              </p>
-            </Card>
           </div>
 
           {/* Empty banner if no sessions in period */}

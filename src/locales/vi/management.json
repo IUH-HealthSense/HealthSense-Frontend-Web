@@ -9,7 +9,7 @@
         "backHome": "Về trang chủ"
       },
       "sessionsSection": {
-        "title": "Danh sách phiên khám (Active Care)",
+        "title": "Danh sách phiên khám",
         "description": "Theo dõi danh sách phiên khám, trao đổi chuyên môn và quản lý tiến trình điều trị người bệnh."
       },
       "toast": {
@@ -111,30 +111,23 @@
       "waitingConfirmation": "Đang chờ bệnh nhân xác nhận..."
     },
     "scheduleDialog": {
-      "title": "Quản lý lịch làm việc & Khung giờ trực",
-      "description": "Bác sĩ có thể tự chủ động cập nhật các khung giờ sẵn sàng tiếp nhận tư vấn và múi giờ làm việc của mình.",
+      "title": "Lịch làm việc & Khung giờ trực",
+      "description": "Lịch làm việc do Quản trị viên cấu hình. Bác sĩ chỉ có thể xem thông tin tại đây.",
       "days": {
-        "monday": "Thứ Hai (Monday)",
-        "tuesday": "Thứ Ba (Tuesday)",
-        "wednesday": "Thứ Tư (Wednesday)",
-        "thursday": "Thứ Năm (Thursday)",
-        "friday": "Thứ Sáu (Friday)",
-        "saturday": "Thứ Bảy (Saturday)",
-        "sunday": "Chủ Nhật (Sunday)"
+        "monday": "Thứ Hai",
+        "tuesday": "Thứ Ba",
+        "wednesday": "Thứ Tư",
+        "thursday": "Thứ Năm",
+        "friday": "Thứ Sáu",
+        "saturday": "Thứ Bảy",
+        "sunday": "Chủ Nhật"
       },
-      "validation": {
-        "requireSlot": "Bác sĩ đang được cấu hình nhận tư vấn 1-1. Vui lòng thiết lập ít nhất 1 khung giờ trực trong tuần.",
-        "invalidTimeFormat": "Khung giờ thứ {{index}} có định dạng thời gian không hợp lệ (yêu cầu định dạng HH:mm, ví dụ 08:00).",
-        "endBeforeStart": "Khung giờ thứ {{index}} có giờ kết thúc ({{end}}) phải lớn hơn giờ bắt đầu ({{start}}).",
-        "overlap": "Khung giờ thứ {{first}} và {{second}} bị trùng lặp thời gian trong ngày {{day}}."
-      },
-      "toast": {
-        "successTitle": "Thành công",
-        "successDescription": "Đã cập nhật lịch trực cá nhân thành công."
-      },
-      "errors": {
-        "invalidSchedule": "Lịch hỗ trợ không hợp lệ. Vui lòng kiểm tra múi giờ, thời gian và các khung giờ bị trùng.",
-        "updateFailed": "Không thể cập nhật lịch trực cá nhân. Vui lòng thử lại."
+      "specialties": {
+        "generalPractice": "Đa khoa",
+        "cardiology": "Tim mạch",
+        "internalMedicine": "Nội khoa",
+        "other": "Khác",
+        "notConfigured": "Chưa cấu hình"
       },
       "noProfile": {
         "title": "Chưa có hồ sơ tiếp nhận tư vấn (Care Profile)",
@@ -150,18 +143,14 @@
         "maxConcurrent": "Số ca đồng thời tối đa:",
         "sessionsCount": "{{count}} ca"
       },
-      "timezone": "Múi giờ (Timezone):",
+      "timezone": "Múi giờ:",
+      "notConfigured": "Chưa cấu hình",
       "weeklySlots": {
         "title": "Khung giờ trực hàng tuần:",
-        "hint": "Hệ thống chỉ điều phối bệnh nhân vào các khung giờ này khi bác sĩ bật trực.",
-        "add": "Thêm khung giờ",
-        "empty": "Chưa cấu hình khung giờ nào. Bác sĩ sẽ không được điều phối tự động nếu không có lịch trực.",
-        "dayOfWeekAria": "Thứ trong tuần",
-        "remove": "Xóa khung giờ"
+        "hint": "Các khung giờ do Quản trị viên cấu hình và được dùng để điều phối bệnh nhân khi bác sĩ bật trực.",
+        "empty": "Quản trị viên chưa cấu hình khung giờ trực."
       },
-      "cancel": "Hủy",
-      "saving": "Đang lưu...",
-      "save": "Lưu thay đổi"
+      "close": "Đóng"
     },
     "sessionStatus": {
       "scheduled": "Đã lên lịch",

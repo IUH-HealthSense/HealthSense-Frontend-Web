@@ -241,9 +241,6 @@ export default function ProfilePage() {
             isOpen={isScheduleOpen}
             onClose={() => setIsScheduleOpen(false)}
             currentProfile={careProfile}
-            onSuccess={() => {
-              void fetchDoctorProfile()
-            }}
           />
         )}
       </PageBody>

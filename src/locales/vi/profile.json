@@ -14,7 +14,7 @@
     "summary": "Chuyên khoa: {{specialty}} • Lịch trực: {{count}} khung giờ/tuần • Múi giờ: {{timezone}}",
     "summary_one": "Chuyên khoa: {{specialty}} • Lịch trực: {{count}} khung giờ/tuần • Múi giờ: {{timezone}}",
     "notConfigured": "Tài khoản bác sĩ chưa được quản trị viên cấu hình chuyên khoa. Bạn vẫn có thể mở xem thông tin lịch trực.",
-    "updateSchedule": "Cập nhật Lịch trực & Múi giờ"
+    "updateSchedule": "Xem Lịch trực & Múi giờ"
   },
   "status": {
     "ACTIVE": "Đang hoạt động",

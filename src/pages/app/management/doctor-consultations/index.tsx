@@ -414,9 +414,6 @@ export default function DoctorSessionsPage() {
           isOpen={isScheduleOpen}
           onClose={() => setIsScheduleOpen(false)}
           currentProfile={dispatch.careProfile}
-          onSuccess={() => {
-            void dispatch.fetchCareProfile()
-          }}
         />
       </PageBody>
     </Page>

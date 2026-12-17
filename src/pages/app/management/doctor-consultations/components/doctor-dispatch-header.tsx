@@ -5,7 +5,6 @@ import {
   PauseCircle,
   PlayCircle,
   Power,
-  Sparkles,
   AlertCircle,
   RefreshCw,
   Calendar,
@@ -140,8 +139,7 @@ function DispatchStatusBadge({ mode }: { mode: DispatchBadgeMode }) {
   }
   if (mode === "available") {
     return (
-      <Badge className="bg-success-600 hover:bg-success-700 text-white font-medium border-none shadow-sm flex items-center gap-1">
-        <Sparkles className="w-3 h-3" />
+      <Badge className="bg-success-600 hover:bg-success-700 text-white font-medium border-none shadow-sm">
         {t("doctorConsultations.dispatchHeader.badges.available")}
       </Badge>
     )

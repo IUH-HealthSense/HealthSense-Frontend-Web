@@ -14,7 +14,7 @@
     "summary": "Specialty: {{specialty}} • On-duty schedule: {{count}} time slots/week • Time zone: {{timezone}}",
     "summary_one": "Specialty: {{specialty}} • On-duty schedule: {{count}} time slot/week • Time zone: {{timezone}}",
     "notConfigured": "An administrator has not configured a specialty for this doctor account yet. You can still open and view your on-duty schedule.",
-    "updateSchedule": "Update schedule & time zone"
+    "updateSchedule": "View schedule & time zone"
   },
   "status": {
     "ACTIVE": "Active",
