@@ -28,11 +28,11 @@ function describe(rule: DietPrescriptionRule, sodium?: DietPrescriptionRule) {
 const LEGEND = ["GOOD", "OK", "CAUTION", "LIMIT", "UNKNOWN"] as const
 
 /** Tab "Đơn ăn uống": các quy tắc bác sĩ áp dụng trong đơn, lời dặn thêm và cách đọc màu của món. */
-export function DietPrescriptionTab() {
+export function DietPrescriptionTab({ inSummary = false }: { inSummary?: boolean }) {
   const { t } = useTranslation("nutrition")
   const role = useAuthStore((s) => s.userSession?.role)
   const isMember = role === USER_ROLES.MEMBER
-  const { data: prescription, isLoading, isError, refetch } = useMyDietPrescription(isMember)
+  const { data: prescription, isLoading, isError, refetch } = useMyDietPrescription(isMember, inSummary)
 
   if (!isMember) {
     return (
@@ -58,6 +58,18 @@ export function DietPrescriptionTab() {
   const rules = prescription.rules ?? []
   const sodium = rules.find((rule) => rule.code === "SODIUM")
   const activeRules = rules.filter((rule) => rule.enabled)
+  let subtitle = t("dietPrescription.subtitleEmpty")
+  if (inSummary && prescription.personalized && prescription.updatedAt) {
+    subtitle = t("dietPrescription.currentUpdated", {
+      date: new Date(prescription.updatedAt).toLocaleString(currentIntlLocale()),
+    })
+  } else if (activeRules.length > 0) {
+    subtitle = prescription.updatedAt
+      ? t("dietPrescription.subtitleUpdated", {
+          date: new Date(prescription.updatedAt).toLocaleDateString(currentIntlLocale()),
+        })
+      : t("dietPrescription.subtitle")
+  }
 
   return (
     <div className="space-y-6">
@@ -69,16 +81,10 @@ export function DietPrescriptionTab() {
             </div>
             <div>
               <h2 className="text-lg font-bold text-foreground">
-                {t("dietPrescription.title")}
+                {t(inSummary ? "dietPrescription.currentTitle" : "dietPrescription.title")}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground">
-                {activeRules.length > 0
-                  ? prescription.updatedAt
-                    ? t("dietPrescription.subtitleUpdated", {
-                        date: new Date(prescription.updatedAt).toLocaleDateString(currentIntlLocale()),
-                      })
-                    : t("dietPrescription.subtitle")
-                  : t("dietPrescription.subtitleEmpty")}
+                {subtitle}
               </p>
             </div>
           </div>
@@ -116,22 +122,24 @@ export function DietPrescriptionTab() {
         {prescription.note && (
           <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
             <p className="text-xs font-semibold text-slate-600 mb-1">{t("dietPrescription.doctorNote")}</p>
-            <p className="text-sm text-slate-800 whitespace-pre-line">{prescription.note}</p>
+            <p className="text-sm text-slate-800 whitespace-pre-wrap break-words">{prescription.note}</p>
           </div>
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
-        <h2 className="text-base font-bold text-foreground">{t("dietPrescription.legendTitle")}</h2>
-        <div className="grid gap-2 sm:grid-cols-2 text-xs text-muted-foreground">
-          {LEGEND.map((level) => (
-            <p key={level} className="flex items-center gap-2">
-              <DietAdviceBadge advice={{ level, reasons: [], personalized: true }} /> {t(`dietPrescription.legend.${level}`)}
-            </p>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">{t("dietPrescription.legendNote")}</p>
-      </section>
+      {!inSummary && (
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
+          <h2 className="text-base font-bold text-foreground">{t("dietPrescription.legendTitle")}</h2>
+          <div className="grid gap-2 sm:grid-cols-2 text-xs text-muted-foreground">
+            {LEGEND.map((level) => (
+              <p key={level} className="flex items-center gap-2">
+                <DietAdviceBadge advice={{ level, reasons: [], personalized: true }} /> {t(`dietPrescription.legend.${level}`)}
+              </p>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{t("dietPrescription.legendNote")}</p>
+        </section>
+      )}
     </div>
   )
 }

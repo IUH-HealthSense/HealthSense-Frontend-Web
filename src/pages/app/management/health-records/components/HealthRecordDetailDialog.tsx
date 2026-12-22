@@ -8,7 +8,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { MeasurementVisuals } from "@/pages/app/general/afib-history/components/MeasurementVisuals"
 import { XaiExplanationCard } from "@/pages/app/general/afib-history/components/XaiExplanationCard"
 import { adminHealthRecordApi } from "@/services/health-record.service"
@@ -19,9 +18,15 @@ interface HealthRecordDetailDialogProps {
   record: HealthRecord | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  showAdvancedMetrics?: boolean
 }
 
-export function HealthRecordDetailDialog({ record, open, onOpenChange }: HealthRecordDetailDialogProps) {
+export function HealthRecordDetailDialog({
+  record,
+  open,
+  onOpenChange,
+  showAdvancedMetrics = true,
+}: HealthRecordDetailDialogProps) {
   const { t } = useTranslation("management")
   const [detailRecord, setDetailRecord] = useState<HealthRecord | null>(record)
 
@@ -55,15 +60,15 @@ export function HealthRecordDetailDialog({ record, open, onOpenChange }: HealthR
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-5xl flex-col overflow-hidden p-4 sm:p-6">
+        <DialogHeader className="shrink-0 pr-8">
           <DialogTitle>{t("healthRecords.detail.title")}</DialogTitle>
           <DialogDescription>
             {t("healthRecords.detail.recordId", { id: activeRecord.id })}
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 pr-4">
+        <div className="min-h-0 min-w-0 flex-auto overflow-y-auto overscroll-contain pr-2">
           <div className="grid grid-cols-2 gap-4 text-sm mb-6">
             <div>
               <span className="font-semibold text-slate-500">{t("healthRecords.detail.memberId")}</span>
@@ -71,7 +76,7 @@ export function HealthRecordDetailDialog({ record, open, onOpenChange }: HealthR
             </div>
             <div>
               <span className="font-semibold text-slate-500">{t("healthRecords.detail.fileName")}</span>
-              <p>{activeRecord.fileName || '-'}</p>
+              <p className="break-all">{activeRecord.fileName || '-'}</p>
             </div>
             <div>
               <span className="font-semibold text-slate-500">{t("healthRecords.detail.status")}</span>
@@ -119,32 +124,36 @@ export function HealthRecordDetailDialog({ record, open, onOpenChange }: HealthR
 
           {activeRecord.hrvFeatures && (
             <div className="mb-6 space-y-4">
-              <MeasurementVisuals features={activeRecord.hrvFeatures as HRVFeatures} />
-              <XaiExplanationCard features={activeRecord.hrvFeatures as HRVFeatures} />
+              <MeasurementVisuals
+                features={activeRecord.hrvFeatures as HRVFeatures}
+                showAdvancedMetrics={showAdvancedMetrics}
+              />
+              {showAdvancedMetrics && <XaiExplanationCard features={activeRecord.hrvFeatures as HRVFeatures} />}
             </div>
           )}
 
-          <div>
-            <h3 className="font-semibold mb-2">{t("healthRecords.detail.hrvFeatures")}</h3>
-            {activeRecord.hrvFeatures && Object.keys(activeRecord.hrvFeatures).length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {Object.entries(activeRecord.hrvFeatures)
-                  // Bỏ các mảng dữ liệu đồ thị (chartData, nnIntervals) — đã vẽ ở trên
-                  .filter(([, value]) =>
-                    typeof value === "number" || typeof value === "string" || typeof value === "boolean"
-                  )
-                  .map(([key, value]) => (
-                    <div key={key} className="bg-slate-50 p-2 rounded-md border text-xs">
-                      <span className="font-medium block text-slate-500">{key}</span>
-                      <span className="block truncate" title={String(value)}>{String(value)}</span>
-                    </div>
-                  ))}
-              </div>
-            ) : (
-              <p className="text-sm text-slate-500 italic">{t("healthRecords.detail.noHrvFeatures")}</p>
-            )}
-          </div>
-        </ScrollArea>
+          {showAdvancedMetrics && (
+            <div>
+              <h3 className="font-semibold mb-2">{t("healthRecords.detail.hrvFeatures")}</h3>
+              {activeRecord.hrvFeatures && Object.keys(activeRecord.hrvFeatures).length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {Object.entries(activeRecord.hrvFeatures)
+                    .filter(([, value]) =>
+                      typeof value === "number" || typeof value === "string" || typeof value === "boolean"
+                    )
+                    .map(([key, value]) => (
+                      <div key={key} className="bg-slate-50 p-2 rounded-md border text-xs">
+                        <span className="font-medium block text-slate-500">{key}</span>
+                        <span className="block truncate" title={String(value)}>{String(value)}</span>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500 italic">{t("healthRecords.detail.noHrvFeatures")}</p>
+              )}
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )

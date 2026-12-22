@@ -307,6 +307,7 @@ export function MemberHealthRecordsTab({ memberId, memberDisplayName }: MemberHe
         record={selectedRecord}
         open={Boolean(selectedRecord)}
         onOpenChange={(open) => !open && setSelectedRecord(null)}
+        showAdvancedMetrics={false}
       />
     </div>
   )

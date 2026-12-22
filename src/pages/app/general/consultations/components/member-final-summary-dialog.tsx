@@ -14,6 +14,7 @@ import { SummaryAddendaList } from "./summary-addenda-list"
 import { useAppShell } from "@/components/layout/app-shell-context"
 import { USER_ROLES } from "@/constants"
 import i18n from "@/lib/i18n"
+import { DietPrescriptionTab } from "@/pages/app/general/nutrition/components/DietPrescriptionTab"
 
 interface MemberFinalSummaryDialogProps {
   sessionId: string | number
@@ -216,19 +217,22 @@ export function MemberFinalSummaryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-w-3xl max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
+        <DialogHeader className="shrink-0 pr-8">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
             {t("memberFinalSummaryDialog.title", { id: sessionId })}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="py-2">
+        <div className="min-h-0 min-w-0 flex-auto space-y-5 overflow-y-auto overscroll-contain py-2 pr-2">
           <MemberFinalSummaryBody loading={loading} errorMsg={errorMsg} summary={summary} isStaff={isStaff} />
+          {open && Boolean(sessionId) && effectiveRole === USER_ROLES.MEMBER && (
+            <DietPrescriptionTab inSummary />
+          )}
         </div>
 
-        <DialogFooter className="mt-2">
+        <DialogFooter className="mt-2 shrink-0">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("memberFinalSummaryDialog.close")}
           </Button>

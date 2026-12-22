@@ -43,7 +43,7 @@ interface MetricTile {
   note?: string
 }
 
-function buildExtraTiles(features: HRVFeatures, t: TFunction): MetricTile[] {
+function buildExtraTiles(features: HRVFeatures, t: TFunction, showAdvancedMetrics: boolean): MetricTile[] {
   const tiles: MetricTile[] = []
 
   if (typeof features.deviceSpO2 === "number") {
@@ -56,7 +56,7 @@ function buildExtraTiles(features: HRVFeatures, t: TFunction): MetricTile[] {
       note: t("measurementVisuals.tiles.spo2Note"),
     })
   }
-  if (typeof features.respiratoryRate === "number") {
+  if (showAdvancedMetrics && typeof features.respiratoryRate === "number") {
     tiles.push({
       key: "resp",
       icon: Wind,
@@ -76,7 +76,7 @@ function buildExtraTiles(features: HRVFeatures, t: TFunction): MetricTile[] {
       note: t("measurementVisuals.tiles.hrRangeNote"),
     })
   }
-  if (typeof features.perfusionIndex === "number") {
+  if (showAdvancedMetrics && typeof features.perfusionIndex === "number") {
     tiles.push({
       key: "pi",
       icon: Activity,
@@ -89,7 +89,7 @@ function buildExtraTiles(features: HRVFeatures, t: TFunction): MetricTile[] {
   // Stress score chỉ hiển thị khi nhịp không quá bất thường —
   // với nhịp AFib, chỉ số này mất ý nghĩa và dễ gây hiểu lầm
   const irregular = typeof features.pNN50 === "number" && features.pNN50 > 40
-  if (typeof features.stressScore === "number" && !irregular) {
+  if (showAdvancedMetrics && typeof features.stressScore === "number" && !irregular) {
     tiles.push({
       key: "stress",
       icon: Gauge,
@@ -108,12 +108,18 @@ function buildExtraTiles(features: HRVFeatures, t: TFunction): MetricTile[] {
  * - chartData: 300 điểm sóng mạch (mọi record từ trước đến nay đều có)
  * - nnIntervals + sqi_*: chỉ có ở các phép đo mới — tự ẩn nếu thiếu
  */
-export function MeasurementVisuals({ features }: { features: HRVFeatures }) {
+export function MeasurementVisuals({
+  features,
+  showAdvancedMetrics = true,
+}: {
+  features: HRVFeatures
+  showAdvancedMetrics?: boolean
+}) {
   const { t } = useTranslation("health")
   const recharts = useRecharts()
   const wave = asNumberArray(features.chartData)
   const nn = asNumberArray(features.nnIntervals)
-  const extraTiles = buildExtraTiles(features, t)
+  const extraTiles = buildExtraTiles(features, t, showAdvancedMetrics)
 
   const hasWave = wave.length >= 10
   const hasPoincare = nn.length >= 10

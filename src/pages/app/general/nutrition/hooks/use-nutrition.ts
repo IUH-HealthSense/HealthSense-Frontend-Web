@@ -74,10 +74,11 @@ export function useReferenceFood(id: string | undefined) {
 }
 
 /** Đơn ăn uống của hội viên đang đăng nhập; chỉ gọi khi người dùng là hội viên. */
-export function useMyDietPrescription(enabled: boolean) {
+export function useMyDietPrescription(enabled: boolean, refreshOnMount = false) {
   return useQuery({
     queryKey: nutritionKeys.myDietPrescription,
     queryFn: async () => (await nutritionApi.getMyDietPrescription()).data,
     enabled,
+    ...(refreshOnMount ? { refetchOnMount: "always" as const } : {}),
   })
 }

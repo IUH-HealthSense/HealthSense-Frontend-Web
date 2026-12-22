@@ -91,6 +91,8 @@
     "membersOnly": "Diet prescriptions are for members only. Doctors prescribe them for patients in the \"Nutrition\" tab of a consultation session.",
     "loadError": "Could not load the diet prescription.",
     "title": "Your diet prescription",
+    "currentTitle": "Current diet prescription",
+    "currentUpdated": "Your doctor updated this prescription on {{date}}.",
     "subtitle": "Prescribed by your doctor during a consultation. Foods are color-rated according to the rules below.",
     "subtitleUpdated": "Prescribed by your doctor during a consultation (updated {{date}}). Foods are color-rated according to the rules below.",
     "subtitleEmpty": "Your doctor has not prescribed any diet rules for you yet, so foods are not color-rated; only nutrition figures are shown.",

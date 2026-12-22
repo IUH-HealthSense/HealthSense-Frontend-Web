@@ -91,6 +91,8 @@
     "membersOnly": "Đơn ăn uống chỉ dành cho hội viên. Bác sĩ kê đơn cho bệnh nhân trong tab \"Dinh dưỡng\" của phiên tư vấn.",
     "loadError": "Không tải được đơn ăn uống.",
     "title": "Đơn ăn uống của bạn",
+    "currentTitle": "Đơn ăn uống hiện tại",
+    "currentUpdated": "Bác sĩ cập nhật đơn lúc {{date}}.",
     "subtitle": "Bác sĩ kê trong buổi tư vấn. Các món được chấm màu theo những quy tắc dưới đây.",
     "subtitleUpdated": "Bác sĩ kê trong buổi tư vấn (cập nhật {{date}}). Các món được chấm màu theo những quy tắc dưới đây.",
     "subtitleEmpty": "Bác sĩ chưa kê quy tắc ăn uống nào cho bạn nên các món chưa được chấm màu, chỉ hiện số liệu dinh dưỡng.",
